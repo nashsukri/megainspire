@@ -94,7 +94,7 @@ const secondary = props.event.bcl_actions.slice(1);
                                         </a>
                                     </li>
                                 </ul>
-                                <p class="mt-4 text-xs text-ink-200">{{ t('Registration, tickets and payment are processed securely on BCL.my.') }}</p>
+                                <p class="mt-4 text-xs text-ink-200">{{ t('Registration, tickets and payment are processed securely on our digital event platform.') }}</p>
                             </template>
                             <p v-else class="rounded-full bg-white/10 px-5 py-3 text-center text-sm font-semibold">
                                 {{ event.is_past ? t('This event has ended') : event.registration_label }}

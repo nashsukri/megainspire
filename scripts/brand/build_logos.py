@@ -7,7 +7,7 @@ Build the Mega Inspire logo files from the traced mark (resources/js/lib/brandMa
 
 Typography measured from docs/brand/original-logo.jpg (source pixels):
   "MEGA INSPIRE"  Montserrat SemiBold, cap height 42 px, letter-spaced, baseline y=603
-  pillars line    Montserrat Regular, cap height 16 px, pink bullets, baseline y=645
+  pillars line    Montserrat Regular, cap height 16 px, pink bullets, baseline y=645 (order: Events, Entertainment, Education)
 The horizontal lock-up places the mark beside the same one-line lettering.
 Text is converted to outlines so the files look the same on devices without the font.
 """
@@ -90,10 +90,29 @@ def original(ink, word, accent, pillars_ink=None):
     body += f'<path fill="{accent}" d="{fitted("INSPIRE", 60, 600, 273, 545.5, 603)}"/>'
     if pillars_ink is None:
         return svg('17 12 548 611', body)
-    for text, left, right in (('Education', 61, 180.5), ('Entertainment', 230, 398.5), ('Events', 446, 521.5)):
-        body += f'<path fill="{pillars_ink}" d="{fitted(text, 22.5, 400, left, right, 645)}"/>'
-    body += f'<circle cx="205.5" cy="637.5" r="2.7" fill="{accent}"/><circle cx="422.5" cy="637.5" r="2.7" fill="{accent}"/>'
+    body += pillars_line(pillars_ink, accent)
     return svg('17 12 548 653', body)
+
+
+PILLARS = ('Events', 'Entertainment', 'Education')  # order requested by Mega Inspire
+
+
+def pillars_line(ink, accent, left=61, right=521.5, baseline=645, size=22.5, gap=48.5):
+    """Pillar words with pink bullets, spread over the same width as in the original logo."""
+    def width(t):
+        return sum(layout(w, size, 400, t)[2] - layout(w, size, 400, t)[1] for w in PILLARS) + gap * (len(PILLARS) - 1)
+
+    w0, w1 = width(0), width(0.1)
+    tracking = 0.1 * ((right - left) - w0) / (w1 - w0)
+    out, x = '', left
+    for i, word in enumerate(PILLARS):
+        _, lo, hi = layout(word, size, 400, tracking)
+        out += f'<path fill="{ink}" d="{text_path(word, size, 400, tracking, x - lo, baseline)}"/>'
+        x += hi - lo
+        if i < len(PILLARS) - 1:
+            out += f'<circle cx="{x + gap / 2:.1f}" cy="637.5" r="2.7" fill="{accent}"/>'
+            x += gap
+    return out
 
 
 def horizontal(ink, word, accent):

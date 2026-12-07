@@ -59,7 +59,7 @@ HTML,
 <li>Venue, format and programme recommendations (physical, hybrid or digital)</li>
 <li>Vendor sourcing strategy and procurement planning</li>
 <li>Timeline, logistics and risk planning</li>
-<li>Digital registration, ticketing and reporting set-up through BCL.my</li>
+<li>Digital registration, ticketing and reporting set-up</li>
 </ul>
 <h2>How it works</h2>
 <p>Share your requirements through our proposal form. A consultant will contact you to discuss your needs, then prepare recommendations and — where you wish to proceed — a proposal and quotation covering the services and providers required.</p>
@@ -78,7 +78,7 @@ HTML,
 <h2>2. Purposes of processing</h2>
 <p>We use your personal data to respond to your inquiry, prepare proposals and quotations, evaluate partner applications, coordinate events with service providers you engage through us, maintain records required by law, and protect our services against abuse.</p>
 <h2>3. Disclosure</h2>
-<p>We may disclose relevant personal data to service providers (such as vendors, venues and the BCL.my digital event platform) only to the extent necessary to deliver services you request, and to authorities where required by law. We do not sell personal data.</p>
+<p>We may disclose relevant personal data to service providers (such as vendors, venues and our digital event platform provider) only to the extent necessary to deliver services you request, and to authorities where required by law. We do not sell personal data.</p>
 <h2>4. Security and retention</h2>
 <p>Personal data and documents are stored securely with restricted, role-based access. We retain personal data only for as long as necessary for the purposes above or as required by law.</p>
 <h2>5. Your rights</h2>
@@ -99,7 +99,7 @@ HTML,
 <h2>2. Inquiries and proposals</h2>
 <p>Submitting an inquiry does not create a binding contract. Services are confirmed only through a written proposal or quotation accepted by both parties.</p>
 <h2>3. Third-party providers and platforms</h2>
-<p>Many services are delivered by independent professional service providers coordinated by Mega Inspire. Event registration, ticketing and payments may be processed on the third-party BCL.my platform and are subject to that platform's terms.</p>
+<p>Many services are delivered by independent professional service providers coordinated by Mega Inspire. Event registration, ticketing and payments may be processed on a third-party digital event platform and are subject to that platform's terms.</p>
 <h2>4. Intellectual property</h2>
 <p>Website content, branding and materials belong to Mega Inspire Enterprise or its licensors and may not be reused without permission.</p>
 <h2>5. Limitation of liability</h2>

@@ -54,7 +54,7 @@ const { t } = useTrans();
                 <span v-else class="inline-flex items-center justify-center rounded-full bg-mist px-5 py-3 text-sm font-semibold text-ink-900">
                     {{ event.registration_label }}
                 </span>
-                <span v-if="event.registration_url" class="text-center text-xs text-slate-text md:text-right">{{ t('Secure registration via BCL.my') }}</span>
+                <span v-if="event.registration_url" class="text-center text-xs text-slate-text md:text-right">{{ t('Secure online registration') }}</span>
             </template>
         </div>
     </article>

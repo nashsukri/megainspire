@@ -39,7 +39,7 @@ class DemoDataSeeder extends Seeder
                 'event_code' => sprintf('DEMO-EV-%03d', $i + 1),
                 'business_division_id' => $divisions[$division] ?? null,
                 'title' => $title,
-                'summary' => 'Demonstration event record. Replace with a real event and its BCL.my registration link.',
+                'summary' => 'Demonstration event record. Replace with a real event and its online registration link.',
                 'description' => 'This is placeholder content used to preview the Upcoming Events section.',
                 'starts_at' => $starts,
                 'ends_at' => (clone $starts)->setTime(17, 0),

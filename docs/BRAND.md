@@ -63,5 +63,5 @@ the footer, and the hero repeats the same bands at full size.
 - `variant="stripe"`: the main stripe, two slanted bars in black and pink;
 - `variant="corner"`: the corner shape, layered bands in a bottom-right corner.
 
-The footer carries the slogan *Inspiring People, Creating Impact.* The pillars are written in the guideline's order:
-Education · Entertainment · Events.
+The footer carries the slogan *Inspiring People, Creating Impact.* The pillars are always written in this order: Events · Entertainment · Education (Mega Inspire's preference;
+the guideline image and the original logo list them the other way round).

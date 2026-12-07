@@ -29,7 +29,7 @@ const tabs = computed(() => [
         <PageHeader
             :eyebrow="t('Events')"
             :title="title"
-            :intro="past ? t('Events and programmes we have organised or coordinated.') : t('Join our upcoming events, workshops and programmes. Registration, tickets and payment are handled securely on BCL.my.')"
+            :intro="past ? t('Events and programmes we have organised or coordinated.') : t('Join our upcoming events, workshops and programmes. Registration, tickets and payment are handled securely online.')"
             :breadcrumbs="past ? [{ label: t('Upcoming Events'), href: '/events' }, { label: t('Past Events') }] : [{ label: t('Upcoming Events') }]"
         />
 

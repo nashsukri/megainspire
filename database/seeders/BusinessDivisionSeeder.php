@@ -114,12 +114,12 @@ class BusinessDivisionSeeder extends Seeder
                 'type' => DivisionType::Supporting,
                 'icon' => 'device',
                 'tagline' => 'Digital tools that support every event, entertainment and education programme.',
-                'summary' => 'Registration, ticketing, payments, QR check-in, e-certificates and reporting — set up and managed for you on the BCL.my digital event platform.',
-                'description' => 'Digital Event Solutions supports all three of our business divisions. We set up and manage your event registration, online ticketing, landing pages, payment links, QR check-in, participant management, e-certificates, affiliate and agent programmes and event reporting using BCL.my as our digital event platform.',
+                'summary' => 'Registration, ticketing, payments, QR check-in, e-certificates and reporting — set up and managed for you on our digital event platform.',
+                'description' => 'Digital Event Solutions supports all three of our business divisions. We set up and manage your event registration, online ticketing, landing pages, payment links, QR check-in, participant management, e-certificates, affiliate and agent programmes and event reporting on our digital event platform.',
                 'ms' => [
                     'name' => 'Penyelesaian Acara Digital',
                     'tagline' => 'Alat digital yang menyokong setiap program acara, hiburan dan pendidikan.',
-                    'summary' => 'Pendaftaran, tiket, pembayaran, daftar masuk QR, e-sijil dan laporan — disediakan dan diurus untuk anda di platform acara digital BCL.my.',
+                    'summary' => 'Pendaftaran, tiket, pembayaran, daftar masuk QR, e-sijil dan laporan — disediakan dan diurus untuk anda di platform acara digital kami.',
                 ],
                 'services' => [
                     'Digital Event Registration', 'Online Ticketing', 'Event Landing Page Setup', 'Online Payment Setup',

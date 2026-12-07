@@ -11,7 +11,7 @@ const page = usePage();
 const props = defineProps({
     theme: { type: String, default: 'dark' }, // dark = on black background, light = on white
     compact: { type: Boolean, default: false },
-    pillars: { type: Boolean, default: true }, // the 'Education · Entertainment · Events' line
+    pillars: { type: Boolean, default: true }, // the 'Events · Entertainment · Education' line
     size: { type: String, default: 'md' }, // md (header) | lg (footer; keeps the original's text proportions)
 });
 // "dark" theme sits on black backgrounds, so it uses the logo made for dark backgrounds.
@@ -39,7 +39,7 @@ const uploaded = computed(() => {
                     theme === 'dark' ? 'text-ink-200' : 'text-slate-text',
                 ]"
             >
-                Education<span class="size-[3px] rounded-full bg-pink-400" />Entertainment<span class="size-[3px] rounded-full bg-pink-400" />Events
+                Events<span class="size-[3px] rounded-full bg-pink-400" />Entertainment<span class="size-[3px] rounded-full bg-pink-400" />Education
             </span>
         </span>
     </span>

@@ -181,7 +181,7 @@ const steps = computed(() => [
                             <input v-model="form.includes_digital_solutions" type="checkbox" class="mt-1 size-5 rounded border-ink-900/30 accent-ink-900" />
                             <span>
                                 <span class="block font-semibold text-ink-900">{{ t('I also need Digital Event Solutions') }}</span>
-                                <span class="block text-sm text-slate-text">{{ t('Online registration, ticketing, payments, QR check-in, e-certificates or reporting via BCL.my.') }}</span>
+                                <span class="block text-sm text-slate-text">{{ t('Online registration, ticketing, payments, QR check-in, e-certificates or reporting.') }}</span>
                             </span>
                         </label>
 

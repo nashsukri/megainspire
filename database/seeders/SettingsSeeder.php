@@ -55,7 +55,7 @@ class SettingsSeeder extends Seeder
             ],
             'seo' => [
                 'default_title' => 'Mega Inspire — Your Integrated Event Solutions Partner',
-                'default_description' => 'Mega Inspire Enterprise is a Malaysian event consultancy and management agency for Events, Entertainment & Education, with digital event solutions powered by BCL.my.',
+                'default_description' => 'Mega Inspire Enterprise is a Malaysian event consultancy and management agency for Events, Entertainment & Education, with end-to-end digital event solutions.',
             ],
         ];
 

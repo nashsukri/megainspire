@@ -34,7 +34,7 @@ const { t } = useTrans();
                 <p class="text-xl leading-relaxed font-medium text-ink-900">{{ division.summary }}</p>
                 <p v-if="division.description" class="mt-6 leading-relaxed text-slate-text">{{ division.description }}</p>
                 <p v-if="division.slug === 'digital-event-solutions'" class="mt-6 rounded-2xl bg-mist p-5 text-sm leading-relaxed text-slate-text">
-                    {{ t('Registration, ticketing, payments, QR check-in, affiliate management and e-certificates are delivered on the BCL.my platform. Mega Inspire sets up and manages your event on BCL.my.') }}
+                    {{ t('Registration, ticketing, payments, QR check-in, affiliate management and e-certificates are delivered on our secure digital event platform, set up and managed for you by Mega Inspire.') }}
                 </p>
             </div>
             <div class="lg:col-span-7">

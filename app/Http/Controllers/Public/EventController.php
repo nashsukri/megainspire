@@ -63,7 +63,7 @@ class EventController extends Controller
                 ->title($past ? __('Past Events') : __('Upcoming Events'))
                 ->description($past
                     ? __('Events and programmes previously organised or coordinated with Mega Inspire.')
-                    : __('Upcoming events, workshops and programmes. Register securely via BCL.my.'))
+                    : __('Upcoming events, workshops and programmes. Register securely online.'))
                 ->toArray(),
         ]);
     }

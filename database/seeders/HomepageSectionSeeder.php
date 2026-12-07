@@ -103,8 +103,8 @@ class HomepageSectionSeeder extends Seeder
             ],
             'digital_solutions' => [
                 'title' => 'Digital Event Solutions',
-                'subtitle' => 'Powered by BCL.my',
-                'body' => 'We set up and manage the digital side of your event on the BCL.my platform — so registration, payments, attendance and certificates run smoothly.',
+                'subtitle' => 'End-to-End Digital Tools',
+                'body' => 'We set up and manage the digital side of your event — registration, payments, attendance and certificates — so everything runs smoothly.',
                 'content' => [
                     'features' => [
                         ['title' => 'Event Registration', 'icon' => 'clipboard', 'text' => 'Branded registration pages with custom fields.'],
@@ -118,8 +118,8 @@ class HomepageSectionSeeder extends Seeder
                 ],
                 'ms' => [
                     'title' => 'Penyelesaian Acara Digital',
-                    'subtitle' => 'Dikuasakan oleh BCL.my',
-                    'body' => 'Kami menyedia dan mengurus aspek digital acara anda di platform BCL.my — supaya pendaftaran, pembayaran, kehadiran dan sijil berjalan lancar.',
+                    'subtitle' => 'Alatan Digital Menyeluruh',
+                    'body' => 'Kami menyedia dan mengurus aspek digital acara anda — pendaftaran, pembayaran, kehadiran dan sijil — supaya semuanya berjalan lancar.',
                     'content' => [
                         'features' => [
                             ['title' => 'Pendaftaran Acara', 'icon' => 'clipboard', 'text' => 'Halaman pendaftaran berjenama dengan medan tersuai.'],
@@ -176,12 +176,12 @@ class HomepageSectionSeeder extends Seeder
             'upcoming_events' => [
                 'title' => 'Upcoming Events',
                 'subtitle' => 'Join us',
-                'body' => 'Register securely through BCL.my, our digital event platform.',
+                'body' => 'Register securely through our digital event platform.',
                 'content' => ['cta' => ['label' => 'View All Events', 'href' => '/events']],
                 'ms' => [
                     'title' => 'Acara Akan Datang',
                     'subtitle' => 'Sertai kami',
-                    'body' => 'Daftar dengan selamat melalui BCL.my, platform acara digital kami.',
+                    'body' => 'Daftar dengan selamat melalui platform acara digital kami.',
                     'content' => ['cta' => ['label' => 'Lihat Semua Acara', 'href' => '/events']],
                 ],
             ],
@@ -226,7 +226,7 @@ class HomepageSectionSeeder extends Seeder
                         ['title' => 'Professional Consultancy', 'text' => 'Advice grounded in your objectives, audience and budget.'],
                         ['title' => 'Strategic Partner Network', 'text' => 'Access to qualified providers matched to each requirement.'],
                         ['title' => 'Flexible Service Packages', 'text' => 'Engage us for consultancy only, coordination or full management.'],
-                        ['title' => 'Digital Event Management', 'text' => 'Registration, ticketing and reporting through BCL.my.'],
+                        ['title' => 'Digital Event Management', 'text' => 'Registration, ticketing and reporting on one digital platform.'],
                         ['title' => 'Budget-Oriented Planning', 'text' => 'Options and recommendations that respect your budget.'],
                         ['title' => 'Single Point of Contact', 'text' => 'One accountable team coordinating every provider.'],
                     ],
@@ -240,7 +240,7 @@ class HomepageSectionSeeder extends Seeder
                             ['title' => 'Perundingan Profesional', 'text' => 'Nasihat berdasarkan objektif, sasaran dan bajet anda.'],
                             ['title' => 'Rangkaian Rakan Strategik', 'text' => 'Akses kepada penyedia berkelayakan bagi setiap keperluan.'],
                             ['title' => 'Pakej Perkhidmatan Fleksibel', 'text' => 'Perundingan sahaja, penyelarasan atau pengurusan penuh.'],
-                            ['title' => 'Pengurusan Acara Digital', 'text' => 'Pendaftaran, tiket dan laporan melalui BCL.my.'],
+                            ['title' => 'Pengurusan Acara Digital', 'text' => 'Pendaftaran, tiket dan laporan dalam satu platform digital.'],
                             ['title' => 'Perancangan Berasaskan Bajet', 'text' => 'Pilihan dan cadangan yang menghormati bajet anda.'],
                             ['title' => 'Satu Titik Hubungan', 'text' => 'Satu pasukan yang menyelaras setiap penyedia.'],
                         ],
