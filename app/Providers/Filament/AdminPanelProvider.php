@@ -2,17 +2,27 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Resources\CmsPages\CmsPageResource;
+use App\Filament\Resources\CmsPages\Pages\EditCmsPage;
+use App\Filament\Resources\Events\EventResource;
+use App\Filament\Resources\Events\Pages\ListEvents;
+use App\Filament\Resources\Inquiries\InquiryResource;
+use App\Filament\Resources\Inquiries\Pages\ListInquiries;
+use App\Filament\Resources\Partners\Pages\ListPartners;
+use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Modules\Cms\Models\CmsPage;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -55,15 +65,26 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Event Management'),
                 NavigationGroup::make('Settings')->collapsed(),
             ])
+            ->navigationItems([
+                NavigationItem::make('Lead Assignment')
+                    ->group('Customer Management')
+                    ->icon(Heroicon::OutlinedUserPlus)
+                    ->sort(20)
+                    ->url(fn () => InquiryResource::getUrl('index', ['tab' => 'unassigned']))
+                    ->isActiveWhen(fn () => request()->routeIs(ListInquiries::getRouteName()) && request()->query('tab') === 'unassigned')
+                    ->visible(fn () => (bool) auth()->user()?->can('inquiries.assign')),
+                self::tabLink('Approved Partners', 'Partner Management', Heroicon::OutlinedCheckBadge, 20, PartnerResource::class, ListPartners::class, 'approved'),
+                self::tabLink('Upcoming Events', 'Event Management', Heroicon::OutlinedCalendar, 20, EventResource::class, ListEvents::class, 'upcoming'),
+                self::legalPageLink('Privacy Policy', 'privacy-policy', 90),
+                self::legalPageLink('Terms & Conditions', 'terms-and-conditions', 95),
+                self::tabLink('Past Events', 'Event Management', Heroicon::OutlinedArchiveBox, 30, EventResource::class, ListEvents::class, 'past'),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,
@@ -78,5 +99,41 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /** Sidebar shortcut to a list tab, shown only to users who can open that list. */
+    private static function tabLink(string $label, string $group, Heroicon $icon, int $sort, string $resource, string $page, string $tab): NavigationItem
+    {
+        return NavigationItem::make($label)
+            ->group($group)
+            ->icon($icon)
+            ->sort($sort)
+            ->url(fn () => $resource::getUrl('index', ['tab' => $tab]))
+            ->isActiveWhen(fn () => request()->routeIs($page::getRouteName()) && request()->query('tab') === $tab)
+            ->visible(fn () => $resource::canViewAny());
+    }
+
+    /** Settings shortcuts to the legal pages, which are edited as CMS pages. */
+    private static function legalPageLink(string $label, string $slug, int $sort): NavigationItem
+    {
+        $cached = false;
+        $record = null;
+        // Resolved lazily (once per request) so the panel can boot before migrations run.
+        $page = function () use ($slug, &$cached, &$record): ?CmsPage {
+            if (! $cached) {
+                $record = CmsPage::query()->where('slug', $slug)->first();
+                $cached = true;
+            }
+
+            return $record;
+        };
+
+        return NavigationItem::make($label)
+            ->group('Settings')
+            ->icon(Heroicon::OutlinedScale)
+            ->sort($sort)
+            ->url(fn () => $page() ? CmsPageResource::getUrl('edit', ['record' => $page()]) : CmsPageResource::getUrl('index'))
+            ->isActiveWhen(fn () => request()->routeIs(EditCmsPage::getRouteName()) && $page() && (string) request()->route('record') === (string) $page()->id)
+            ->visible(fn () => $page() !== null && (bool) auth()->user()?->can('update', $page()));
     }
 }

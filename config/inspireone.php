@@ -19,6 +19,7 @@ return [
     'references' => [
         'inquiry' => 'MI-LD',
         'partner' => 'MI-PTN',
+        'event' => 'MI-EVT',
         'padding' => 5,
     ],
 

@@ -24,6 +24,7 @@ Route::get('/about-us', [PageController::class, 'show'])->defaults('slug', 'abou
 Route::get('/event-consultancy', [PageController::class, 'show'])->defaults('slug', 'event-consultancy')->name('consultancy');
 Route::get('/privacy-policy', [PageController::class, 'show'])->defaults('slug', 'privacy-policy')->name('privacy');
 Route::get('/terms-and-conditions', [PageController::class, 'show'])->defaults('slug', 'terms-and-conditions')->name('terms');
+Route::get('/pages/{slug}', [PageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pages.show');
 
 Route::get('/solutions', [SolutionController::class, 'index'])->name('solutions.index');
 Route::get('/solutions/{division:slug}', [SolutionController::class, 'show'])->name('solutions.show');

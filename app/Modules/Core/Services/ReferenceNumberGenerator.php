@@ -53,4 +53,9 @@ class ReferenceNumberGenerator
     {
         return $this->next(config('inspireone.references.partner', 'MI-PTN'));
     }
+
+    public function nextEventReference(): string
+    {
+        return $this->next(config('inspireone.references.event', 'MI-EVT'));
+    }
 }

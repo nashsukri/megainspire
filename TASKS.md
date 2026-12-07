@@ -75,14 +75,21 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Tests (tests/Feature/Public/{Portfolio,Event,PartnerNetwork}*Test.php) + desktop/mobile visual check
 
 ## Step 9 — BCL external link integration
-- [~] BclLinkService + link types, settings for BCL base/consultation URLs (service + settings done; admin UI in Step 10)
-- [x] BclClient contract + NullBclClient (no invented endpoints)
+- [x] BclLinkService + 6 link types (registration, ticket, payment, consultation, participant access, certificate); https + allowed-host validation everywhere a BCL URL is entered (`App\Filament\Support\BclUrl`)
+- [x] Settings → BCL Configuration: base URL, extra allowed hosts, site-wide consultation / participant access / certificate / registration links (footer shows participant access & certificates when set)
+- [x] Event Management → BCL Registration Links (all events) + per-event "BCL links" tab; one link per type per event; events get an internal ID (`MI-EVT-YYYY-NNNNN`) independent of BCL
+- [x] BclClient contract + NullBclClient (no invented endpoints; live API waits for official docs + credentials)
 
 ## Step 10 — InspireONE admin dashboard
-- [x] Navigation groups per brief (registered in AdminPanelProvider)
-- [ ] Resources: pages, homepage sections, banners, services, divisions, portfolio, media, testimonials, inquiries, customers, partners, partner categories, events, users, roles, audit logs
-- [ ] Settings pages (company, contact, social, branding, email, BCL, legal)
-- [ ] Dashboard widgets
+- [x] Navigation groups and items per brief (sidebar shortcuts for Lead Assignment, Approved Partners, Upcoming/Past Events, Privacy Policy, Terms & Conditions)
+- [x] Website Management: Pages (routed pages keep their slug and cannot be deleted; new pages at `/pages/{slug}`), Homepage Sections (copy, order, visibility, validated JSON items), Banners, Services, Business Divisions (edit only), Portfolio (gallery), Media Centre, Testimonials (publishing requires recorded consent); Bahasa Melayu fields on every translatable record
+- [x] Customer Management: All Inquiries (record-level scoping, tabs, assign/status/follow-up actions, attachments, consents, status history), Lead Assignment, Customer Database (+ Organisations), Follow-up Records (overdue badge), Inquiry Status (pipeline), Contact Messages
+- [x] Partner Management: Applications (Step 7), Approved Partners, Partner Categories, Partner Documents (read-only, audited downloads), Partner Status
+- [x] Event Management: All / Upcoming / Past events, BCL Registration Links
+- [x] Settings: Company Profile, Contact Information, Social Media Links, Branding (PNG/WebP only), Email Configuration (+ test email), BCL Configuration, Users & Roles (no Super Admin escalation, no self-lockout), Roles (permission matrix, audited, Super Admin locked), Audit Logs (read-only)
+- [x] Dashboard: Business Overview, New Inquiries, Pending Partner Applications, Upcoming Events, Recent Activities — each widget shown only with the matching permission
+- [x] Domain actions keep Filament thin: `AssignInquiry`, `ChangeInquiryStatus`, `LogInquiryActivity` (+ `InquiryAssigned` notification)
+- [x] Tests: WebsiteManagement, CustomerManagement, EventAndPartnerAdmin, SettingsAndAccess, AdminAccessSweep (every screen × every staff role → 200/403, never 500)
 
 ## Step 11 — SEO, security & performance
 - [~] sitemap.xml, robots.txt, canonical, OG, JSON-LD (Organisation, Event) — canonical/OG/Organisation/Service/Event/CreativeWork JSON-LD done; sitemap pending
@@ -90,12 +97,12 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [ ] Image lazy loading / responsive sizes
 
 ## Step 12 — Testing & documentation
-- [ ] Feature tests across modules
+- [~] Feature tests across modules (131 passing; CI workflow pending)
 - [x] README, installation, deployment, roadmap (to be extended as steps complete)
 
-## Status summary (end of Step 8)
-- Steps 0–8 complete (content editing arrives with Step 10 admin).
-- 96 automated tests passing on PostgreSQL (`php artisan test`).
+## Status summary (end of Step 10)
+- Steps 0–10 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE.
+- 131 automated tests passing on PostgreSQL (`php artisan test`).
 - Only Client Login still shows an interim *noindex* page (customer portal is a later phase).
 
 ## Open issues / decisions log
@@ -109,9 +116,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Decision:** Tests run on PostgreSQL (`megainspire_test`) for production parity.
 - **Decision:** Inertia SSR is optional (`INERTIA_SSR_ENABLED`); SEO meta is always rendered server-side in Blade.
 - **Pending client input:** contact details, SSM number, logo files, photography, social links, real events/portfolio, legal review of policies, native BM review.
-- **Known gap:** no InspireONE resources yet (Step 10) — the admin currently shows the dashboard and profile only.
-- **Known gap:** navigation division cache (10 min) must be flushed when divisions are edited in Step 10.
-- **Known gap:** inquiries are visible in InspireONE only once the Inquiry resource exists (Step 10); notifications link to `/admin/inquiries/{id}`.
+- **Fixed:** navigation division cache is flushed when divisions, services or their translations change.
+- **Decision:** Event Consultants and Project Coordinators (`inquiries.view_assigned`) only ever load inquiries assigned to them — list, search, badges, follow-ups, dashboard and URLs (other IDs → 404).
+- **Decision:** Administrators manage users but cannot grant or edit Super Admin; nobody can change their own role, deactivate or delete themselves. Customer/Partner roles cannot be assigned until the portals exist.
+- **Decision:** SVG uploads are not accepted for branding (script risk); logos must be PNG or WebP.
+- **Known gap:** Media Centre posts can be prepared in InspireONE but there is no public Media Centre page yet (not in the Phase 1 page list) — add with Step 11/12 or a later phase.
+- **Known gap:** Homepage section items (cards, steps, buttons) are edited as validated JSON; a friendlier per-section editor can follow if content staff need it.
+- **Known gap:** after an action on the inquiry screen, the Follow-up/Status history tabs refresh on the next page load.
 - **Known gap:** emails are queued — a queue worker must run (`composer run dev` locally, Supervisor in production).
 - **Known gap:** responsive image resizing (srcset generation) not implemented; MediaImage supports srcset when provided.
 - **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.

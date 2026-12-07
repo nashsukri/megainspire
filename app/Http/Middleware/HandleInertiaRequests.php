@@ -4,6 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Services\SettingsRepository;
+use App\Modules\Events\Enums\BclLinkType;
+use App\Modules\Integrations\Bcl\BclLinkService;
+use App\Support\PublicPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -23,6 +26,7 @@ class HandleInertiaRequests extends Middleware
     {
         $settings = app(SettingsRepository::class);
         $locale = app()->getLocale();
+        $bcl = app(BclLinkService::class);
 
         return [
             ...parent::share($request),
@@ -48,6 +52,16 @@ class HandleInertiaRequests extends Middleware
                 'business_hours' => $settings->get('contact.business_hours'),
             ],
             'social' => fn () => array_filter($settings->group('social')),
+            // Validated site-wide BCL.my links (participant access, certificates, events listing).
+            'bcl' => fn () => array_filter([
+                'participant_access' => $bcl->globalLink(BclLinkType::ParticipantAccess),
+                'certificate' => $bcl->globalLink(BclLinkType::Certificate),
+                'events' => $bcl->globalLink(BclLinkType::Registration),
+            ]),
+            'branding' => fn () => array_filter([
+                'logo' => PublicPresenter::imageUrl($settings->get('branding.logo_path')),
+                'logo_dark' => PublicPresenter::imageUrl($settings->get('branding.logo_dark_path')),
+            ]),
             'navigation' => fn () => $this->navigation($locale),
             'translations' => fn () => $this->translations($locale),
             'flash' => [
@@ -70,6 +84,14 @@ class HandleInertiaRequests extends Middleware
     }
 
     /** @return array<string, mixed> */
+    /** Called when divisions or services change in InspireONE. */
+    public static function flushNavigationCache(): void
+    {
+        foreach (array_keys(config('app.supported_locales', ['en' => 'English'])) as $locale) {
+            Cache::forget("nav.divisions.{$locale}");
+        }
+    }
+
     protected function navigation(string $locale): array
     {
         return Cache::remember("nav.divisions.{$locale}", now()->addMinutes(10), fn () => [

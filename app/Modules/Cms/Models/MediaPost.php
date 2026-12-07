@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
 use App\Modules\Core\Concerns\HasTranslations;
+use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\PublishStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MediaPost extends Model
 {
-    use Auditable, HasPublishStatus, HasTranslations, SoftDeletes;
+    use Auditable, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
 
     protected $fillable = [
         'type', 'title', 'slug', 'excerpt', 'body', 'cover_image_path', 'video_url',
@@ -22,6 +23,9 @@ class MediaPost extends Model
 
     /** @var list<string> */
     protected array $translatable = ['title', 'excerpt', 'body'];
+
+    /** @var list<string> */
+    protected array $richText = ['body'];
 
     protected function casts(): array
     {

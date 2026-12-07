@@ -107,10 +107,27 @@ Finance Officer, Customer, Partner. The permission matrix is in
 `app/Modules/Identity/Support/PermissionCatalogue.php`. Customer and Partner roles cannot access `/admin`
 (reserved for future portals). Event Consultants and Project Coordinators only see inquiries assigned to them.
 
+Roles are fixed in Phase 1; a Super Admin can adjust each role's permissions under *Settings → Roles*
+(changes are audited). Administrators manage staff accounts under *Settings → Users & Roles* but cannot grant
+or edit Super Admin.
+
+## Using InspireONE
+
+| Sidebar group | What staff do there |
+|---|---|
+| Website Management | Edit pages (About, Consultancy, Privacy, Terms keep fixed URLs; new pages publish at `/pages/{slug}`), homepage sections, hero banners, services, divisions, portfolio, Media Centre posts and consented testimonials. Every content record has an optional *Bahasa Melayu* section; empty fields fall back to English. |
+| Customer Management | Work inquiries: assign (*Lead Assignment*), change status (reasons required for Lost/Cancelled), log calls/emails/meetings and schedule follow-ups (*Follow-up Records*), see the pipeline (*Inquiry Status*); customer and organisation records; Contact Us messages. |
+| Partner Management | Review applications (verify, approve, reject, suspend), list approved partners publicly (only with consent), manage categories, download confidential documents (audited). |
+| Event Management | Create events (an internal ID `MI-EVT-…` is assigned), set registration status and BCL links. |
+| Settings | Company profile, contact details, social links, branding (PNG/WebP logos), email notifications, BCL configuration, users, roles, audit logs, and shortcuts to the Privacy Policy and Terms pages. |
+
 ## BCL.my integration (Phase 1)
 
 URL-based only. Events store a BCL URL (validated: `https` on an allowed BCL host); *Register Now* opens it
-externally. Site-wide BCL links (consultation booking, participant access, certificates) are settings.
+externally. Each event can also hold one link per type (registration, ticket, payment, consultation, participant
+access, certificate) under *Event Management → BCL Registration Links*. Site-wide BCL links (consultation
+booking, participant access, certificates, registration) are in *Settings → BCL Configuration*, where extra
+allowed BCL hosts can be added.
 `App\Modules\Integrations\Bcl\Contracts\BclClient` is the seam for a future API client — **no BCL endpoints,
 authentication or webhook payloads are assumed**; implement only from official documentation.
 

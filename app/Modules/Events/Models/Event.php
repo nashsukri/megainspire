@@ -6,8 +6,10 @@ use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
 use App\Modules\Core\Concerns\HasTranslations;
+use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Core\Enums\PublishStatus;
+use App\Modules\Core\Services\ReferenceNumberGenerator;
 use App\Modules\Events\Enums\BclLinkType;
 use App\Modules\Events\Enums\RegistrationStatus;
 use App\Modules\Integrations\Bcl\BclLinkService;
@@ -23,7 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(EventFactory::class)]
 class Event extends Model
 {
-    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SoftDeletes;
+    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
 
     protected $fillable = [
         'event_code', 'business_division_id', 'title', 'slug', 'summary', 'description', 'starts_at', 'ends_at',
@@ -33,6 +35,9 @@ class Event extends Model
 
     /** @var list<string> */
     protected array $translatable = ['title', 'summary', 'description'];
+
+    /** @var list<string> */
+    protected array $richText = ['description'];
 
     protected function casts(): array
     {
@@ -46,6 +51,16 @@ class Event extends Model
             'is_free' => 'boolean',
             'is_featured' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Internal event ID (e.g. MI-EVT-2026-00001), independent of any BCL.my identifier.
+        static::creating(function (self $event): void {
+            if (blank($event->event_code)) {
+                $event->event_code = app(ReferenceNumberGenerator::class)->nextEventReference();
+            }
+        });
     }
 
     public function getRouteKeyName(): string

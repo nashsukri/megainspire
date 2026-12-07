@@ -7,15 +7,21 @@ use App\Modules\Cms\Models\CmsPage;
 use App\Modules\Core\Support\RichText;
 use App\Modules\Core\Support\Seo;
 use App\Support\PublicPresenter;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /** Renders published CMS pages (About Us, Event Consultancy, Privacy Policy, Terms). */
 class PageController extends Controller
 {
-    public function show(string $slug): Response
+    public function show(string $slug): Response|RedirectResponse
     {
         $page = CmsPage::query()->published()->where('slug', $slug)->with('translations')->firstOrFail();
+
+        // Routed pages have their own URL; don't serve duplicates under /pages/.
+        if (request()->routeIs('pages.show') && in_array($slug, CmsPage::ROUTED_SLUGS, true)) {
+            return redirect('/'.$slug, 301);
+        }
 
         return Inertia::render('Public/CmsPage', [
             'page' => [

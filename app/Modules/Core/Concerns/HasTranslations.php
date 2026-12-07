@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Concerns;
 
 use App\Modules\Cms\Models\CmsTranslation;
+use App\Modules\Core\Support\RichText;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -16,6 +17,14 @@ trait HasTranslations
     public function translations(): MorphMany
     {
         return $this->morphMany(CmsTranslation::class, 'translatable');
+    }
+
+    /** Stored translation only (no fallback) — used by admin forms. */
+    public function storedTranslation(string $field, string $locale): ?string
+    {
+        $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
+
+        return $translations->first(fn (CmsTranslation $t) => $t->locale === $locale && $t->field === $field)?->value;
     }
 
     public function translate(string $field, ?string $locale = null): mixed
@@ -35,6 +44,18 @@ trait HasTranslations
 
     public function setTranslation(string $field, string $locale, ?string $value): void
     {
+        if (method_exists($this, 'richTextAttributes') && in_array($field, $this->richTextAttributes(), true)) {
+            $value = RichText::sanitize($value);
+        }
+
+        if (blank($value)) {
+            // Empty translation: remove it so the base language is used.
+            $this->translations()->where(['locale' => $locale, 'field' => $field])->delete();
+            $this->unsetRelation('translations');
+
+            return;
+        }
+
         $this->translations()->updateOrCreate(['locale' => $locale, 'field' => $field], ['value' => $value]);
         $this->unsetRelation('translations');
     }

@@ -6,6 +6,7 @@ use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
 use App\Modules\Core\Concerns\HasTranslations;
+use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\PublishStatus;
 use Database\Factories\PortfolioProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(PortfolioProjectFactory::class)]
 class PortfolioProject extends Model
 {
-    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SoftDeletes;
+    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
 
     protected $fillable = [
         'business_division_id', 'title', 'slug', 'category', 'client_display_name', 'event_date', 'location',
@@ -29,6 +30,9 @@ class PortfolioProject extends Model
 
     /** @var list<string> */
     protected array $translatable = ['title', 'summary', 'description'];
+
+    /** @var list<string> */
+    protected array $richText = ['description'];
 
     protected function casts(): array
     {

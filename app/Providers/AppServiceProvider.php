@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
 use App\Modules\Catalogue\Models\ServiceCategory;
 use App\Modules\Cms\Models\Banner;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Models\CmsTranslation;
 use App\Modules\Cms\Models\HomepageSection;
 use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Cms\Models\Testimonial;
@@ -20,6 +22,8 @@ use App\Modules\Core\Services\SettingsRepository;
 use App\Modules\Crm\Models\ContactMessage;
 use App\Modules\Crm\Models\Customer;
 use App\Modules\Crm\Models\Inquiry;
+use App\Modules\Crm\Models\InquiryActivity;
+use App\Modules\Crm\Models\InquiryStatusHistory;
 use App\Modules\Crm\Models\Organisation;
 use App\Modules\Events\Models\BclEventMapping;
 use App\Modules\Events\Models\Event;
@@ -66,6 +70,12 @@ class AppServiceProvider extends ServiceProvider
         // (Filament resources do the same in App\Filament\Resources\BaseResource.)
         Route::pattern('document', '[0-9]+');
 
+        // Public navigation lists divisions and services: refresh it whenever they change.
+        foreach ([BusinessDivision::class, Service::class, CmsTranslation::class] as $model) {
+            $model::saved(fn () => HandleInertiaRequests::flushNavigationCache());
+            $model::deleted(fn () => HandleInertiaRequests::flushNavigationCache());
+        }
+
         Relation::enforceMorphMap([
             'user' => User::class,
             'business_division' => BusinessDivision::class,
@@ -107,7 +117,7 @@ class AppServiceProvider extends ServiceProvider
             && $user->is_active && $user->hasRole(RoleName::SuperAdmin->value) ? true : null);
 
         $map = [
-            CmsPage::class => Policies\ContentPolicy::class,
+            CmsPage::class => Policies\CmsPagePolicy::class,
             HomepageSection::class => Policies\ContentPolicy::class,
             Banner::class => Policies\ContentPolicy::class,
             MediaPost::class => Policies\ContentPolicy::class,
@@ -117,6 +127,8 @@ class AppServiceProvider extends ServiceProvider
             Service::class => Policies\CataloguePolicy::class,
             PortfolioProject::class => Policies\PortfolioPolicy::class,
             Inquiry::class => Policies\InquiryPolicy::class,
+            InquiryActivity::class => Policies\InquiryRecordPolicy::class,
+            InquiryStatusHistory::class => Policies\InquiryRecordPolicy::class,
             Customer::class => Policies\CustomerPolicy::class,
             Organisation::class => Policies\CustomerPolicy::class,
             ContactMessage::class => Policies\ContactMessagePolicy::class,

@@ -11,6 +11,7 @@ const { t } = useTrans();
 const company = computed(() => page.props.company ?? {});
 const contact = computed(() => page.props.contact ?? {});
 const social = computed(() => page.props.social ?? {});
+const bcl = computed(() => page.props.bcl ?? {});
 const solutions = computed(() => page.props.navigation?.solutions ?? []);
 const year = new Date().getFullYear();
 
@@ -61,6 +62,16 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                 <ul class="mt-5 space-y-3">
                     <li v-for="link in quickLinks" :key="link.href">
                         <Link :href="link.href" class="transition hover:text-gold-400">{{ link.label }}</Link>
+                    </li>
+                    <li v-if="bcl.participant_access">
+                        <a :href="bcl.participant_access" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                            {{ t('Participant Access') }}<span class="sr-only"> ({{ t('opens in a new tab') }})</span>
+                        </a>
+                    </li>
+                    <li v-if="bcl.certificate">
+                        <a :href="bcl.certificate" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                            {{ t('Certificates') }}<span class="sr-only"> ({{ t('opens in a new tab') }})</span>
+                        </a>
                     </li>
                 </ul>
             </nav>

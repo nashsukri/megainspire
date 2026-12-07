@@ -15,7 +15,7 @@ abstract class BaseResource extends Resource
 {
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
-        if (static::getRecordRouteKeyName() === null && ! ctype_digit((string) $key)) {
+        if (in_array(static::getRecordRouteKeyName(), [null, 'id'], true) && ! ctype_digit((string) $key)) {
             return null;
         }
 

@@ -1,16 +1,25 @@
 <script setup>
 /**
- * Interim text logo for MEGA INSPIRE. Replace with the official logo file
- * (InspireONE → Settings → Branding) once supplied.
+ * Shows the logo uploaded in InspireONE → Settings → Branding; until then an interim text logo.
  */
-defineProps({
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+const page = usePage();
+const props = defineProps({
     theme: { type: String, default: 'dark' }, // dark = on navy background, light = on white
     compact: { type: Boolean, default: false },
+});
+// "dark" theme sits on navy backgrounds, so it uses the logo made for dark backgrounds.
+const uploaded = computed(() => {
+    const branding = page.props.branding ?? {};
+    return props.theme === 'dark' ? branding.logo_dark ?? branding.logo : branding.logo ?? branding.logo_dark;
 });
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-3" aria-label="Mega Inspire">
+    <img v-if="uploaded && !compact" :src="uploaded" alt="Mega Inspire" class="h-10 w-auto" />
+    <span v-else class="inline-flex items-center gap-3" aria-label="Mega Inspire">
         <svg viewBox="0 0 40 40" class="size-10 shrink-0" aria-hidden="true">
             <rect width="40" height="40" rx="10" :fill="theme === 'dark' ? '#D5B66C' : '#14243D'" />
             <path
