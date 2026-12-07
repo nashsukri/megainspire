@@ -57,9 +57,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Tests (tests/Feature/Crm/*) + browser end-to-end check
 
 ## Step 7 — Partner registration system
-- [ ] Become a Partner page + form
-- [ ] Reference MI-PTN-YYYY-00001, documents, consent
-- [ ] Admin review workflow (approve/reject/suspend, history)
+- [x] Become a Partner page + form (individual/company, SSM required for companies, 14 categories, coverage states, 4 document types × up to 5 files, 25 MB per application)
+- [x] Reference MI-PTN-YYYY-00001, private documents (ULID names + checksum), consents (terms, privacy, public listing, marketing), status history
+- [x] Applicant acknowledgement email (applicant's language) + reviewer database/mail notification (queued)
+- [x] Repeat applications accepted but flagged for reviewers (no email enumeration)
+- [x] Admin review workflow: `ChangePartnerStatus` (transition rules, mandatory reason for reject/suspend, backend authorisation, decision emails without internal remarks)
+- [x] InspireONE *Partner Applications* resource: status tabs (covers Approved Partners / Partner Status), review actions, public-listing toggle (approved + consent only), documents (authorised download) and status-history relation managers, edit of details only
+- [x] Tests (tests/Feature/Partners/*, tests/Feature/Admin/PartnerResourceTest.php) + browser end-to-end check
 
 ## Step 8 — Portfolio & event listing
 - [ ] Portfolio index/detail
@@ -84,13 +88,17 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [ ] Feature tests across modules
 - [x] README, installation, deployment, roadmap (to be extended as steps complete)
 
-## Status summary (end of Step 6)
-- Steps 0–6 complete (content editing arrives with Step 10 admin).
-- 60 automated tests passing on PostgreSQL (`php artisan test`).
-- Nav items for Steps 7–8 (Become a Partner, Partner Network, Portfolio, Events) and Client Login
+## Status summary (end of Step 7)
+- Steps 0–7 complete (content editing arrives with Step 10 admin).
+- 83 automated tests passing on PostgreSQL (`php artisan test`).
+- Nav items for Step 8 (Partner Network, Portfolio, Events) and Client Login
   currently show an interim *noindex* page with direct contact options (`UpcomingFeatureController`).
 
 ## Open issues / decisions log
+- **Decision:** Super Admin bypass (`Gate::before`) applies to permission names only; policy rules that are `false` for everyone (e.g. creating partners in the admin, deleting yourself) bind the Super Admin too.
+- **Decision:** Filament `strictAuthorization()` is on — every model shown in InspireONE needs a policy. Resources extend `App\Filament\Resources\BaseResource` (non-numeric record keys → 404).
+- **Decision:** InspireONE makes no third-party requests: Filament's bundled Inter font, local initials avatars (no ui-avatars.com).
+- **Decision:** Partners are listed publicly only by an explicit reviewer action, and only when Approved + listing consent; suspension/rejection delists automatically.
 - **Decision:** UI language is session-based (POST /locale/{code}); BM pages are not separately indexable yet → locale-prefixed URLs + hreflang in Step 11.
 - **Decision:** Filament admin uses Laravel session auth (`web` guard); customer/partner portals will use the same users table with Customer/Partner roles.
 - **Decision:** Tests run on PostgreSQL (`megainspire_test`) for production parity.

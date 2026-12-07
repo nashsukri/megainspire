@@ -27,6 +27,9 @@ return [
         'disk' => 'local',
         'max_kb' => 10240,
         'mimes' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'webp'],
+        // Partner applications: per document type file count, and the total size of one submission.
+        'partner_max_files' => 5,
+        'partner_max_total_kb' => 25600,
     ],
 
     'bcl' => [

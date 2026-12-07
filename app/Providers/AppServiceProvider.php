@@ -30,6 +30,7 @@ use App\Modules\Integrations\Bcl\NullBclClient;
 use App\Modules\Partners\Models\Partner;
 use App\Modules\Partners\Models\PartnerCategory;
 use App\Modules\Partners\Models\PartnerDocument;
+use App\Modules\Partners\Models\PartnerStatusHistory;
 use App\Modules\Portfolio\Models\PortfolioProject;
 use App\Policies;
 use Illuminate\Auth\Events\Failed;
@@ -41,6 +42,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Models\Role;
 
@@ -59,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Numeric keys only: malformed IDs give 404 instead of a PostgreSQL type error (500).
+        // (Filament resources do the same in App\Filament\Resources\BaseResource.)
+        Route::pattern('document', '[0-9]+');
 
         Relation::enforceMorphMap([
             'user' => User::class,
@@ -93,9 +99,12 @@ class AppServiceProvider extends ServiceProvider
 
     protected function registerAuthorization(): void
     {
-        // Super Admin implicitly has every permission (still subject to explicit `false` policies
-        // only where the policy returns before this hook – e.g. none in Phase 1).
-        Gate::before(fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value) && $user->is_active ? true : null);
+        // Super Admin implicitly holds every *permission* (dotted names such as `partners.review`).
+        // Policy abilities (create, forceDelete, ...) are still decided by the policy, so rules that
+        // are deliberately `false` for everyone (e.g. creating partners in the admin, deleting
+        // yourself) also bind the Super Admin.
+        Gate::before(fn (User $user, string $ability) => str_contains($ability, '.')
+            && $user->is_active && $user->hasRole(RoleName::SuperAdmin->value) ? true : null);
 
         $map = [
             CmsPage::class => Policies\ContentPolicy::class,
@@ -112,6 +121,8 @@ class AppServiceProvider extends ServiceProvider
             Organisation::class => Policies\CustomerPolicy::class,
             ContactMessage::class => Policies\ContactMessagePolicy::class,
             Partner::class => Policies\PartnerPolicy::class,
+            PartnerDocument::class => Policies\PartnerRecordPolicy::class,
+            PartnerStatusHistory::class => Policies\PartnerRecordPolicy::class,
             PartnerCategory::class => Policies\PartnerCategoryPolicy::class,
             Event::class => Policies\EventPolicy::class,
             BclEventMapping::class => Policies\EventPolicy::class,

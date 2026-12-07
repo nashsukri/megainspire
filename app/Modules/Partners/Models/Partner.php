@@ -27,7 +27,7 @@ class Partner extends Model
     protected $fillable = [
         'reference_no', 'user_id', 'applicant_type', 'name', 'ssm_registration_no', 'contact_person',
         'email', 'phone', 'address', 'state', 'district', 'postcode', 'coverage_areas', 'company_profile',
-        'website', 'status', 'public_listing_consent', 'is_publicly_listed', 'reviewed_by', 'reviewed_at',
+        'website', 'locale', 'status', 'public_listing_consent', 'is_publicly_listed', 'reviewed_by', 'reviewed_at',
         'approved_at', 'rejection_reason', 'internal_notes', 'ip_address', 'user_agent',
     ];
 

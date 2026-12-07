@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\InitialsAvatarProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -39,10 +40,13 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::hex('#B8974A'),
                 'gray' => Color::Slate,
             ])
-            ->font('Inter')
+            // Default Inter font is served locally by Filament (no third-party font CDN).
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->favicon(asset('favicon.svg'))
             ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications()
+            // Every model shown in InspireONE must have a policy; missing ones fail closed.
+            ->strictAuthorization()
             ->navigationGroups([
                 NavigationGroup::make('Dashboard'),
                 NavigationGroup::make('Website Management'),

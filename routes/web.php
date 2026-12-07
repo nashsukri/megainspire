@@ -6,6 +6,7 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InquiryController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Public\PartnerApplicationController;
 use App\Http\Controllers\Public\SolutionController;
 use App\Http\Controllers\Public\UpcomingFeatureController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,11 @@ Route::get('/get-a-proposal/thank-you', [InquiryController::class, 'thankYou'])-
 Route::get('/contact-us', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact-us', [ContactController::class, 'store'])->middleware('throttle:public-forms')->name('contact.store');
 
+// Partner registration ("Become a Partner") — reviewed in InspireONE before anything is public.
+Route::get('/become-a-partner', [PartnerApplicationController::class, 'create'])->name('partners.create');
+Route::post('/become-a-partner', [PartnerApplicationController::class, 'store'])->middleware('throttle:public-forms')->name('partners.store');
+Route::get('/become-a-partner/thank-you', [PartnerApplicationController::class, 'thankYou'])->name('partners.thank-you');
+
 // Confidential file downloads for InspireONE staff (policy-checked + audited).
 Route::middleware('auth')->prefix('admin/files')->group(function () {
     Route::get('documents/{document}', [DocumentDownloadController::class, 'document'])->name('files.document');
@@ -39,7 +45,6 @@ Route::middleware('auth')->prefix('admin/files')->group(function () {
 
 // Delivered in later Phase 1 steps (see TASKS.md): temporary landing pages keep navigation working.
 foreach ([
-    'become-a-partner' => ['partner', 'partners.create'],
     'partner-network' => ['partner_network', 'partner-network'],
     'portfolio' => ['portfolio', 'portfolio.index'],
     'events' => ['events', 'events.index'],

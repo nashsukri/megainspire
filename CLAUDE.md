@@ -1,6 +1,7 @@
 # Mega Inspire / InspireONE — agent notes
 
 - Stack: Laravel 13, Filament 5 (admin at /admin, "InspireONE"), Inertia 3 + Vue 3 (public site), Tailwind 4, PostgreSQL 16, spatie/laravel-permission 8.
+- Filament resources extend `App\Filament\Resources\BaseResource`; strict authorization is on, so every admin model needs a policy. No third-party requests in the admin or site.
 - Read PROJECT_PLAN.md, REQUIREMENTS.md, DATABASE_SCHEMA.md and TASKS.md before changing anything; update TASKS.md after each step.
 - Business code lives in `app/Modules/<Module>`; controllers and Filament resources stay thin.
 - Never invent projects, testimonials, client logos, awards, credentials, or BCL.my API endpoints. Demo data must be labelled and gated by SEED_DEMO_DATA.

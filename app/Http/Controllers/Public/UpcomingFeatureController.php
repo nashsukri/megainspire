@@ -22,7 +22,6 @@ class UpcomingFeatureController extends Controller
         $copy = [
             'proposal' => [__('Get a Proposal'), __('Our online proposal request form is being finalised. In the meantime, please reach us directly and a consultant will respond.')],
             'contact' => [__('Contact Us'), __('Speak with our team about your next event, entertainment experience or learning programme.')],
-            'partner' => [__('Become a Partner'), __('Online partner registration opens soon. Service providers may contact us directly to express interest.')],
             'partner_network' => [__('Partner Network'), __('Mega Inspire works with a network of vendors, suppliers, production companies, trainers, talents, emcees and event crew across Malaysia.')],
             'portfolio' => [__('Our Portfolio'), __('Our project portfolio will be published here.')],
             'events' => [__('Upcoming Events'), __('Our full events calendar will be published here.')],

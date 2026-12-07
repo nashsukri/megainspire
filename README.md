@@ -149,7 +149,7 @@ Reference stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Superv
    be web-accessible (only `storage/app/public` is linked).
 
 6. **Nginx** — document root `/var/www/megainspire/public`, standard Laravel `try_files $uri $uri/ /index.php?$query_string;`,
-   `client_max_body_size 12M;` (uploads are limited to 10 MB), HTTPS redirect.
+   `client_max_body_size 30M;` (10 MB per file; a partner application may carry up to 25 MB). Set PHP `upload_max_filesize = 10M`, `post_max_size = 30M`, `max_file_uploads = 20`, HTTPS redirect.
 
 7. **Supervisor** — queue worker (emails are queued):
    ```ini
