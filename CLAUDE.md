@@ -7,7 +7,8 @@
 - Never invent projects, testimonials, client logos, awards, credentials, or BCL.my API endpoints. Demo data must be labelled and gated by SEED_DEMO_DATA.
 - Authorisation is enforced by policies (app/Policies) mapped in AppServiceProvider; add a policy for every new admin model.
 - Morph map is enforced: register new polymorphic models in AppServiceProvider.
-- Tests: `php artisan test` (PostgreSQL `megainspire_test`). Style: `vendor/bin/pint`. Assets: `npm run build`.
+- Tests: `php artisan test` (PostgreSQL `megainspire_test`) and `npm test` (node:test, pure JS in `resources/js/lib`). Style: `vendor/bin/pint`. Assets: `npm run build` (needed before Inertia tests of new pages). CI: `.github/workflows/ci.yml`.
+- Go-live readiness: `php artisan inspireone:check` (read-only); add a check there when a new production setting becomes mandatory.
 - Brand gold #D5B66C fails contrast on white: use `text-gold-700`/`text-gold-800` on light backgrounds.
 - Filament closures receive arguments by name: use `$query`, `$record`, `$get`, `$set`, `$livewire` (a `$q` typed `Builder` gets a fresh, empty builder).
 - Workflow logic lives in module actions (e.g. `App\Modules\Crm\Actions\AssignInquiry`), which re-check authorisation; Filament actions only call them.

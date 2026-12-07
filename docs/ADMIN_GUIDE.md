@@ -1,0 +1,113 @@
+# InspireONE — Staff Guide
+
+InspireONE is the Mega Inspire back office at **https://megainspire.com.my/admin**. It manages the public website,
+customer inquiries, partner applications and events. Ticketing, payment, QR attendance, affiliates and certificates
+stay on **BCL.my**; InspireONE only stores the links to them.
+
+What you see in the sidebar depends on your role. If a menu or button is missing, you don't have that permission:
+ask a Super Admin or Administrator. Hiding a button isn't the only safeguard, because the system also refuses the
+action itself.
+
+## Signing in
+
+- Sign in with your work email. Use **Forgot password?** on the login page to reset your password.
+- After five failed attempts, sign-in is blocked for a short time.
+- Change your name or password under your avatar (top right), then **Profile**. Passwords need at least 12 characters.
+- You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
+
+## Dashboard
+
+This shows new inquiries, pending partner applications, upcoming events and recent activity. Each card only
+includes records you're allowed to see.
+
+## Customer Management
+
+### Inquiries
+
+Every website inquiry gets a reference such as `MI-LD-2026-00001` and starts as **New**. The tabs filter the list:
+
+| Tab | Shows |
+|---|---|
+| Open | Everything not yet Confirmed, Lost or Cancelled |
+| New | Not yet picked up |
+| Unassigned | Open inquiries without an owner (only for staff who assign leads) |
+| Assigned to me | Your own work |
+| Closed | Confirmed, Lost and Cancelled |
+
+**Workflow:** New, then Assigned, Contacted, Qualified, Consultation, Proposal Preparation, Quotation Sent, and
+finally Confirmed, or Lost/Cancelled.
+
+- **Assign** (*Lead Assignment*): choose an owner. They get a notification in InspireONE and by email.
+- **Change status:** a reason is required for Lost and Cancelled. Every change is kept in *Status history*.
+- **Log activity:** record a note, call, email, meeting or follow-up. Give a follow-up a due date and it appears
+  under *Follow-up Records*.
+- Event Consultants and Project Coordinators only see inquiries assigned to them.
+
+### Customers, organisations and messages
+
+Customer and organisation records are created from inquiries. You can edit them, but don't delete them while they
+still have inquiries. *Contact Messages* holds the general Contact Us form: mark each message Read, Replied or Archived.
+
+## Partner Management
+
+Partner applications arrive as **Pending Review**.
+
+1. **Verify:** open the application, check the business details and the uploaded documents (SSM, profile,
+   portfolio). Downloads are recorded in the audit log. Then set the application to **Under Verification**.
+2. **Approve** or **Reject** (a reason is required to reject). You can choose whether the applicant is emailed
+   about the decision.
+3. **Suspend** an approved partner if needed, giving a reason. Suspending or rejecting a partner removes them from the website
+   automatically.
+4. **List publicly:** only possible when the partner is Approved *and* agreed to be listed. Without that consent,
+   their details never appear on the website.
+
+*Partner Categories* controls the service categories offered on the registration form.
+
+## Event Management
+
+- **Events:** create an event in English, and optionally Bahasa Melayu. Each event gets an internal ID
+  (`MI-EVT-…`). Set **Registration status** (Coming soon, Open, Closed, Sold out) and **Status** (Draft or
+  Published). Only published events appear on the website.
+- **BCL links:** under the event, add the BCL.my URLs for registration, ticket, payment, consultation, participant
+  access or certificate. Only addresses on `bcl.my` (or a host a Super Admin approved under BCL settings) are
+  accepted.
+- The *Upcoming Events* and *Past Events* menu items are shortcuts to filtered lists.
+
+## Website Management
+
+- **Pages:** About Us, Event Consultancy, Privacy Policy and Terms & Conditions keep fixed web addresses. Other
+  pages publish at `/pages/<slug>`.
+- **Homepage sections:** edit headings and text. The section items (cards, steps, buttons) are structured data,
+  and the editor checks the format before saving.
+- **Banners, Services, Business Divisions, Portfolio, Media posts:** upload images as JPG/PNG/WebP. Smaller WebP
+  versions are created automatically for faster pages.
+- **Testimonials** can only be published after the client's consent is recorded.
+- **Translations:** every content record has a *Bahasa Melayu* section. An empty field shows the English text on
+  the BM page.
+- Don't publish anything you can't substantiate: projects, client names or logos, testimonials, awards or
+  credentials. Portfolio entries need a real, completed project.
+
+## Settings (Administrators and Super Admins)
+
+| Page | Purpose |
+|---|---|
+| Company Profile, Contact, Social Media | Details shown on the website footer, Contact page and structured data |
+| Branding | Logos (PNG/WebP only), favicon and social sharing image |
+| Email Notifications | The team mailbox that receives new inquiries and partner applications |
+| BCL Configuration | Default BCL.my links and any extra approved hosts |
+| Users & Roles | Create staff accounts, assign a role, deactivate leavers (don't delete them: deactivating keeps their history) |
+| Roles | Super Admin only: adjust which permissions each role has (changes are audited) |
+| Audit Logs | Who did what and when: data changes, sign-ins, document downloads |
+
+Rules that apply to everyone, Super Admins included:
+
+- Nobody can change their own role, deactivate themselves or delete themselves.
+- Administrators can't create or edit Super Admins.
+- Never paste passwords, API keys or bank details into settings or content fields.
+
+## Personal data (PDPA)
+
+- Inquiry and partner data is confidential: use it only to serve the client or partner.
+- Partner documents are stored privately and can only be downloaded through InspireONE.
+- Don't export or forward personal data outside the company without a business need.
+- Requests from people to access or correct their data go to the Super Admin.

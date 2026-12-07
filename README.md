@@ -84,9 +84,26 @@ CREATE DATABASE megainspire_test OWNER megainspire;
 ```
 
 ```bash
-php artisan test
+php artisan test         # PHP feature/unit tests (PostgreSQL)
+npm test                 # JavaScript unit tests (node:test)
 vendor/bin/pint --test   # code style
 ```
+
+**CI:** `.github/workflows/ci.yml` runs on every push and pull request: PostgreSQL 16 service, Pint, `npm test`,
+`npm run build`, `php artisan test`, then `composer audit` and `npm audit`. Dependabot proposes weekly updates for
+Composer, npm and GitHub Actions.
+
+**Go-live readiness:** `php artisan inspireone:check` reports blocking settings (debug mode, http URL, log mailer,
+demo data, missing Super Admin…) and exits non-zero until they are fixed. See `docs/GO_LIVE_CHECKLIST.md`.
+
+## Documentation
+
+| File | For |
+|---|---|
+| `docs/ADMIN_GUIDE.md` | Staff using InspireONE day to day |
+| `docs/GO_LIVE_CHECKLIST.md` | Launch checklist, backups, pending client inputs, BCL Phase 2 prerequisites |
+| `PROJECT_PLAN.md`, `REQUIREMENTS.md`, `DATABASE_SCHEMA.md` | Scope and design |
+| `TASKS.md` | Progress per step and the decisions/open-issues log |
 
 ## Project structure
 
@@ -171,6 +188,7 @@ Reference stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Superv
    php artisan storage:link
    php artisan optimize && php artisan filament:optimize
    php artisan images:variants   # once, to create WebP sizes for images uploaded before this release
+   php artisan inspireone:check  # read-only go-live readiness report
    ```
 
 5. **Permissions** — `storage/` and `bootstrap/cache/` writable by `www-data`; `storage/app/private` must **not**

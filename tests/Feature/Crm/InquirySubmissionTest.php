@@ -218,6 +218,21 @@ class InquirySubmissionTest extends TestCase
         $this->post('/get-a-proposal', $this->payload())->assertStatus(429);
     }
 
+    public function test_visitors_cannot_set_internal_fields(): void
+    {
+        $staff = User::factory()->withRole(RoleName::SalesCrmOfficer->value)->create();
+
+        $this->post('/get-a-proposal', $this->payload([
+            'status' => 'confirmed', 'assigned_to' => $staff->id, 'reference_no' => 'HACKED', 'source' => 'admin', 'lost_reason' => 'x',
+        ]))->assertRedirect();
+
+        $inquiry = Inquiry::sole();
+        $this->assertSame(InquiryStatus::New, $inquiry->status);
+        $this->assertNull($inquiry->assigned_to);
+        $this->assertStringStartsWith('MI-LD-', $inquiry->reference_no);
+        $this->assertNull($inquiry->lost_reason);
+    }
+
     public function test_thank_you_page_requires_a_fresh_submission(): void
     {
         $this->get('/get-a-proposal/thank-you')->assertRedirect('/get-a-proposal');

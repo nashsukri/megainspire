@@ -102,12 +102,16 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Tests: SeoTest, ResponsiveImagesTest, CSP/error-page tests (145 passing)
 
 ## Step 12 — Testing & documentation
-- [~] Feature tests across modules (131 passing; CI workflow pending)
-- [x] README, installation, deployment, roadmap (to be extended as steps complete)
+- [x] GitHub Actions CI (`.github/workflows/ci.yml`): PostgreSQL 16, Pint, JS tests, asset build, PHP tests, `composer audit`, `npm audit`; replaced the skeleton's upstream workflows; Dependabot for Composer and npm
+- [x] JavaScript unit tests (`npm test`, node:test) for locale URL helpers (moved to `resources/js/lib/localePath.js`)
+- [x] Security regression tests: BCL URL spoofing (userinfo, look-alike hosts, schemes, ports), approved extra hosts, rich-text XSS vectors, translation sanitising/fallback, admin login throttling, no internal emails/hosts in public pages, mass-assignment of internal inquiry/partner fields
+- [x] `php artisan inspireone:check` — read-only go-live readiness report (fails on debug, http, log mailer, demo data, missing Super Admin, pending migrations, missing storage link/assets)
+- [x] `docs/ADMIN_GUIDE.md` (staff guide) and `docs/GO_LIVE_CHECKLIST.md` (launch, backups, client inputs, BCL Phase 2 prerequisites); README testing/CI/docs sections
 
-## Status summary (end of Step 11)
-- Steps 0–11 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
-- 145 automated tests passing on PostgreSQL (`php artisan test`).
+## Status summary (end of Step 12)
+- Steps 0–12 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
+- 167 PHP tests and 4 JavaScript tests passing locally on PostgreSQL. CI is defined and its steps pass from a clean clone, but it has not run on GitHub yet (no Git remote configured).
+- Go-live is blocked only by client inputs and production configuration: see `docs/GO_LIVE_CHECKLIST.md` and `php artisan inspireone:check`.
 - Only Client Login still shows an interim *noindex* page (customer portal is a later phase).
 
 ## Open issues / decisions log
@@ -132,4 +136,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Known gap:** emails are queued — a queue worker must run (`composer run dev` locally, Supervisor in production).
 - **Known gap:** images uploaded inside rich text (page/portfolio/event bodies) are served at their original size; only the dedicated image fields get WebP variants.
 - **Known gap:** emails and InspireONE "open on website" links point to the English URLs.
+- **Fixed (Step 12):** the readiness check looked up the Super Admin with the role scope, which throws on a fresh database without roles; it now uses a `whereHas` query.
+- **Fixed (Step 12):** a clean clone failed `php artisan test` because the empty `tests/Unit` folder (required by `phpunit.xml`) wasn't tracked by Git; added `tests/Unit/.gitkeep`. Found by running the CI steps from a fresh clone.
+- **Decision (Step 12):** the skeleton's GitHub workflows (issue/PR bots, changelog, auto-merge) were removed; only `ci.yml` remains. Prettier is not enforced (51 files differ from its defaults).
 - **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.

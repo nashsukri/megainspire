@@ -200,4 +200,18 @@ class PartnerApplicationTest extends TestCase
     {
         $this->get('/become-a-partner/thank-you')->assertRedirect('/become-a-partner');
     }
+
+    public function test_applicants_cannot_approve_or_list_themselves(): void
+    {
+        $this->post('/become-a-partner', $this->payload([
+            'status' => 'approved', 'is_publicly_listed' => '1', 'reviewed_by' => 1, 'reference_no' => 'HACKED', 'internal_notes' => 'x',
+        ]))->assertRedirect();
+
+        $partner = Partner::sole();
+        $this->assertSame(PartnerStatus::PendingReview, $partner->status);
+        $this->assertFalse((bool) $partner->is_publicly_listed);
+        $this->assertNull($partner->reviewed_by);
+        $this->assertStringStartsWith('MI-PTN-', $partner->reference_no);
+        $this->assertFalse(Partner::publiclyVisible()->exists());
+    }
 }
