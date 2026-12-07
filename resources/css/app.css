@@ -7,7 +7,7 @@
 
 /*
  * `nav:` — width at which the header shows the full navigation instead of the menu button.
- * Measured with Montserrat: English needs ~1240px, Bahasa Melayu (longer labels) ~1455px.
+ * Measured with Montserrat and the one-line logo: English needs ~1300px, Bahasa Melayu (longer labels) ~1520px.
  */
 @custom-variant nav {
     @media (width >= 82rem) {
@@ -15,7 +15,7 @@
             @slot;
         }
     }
-    @media (width >= 92rem) {
+    @media (width >= 96rem) {
         &:where(html[lang='ms'] *) {
             @slot;
         }

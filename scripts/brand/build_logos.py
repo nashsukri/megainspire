@@ -8,7 +8,7 @@ Build the Mega Inspire logo files from the traced mark (resources/js/lib/brandMa
 Typography measured from docs/brand/original-logo.jpg (source pixels):
   "MEGA INSPIRE"  Montserrat SemiBold, cap height 42 px, letter-spaced, baseline y=603
   pillars line    Montserrat Regular, cap height 16 px, pink bullets, baseline y=645
-The horizontal lock-up follows section 01 of the Brand Identity Guideline (Montserrat ExtraBold, two lines).
+The horizontal lock-up places the mark beside the same one-line lettering.
 Text is converted to outlines so the files look the same on devices without the font.
 """
 import re
@@ -97,12 +97,16 @@ def original(ink, word, accent, pillars_ink=None):
 
 
 def horizontal(ink, word, accent):
-    """Brand guideline section 01: mark | MEGA / INSPIRE (ExtraBold)."""
-    size = 40
-    width = 130 + max(layout(w, size, 800, 0.04)[2] for w in ('MEGA', 'INSPIRE')) + 4
-    body = (mark(ink, accent) + f'<rect x="111" y="16" width="3.5" height="68" rx="1.75" fill="{ink}"/>'
-            f'<path fill="{word}" d="{text_path("MEGA", size, 800, 0.04, 128, 46)}"/>'
-            f'<path fill="{accent}" d="{text_path("INSPIRE", size, 800, 0.04, 128, 87)}"/>')
+    """Mark beside the original lettering: letter-spaced MEGA INSPIRE on one line (Montserrat SemiBold)."""
+    size, tracking, left, baseline = 30, 0.10, 116, 60.5
+    _, lo, hi = layout('MEGA', size, 600, tracking)
+    mega = text_path('MEGA', size, 600, tracking, left - lo, baseline)
+    gap = 0.63 * size  # word gap measured from the original logo
+    x2 = left + (hi - lo) + gap
+    _, lo2, hi2 = layout('INSPIRE', size, 600, tracking)
+    inspire = text_path('INSPIRE', size, 600, tracking, x2 - lo2, baseline)
+    width = x2 + (hi2 - lo2) + 4
+    body = mark(ink, accent) + f'<path fill="{word}" d="{mega}"/><path fill="{accent}" d="{inspire}"/>'
     return svg(f'0 0 {width:.0f} 100', body)
 
 

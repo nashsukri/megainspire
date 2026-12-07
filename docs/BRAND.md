@@ -32,11 +32,11 @@ Montserrat (variable font, ExtraBold/Bold/SemiBold/Regular), self-hosted; no Goo
 
 | File / component | Variation |
 |---|---|
-| `BrandLogo.vue` | Horizontal lock-up used in the header and footer (shows the logo uploaded in *Settings → Branding* if there is one) |
+| `BrandLogo.vue` | Mark beside the original lettering (letter-spaced MEGA INSPIRE, SemiBold); header uses `size="md"` without the pillars line, footer `size="lg"` with it. Shows the logo uploaded in *Settings → Branding* if there is one |
 | `BrandMark.vue` | Mi mark: `tone="light"` (black), `dark` (white, for black backgrounds) or `mono` (all white, for pink backgrounds) |
 | `public/images/brand/logo-primary*.svg` | The original logo: mark, letter-spaced MEGA INSPIRE (Montserrat SemiBold) and the pillars line; black or reverse |
 | `public/images/brand/logo-stacked*.svg` | The original logo without the pillars line |
-| `public/images/brand/logo-horizontal*.svg` | Horizontal lock-up from the guideline: primary, reverse (dark), single colour (pink background) |
+| `public/images/brand/logo-horizontal*.svg` | Mark beside the original lettering: primary, reverse (dark), single colour (pink background); used by InspireONE and error pages |
 | `public/images/brand/logo-mark*.svg`, `logo-mark-512.png` | Mark only; the PNG is the logo given to search engines |
 | `public/favicon.svg`, `public/apple-touch-icon.png` | Browser and home-screen icons |
 

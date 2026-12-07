@@ -43,7 +43,7 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
         <div class="container-site grid gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
             <!-- Company -->
             <div class="lg:col-span-4">
-                <BrandLogo />
+                <BrandLogo size="lg" />
                 <p class="mt-6 max-w-sm leading-relaxed">{{ company.description }}</p>
                 <p class="mt-6 font-display text-sm font-semibold tracking-[0.2em] text-pink-400 uppercase">
                     {{ company.philosophy }}
