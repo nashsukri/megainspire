@@ -127,7 +127,7 @@ class Seo
             'name' => $settings->get('company.legal_name', 'Mega Inspire Enterprise'),
             'alternateName' => $settings->get('company.brand_name', 'MEGA INSPIRE'),
             'url' => config('app.url'),
-            'logo' => asset('images/logo-mark.svg'),
+            'logo' => asset('images/brand/logo-mark-512.png'),
             'slogan' => $settings->get('company.tagline'),
             'email' => $settings->get('contact.email'),
             'telephone' => $settings->get('contact.phone'),

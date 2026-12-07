@@ -24,8 +24,8 @@ class InitialsAvatarProvider implements AvatarProvider
             ->implode('');
 
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-            .'<rect width="64" height="64" fill="#14243D"/>'
-            .'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#D5B66C" '
+            .'<rect width="64" height="64" fill="#000000"/>'
+            .'<text x="50%" y="50%" dy=".35em" text-anchor="middle" fill="#FF2B83" '
             .'font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600">'.e($initials ?: '?').'</text></svg>';
 
         return 'data:image/svg+xml;base64,'.base64_encode($svg);

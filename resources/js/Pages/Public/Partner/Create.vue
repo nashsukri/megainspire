@@ -116,10 +116,10 @@ const steps = computed(() => [
 
                 <!-- 1. Applicant -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">1. {{ t('Applicant details') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">1. {{ t('Applicant details') }}</legend>
 
                     <fieldset class="mt-6">
-                        <legend class="mb-3 text-sm font-semibold text-navy-900">
+                        <legend class="mb-3 text-sm font-semibold text-ink-900">
                             {{ t('I am applying as') }} <span class="text-red-700" aria-hidden="true">*</span>
                         </legend>
                         <div class="grid gap-3 sm:grid-cols-2">
@@ -127,16 +127,16 @@ const steps = computed(() => [
                                 v-for="type in applicantTypes"
                                 :key="type.value"
                                 :class="[
-                                    'flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-500',
-                                    form.applicant_type === type.value ? 'border-gold-500 bg-gold-100/60' : 'border-navy-900/15 hover:border-navy-900/40',
+                                    'flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500',
+                                    form.applicant_type === type.value ? 'border-pink-500 bg-pink-100/60' : 'border-ink-900/15 hover:border-ink-900/40',
                                 ]"
                             >
                                 <input :id="`applicant_type-${type.value}`" v-model="form.applicant_type" type="radio" name="applicant_type" :value="type.value" class="sr-only" />
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-900 text-pink-400">
                                     <Icon :name="type.value === 'company' ? 'store' : 'user'" class="size-5" />
                                 </span>
-                                <span class="font-semibold text-navy-900">{{ type.label }}</span>
-                                <Icon v-if="form.applicant_type === type.value" name="check-circle" class="ml-auto size-5 text-gold-700" />
+                                <span class="font-semibold text-ink-900">{{ type.label }}</span>
+                                <Icon v-if="form.applicant_type === type.value" name="check-circle" class="ml-auto size-5 text-pink-700" />
                             </label>
                         </div>
                     </fieldset>
@@ -172,7 +172,7 @@ const steps = computed(() => [
 
                 <!-- 2. Address -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">2. {{ t('Business address') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">2. {{ t('Business address') }}</legend>
                     <div class="mt-6 grid gap-6 sm:grid-cols-6">
                         <FormField id="address" :label="t('Business Address')" :error="form.errors.address" required v-slot="f" class="sm:col-span-6">
                             <textarea :id="f.id" v-model="form.address" rows="3" class="form-control" autocomplete="street-address" maxlength="500" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
@@ -194,10 +194,10 @@ const steps = computed(() => [
 
                 <!-- 3. Services & coverage -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">3. {{ t('Services & coverage') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">3. {{ t('Services & coverage') }}</legend>
 
                     <fieldset id="categories-fieldset" tabindex="-1" class="mt-6" :aria-describedby="firstError('categories') ? 'categories-error' : undefined">
-                        <legend class="mb-3 text-sm font-semibold text-navy-900">
+                        <legend class="mb-3 text-sm font-semibold text-ink-900">
                             {{ t('Service Categories') }} <span class="text-red-700" aria-hidden="true">*</span>
                             <span class="ml-1 font-normal text-slate-text">— {{ t('choose all that apply') }}</span>
                         </legend>
@@ -206,13 +206,13 @@ const steps = computed(() => [
                                 v-for="category in categories"
                                 :key="category.id"
                                 :class="[
-                                    'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-500',
-                                    form.categories.includes(category.id) ? 'border-gold-500 bg-gold-100/60' : 'border-navy-900/15 hover:border-navy-900/40',
+                                    'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500',
+                                    form.categories.includes(category.id) ? 'border-pink-500 bg-pink-100/60' : 'border-ink-900/15 hover:border-ink-900/40',
                                 ]"
                             >
-                                <input v-model="form.categories" type="checkbox" :value="category.id" class="mt-0.5 size-5 shrink-0 accent-navy-900" />
+                                <input v-model="form.categories" type="checkbox" :value="category.id" class="mt-0.5 size-5 shrink-0 accent-ink-900" />
                                 <span>
-                                    <span class="block font-semibold text-navy-900">{{ category.name }}</span>
+                                    <span class="block font-semibold text-ink-900">{{ category.name }}</span>
                                     <span v-if="category.description" class="mt-0.5 block text-sm text-slate-text">{{ category.description }}</span>
                                 </span>
                             </label>
@@ -221,16 +221,16 @@ const steps = computed(() => [
                     </fieldset>
 
                     <fieldset id="coverage-fieldset" tabindex="-1" class="mt-8" :aria-describedby="firstError('coverage_areas') ? 'coverage-error' : undefined">
-                        <legend class="mb-3 text-sm font-semibold text-navy-900">
+                        <legend class="mb-3 text-sm font-semibold text-ink-900">
                             {{ t('Coverage Areas') }} <span class="text-red-700" aria-hidden="true">*</span>
                             <span class="ml-1 font-normal text-slate-text">— {{ t('states where you can deliver services') }}</span>
                         </legend>
-                        <button type="button" class="mb-3 text-sm font-semibold text-navy-900 underline" :aria-pressed="allStates" @click="toggleAllStates">
+                        <button type="button" class="mb-3 text-sm font-semibold text-ink-900 underline" :aria-pressed="allStates" @click="toggleAllStates">
                             {{ allStates ? t('Clear all states') : t('Select all of Malaysia') }}
                         </button>
                         <div class="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                             <label v-for="state in states" :key="state.value" class="flex items-center gap-2 text-sm text-charcoal">
-                                <input v-model="form.coverage_areas" type="checkbox" :value="state.value" class="size-4 shrink-0 accent-navy-900" />
+                                <input v-model="form.coverage_areas" type="checkbox" :value="state.value" class="size-4 shrink-0 accent-ink-900" />
                                 {{ state.label }}
                             </label>
                         </div>
@@ -251,7 +251,7 @@ const steps = computed(() => [
 
                 <!-- 4. Documents -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">4. {{ t('Documents') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">4. {{ t('Documents') }}</legend>
                     <p class="mt-2 text-sm text-slate-text">
                         {{ t(':types — up to :count files each, max :size MB per file and :total MB in total.', { types: allowedTypes.join(', ').toUpperCase(), count: maxFiles, size: maxUploadMb, total: maxTotalMb }) }}
                     </p>
@@ -280,31 +280,31 @@ const steps = computed(() => [
                     <p v-if="overTotal" class="mt-4 text-sm font-medium text-red-700" role="alert">
                         {{ t('Your files exceed the :size MB limit for one application. Please upload fewer or smaller files.', { size: maxTotalMb }) }}
                     </p>
-                    <progress v-if="form.progress" :value="form.progress.percentage" max="100" class="mt-4 w-full accent-gold-500">{{ form.progress.percentage }}%</progress>
+                    <progress v-if="form.progress" :value="form.progress.percentage" max="100" class="mt-4 w-full accent-pink-500">{{ form.progress.percentage }}%</progress>
                 </fieldset>
 
                 <!-- 5. Consent -->
-                <fieldset class="space-y-4 rounded-3xl border border-navy-900/10 p-6">
-                    <legend class="px-2 font-display text-lg font-bold text-navy-900">5. {{ t('Terms, privacy & consent') }}</legend>
+                <fieldset class="space-y-4 rounded-3xl border border-ink-900/10 p-6">
+                    <legend class="px-2 font-display text-lg font-bold text-ink-900">5. {{ t('Terms, privacy & consent') }}</legend>
                     <div v-for="consent in ['terms_consent', 'privacy_consent']" :key="consent">
                         <label class="flex items-start gap-3">
                             <input
                                 :id="consent"
                                 v-model="form[consent]"
                                 type="checkbox"
-                                class="mt-1 size-5 shrink-0 accent-navy-900"
+                                class="mt-1 size-5 shrink-0 accent-ink-900"
                                 :aria-invalid="form.errors[consent] ? 'true' : undefined"
                                 :aria-describedby="form.errors[consent] ? `${consent}-error` : undefined"
                             />
                             <span v-if="consent === 'terms_consent'" class="text-sm leading-relaxed text-charcoal">
                                 {{ t('I agree to the') }}
-                                <Link href="/terms-and-conditions" class="font-semibold text-navy-900 underline" target="_blank">{{ t('Terms & Conditions') }}</Link>
+                                <Link href="/terms-and-conditions" class="font-semibold text-ink-900 underline" target="_blank">{{ t('Terms & Conditions') }}</Link>
                                 {{ t('and confirm that the information provided is accurate.') }}
                                 <span class="text-red-700" aria-hidden="true">*</span>
                             </span>
                             <span v-else class="text-sm leading-relaxed text-charcoal">
                                 {{ t('I agree to the') }}
-                                <Link href="/privacy-policy" class="font-semibold text-navy-900 underline" target="_blank">{{ t('Privacy Policy') }}</Link>
+                                <Link href="/privacy-policy" class="font-semibold text-ink-900 underline" target="_blank">{{ t('Privacy Policy') }}</Link>
                                 {{ t('and consent to Mega Inspire processing my data to review this application and to contact me about suitable projects.') }}
                                 <span class="text-red-700" aria-hidden="true">*</span>
                             </span>
@@ -312,13 +312,13 @@ const steps = computed(() => [
                         <p v-if="form.errors[consent]" :id="`${consent}-error`" class="mt-2 text-sm font-medium text-red-700" role="alert">{{ form.errors[consent] }}</p>
                     </div>
                     <label class="flex items-start gap-3">
-                        <input id="public_listing_consent" v-model="form.public_listing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-navy-900" />
+                        <input id="public_listing_consent" v-model="form.public_listing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-ink-900" />
                         <span class="text-sm leading-relaxed text-charcoal">
                             {{ t('If approved, Mega Inspire may show my business name, service categories and coverage areas in the public Partner Network (optional). Contact details and documents are never published.') }}
                         </span>
                     </label>
                     <label class="flex items-start gap-3">
-                        <input v-model="form.marketing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-navy-900" />
+                        <input v-model="form.marketing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-ink-900" />
                         <span class="text-sm leading-relaxed text-charcoal">{{ t('Keep me informed about upcoming events and programmes (optional). You can unsubscribe at any time.') }}</span>
                     </label>
                 </fieldset>
@@ -337,20 +337,20 @@ const steps = computed(() => [
 
             <aside class="lg:col-span-4">
                 <div class="space-y-6 lg:sticky lg:top-36">
-                    <div class="rounded-3xl bg-navy-900 p-8 text-white">
+                    <div class="rounded-3xl bg-ink-900 p-8 text-white">
                         <h2 class="text-xl font-bold">{{ t('Why partner with us') }}</h2>
                         <ul class="mt-6 space-y-5">
                             <li v-for="(item, i) in benefits" :key="i" class="flex gap-4">
-                                <Icon :name="item.icon" class="mt-0.5 size-5 shrink-0 text-gold-400" />
-                                <span class="text-navy-200">{{ item.text }}</span>
+                                <Icon :name="item.icon" class="mt-0.5 size-5 shrink-0 text-pink-400" />
+                                <span class="text-ink-200">{{ item.text }}</span>
                             </li>
                         </ul>
                     </div>
                     <div class="rounded-3xl bg-mist p-8">
-                        <h2 class="text-lg font-bold text-navy-900">{{ t('What happens next') }}</h2>
+                        <h2 class="text-lg font-bold text-ink-900">{{ t('What happens next') }}</h2>
                         <ol class="mt-5 space-y-4">
                             <li v-for="(step, i) in steps" :key="i" class="flex gap-3 text-sm text-slate-text">
-                                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-gold-400">{{ i + 1 }}</span>
+                                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink-900 text-xs font-bold text-pink-400">{{ i + 1 }}</span>
                                 <span class="pt-1">{{ step }}</span>
                             </li>
                         </ol>

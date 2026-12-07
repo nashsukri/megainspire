@@ -17,7 +17,7 @@ const pages = computed(() => (props.paginator.links ?? []).slice(1, -1));
         <Link
             v-if="paginator.prev_page_url"
             :href="paginator.prev_page_url"
-            class="inline-flex size-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-900 hover:border-navy-900"
+            class="inline-flex size-11 items-center justify-center rounded-full border border-ink-900/15 text-ink-900 hover:border-ink-900"
             :aria-label="t('Previous page')"
             rel="prev"
         >
@@ -32,7 +32,7 @@ const pages = computed(() => (props.paginator.links ?? []).slice(1, -1));
                 :aria-label="t('Page :number', { number: link.label })"
                 :class="[
                     'inline-flex size-11 items-center justify-center rounded-full text-sm font-semibold',
-                    link.active ? 'bg-navy-900 text-white' : 'border border-navy-900/15 text-navy-900 hover:border-navy-900',
+                    link.active ? 'bg-ink-900 text-white' : 'border border-ink-900/15 text-ink-900 hover:border-ink-900',
                 ]"
             >
                 {{ link.label }}
@@ -41,7 +41,7 @@ const pages = computed(() => (props.paginator.links ?? []).slice(1, -1));
         <Link
             v-if="paginator.next_page_url"
             :href="paginator.next_page_url"
-            class="inline-flex size-11 items-center justify-center rounded-full border border-navy-900/15 text-navy-900 hover:border-navy-900"
+            class="inline-flex size-11 items-center justify-center rounded-full border border-ink-900/15 text-ink-900 hover:border-ink-900"
             :aria-label="t('Next page')"
             rel="next"
         >

@@ -1,6 +1,6 @@
 import '../css/app.css';
 
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { createApp, h } from 'vue';
 import { reveal } from './directives/reveal';
 
@@ -20,5 +20,12 @@ createInertiaApp({
             .directive('reveal', reveal)
             .mount(el);
     },
-    progress: { color: '#D5B66C', showSpinner: false },
+    progress: { color: '#FF2B83', showSpinner: false },
+});
+
+// Client-side visits between /… and /ms/… keep the same document: keep <html lang> in step with the page
+// (screen readers and the language-aware `nav:` breakpoint read it).
+router.on('navigate', (event) => {
+    const locale = event.detail.page.props.app?.locale;
+    if (locale) document.documentElement.lang = locale;
 });

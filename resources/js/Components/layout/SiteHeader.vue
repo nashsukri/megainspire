@@ -97,11 +97,11 @@ onBeforeUnmount(() => {
 <template>
     <header class="sticky top-0 z-50">
         <!-- Utility bar -->
-        <div class="hidden border-b border-white/10 bg-navy-950 text-sm text-navy-200 lg:block">
+        <div class="hidden border-b border-white/10 bg-ink-950 text-sm text-ink-200 lg:block">
             <div class="container-header flex h-10 items-center justify-between">
                 <p class="tracking-wide">{{ t('Your Integrated Event Solutions Partner') }}</p>
                 <div class="flex items-center gap-6">
-                    <Link href="/become-a-partner" class="hidden items-center gap-2 font-semibold text-gold-400 transition hover:text-gold-300 nav:inline-flex">
+                    <Link href="/become-a-partner" class="hidden items-center gap-2 font-semibold text-pink-400 transition hover:text-pink-300 nav:inline-flex">
                         <Icon name="users" class="size-4" />
                         {{ t('Become a Partner') }}
                     </Link>
@@ -127,13 +127,13 @@ onBeforeUnmount(() => {
         <!-- Main bar -->
         <div
             :class="[
-                'bg-navy-900/95 backdrop-blur transition-shadow duration-300 supports-[backdrop-filter]:bg-navy-900/85',
-                scrolled ? 'shadow-lg shadow-navy-950/30' : '',
+                'border-b border-white/10 bg-ink-950 transition-shadow duration-300',
+                scrolled ? 'shadow-lg shadow-ink-950/30' : '',
             ]"
         >
             <div class="container-header flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
                 <Link href="/" class="shrink-0 rounded-lg" :aria-label="t('Mega Inspire home')">
-                    <BrandLogo />
+                    <BrandLogo :pillars="false" />
                 </Link>
 
                 <nav class="hidden nav:block" :aria-label="t('Main navigation')">
@@ -150,8 +150,8 @@ onBeforeUnmount(() => {
                                 <button
                                     type="button"
                                     :class="[
-                                        'inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap transition',
-                                        isActive(link.href) || solutionsOpen ? 'text-gold-400' : 'text-white/90 hover:text-white',
+                                        'inline-flex items-center gap-1 rounded-md px-2 py-2 text-[0.8125rem] font-medium whitespace-nowrap transition',
+                                        isActive(link.href) || solutionsOpen ? 'text-pink-400' : 'text-white/90 hover:text-white',
                                     ]"
                                     :aria-expanded="solutionsOpen"
                                     aria-controls="solutions-menu"
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
                                         id="solutions-menu"
                                         class="absolute top-full left-1/2 w-[34rem] -translate-x-1/2 pt-3"
                                     >
-                                        <div class="overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-navy-900/5">
+                                        <div class="overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink-900/5">
                                             <ul class="grid grid-cols-2 gap-1 p-3">
                                                 <li v-for="item in link.children" :key="item.slug">
                                                     <Link
@@ -182,12 +182,12 @@ onBeforeUnmount(() => {
                                                         class="group flex gap-3 rounded-xl p-3 transition hover:bg-mist"
                                                     >
                                                         <span
-                                                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-gold-400"
+                                                            class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-pink-400"
                                                         >
                                                             <Icon :name="item.icon" class="size-5" />
                                                         </span>
                                                         <span>
-                                                            <span class="block font-semibold text-navy-900 group-hover:text-gold-700">
+                                                            <span class="block font-semibold text-ink-900 group-hover:text-pink-700">
                                                                 {{ item.name }}
                                                             </span>
                                                             <span class="mt-0.5 block text-sm leading-snug text-slate-text">
@@ -199,7 +199,7 @@ onBeforeUnmount(() => {
                                             </ul>
                                             <Link
                                                 href="/solutions"
-                                                class="flex items-center justify-between bg-mist px-6 py-3.5 text-sm font-semibold text-navy-900 transition hover:text-gold-700"
+                                                class="flex items-center justify-between bg-mist px-6 py-3.5 text-sm font-semibold text-ink-900 transition hover:text-pink-700"
                                             >
                                                 {{ t('View all solutions') }}
                                                 <Icon name="arrow-right" class="size-4" />
@@ -213,8 +213,8 @@ onBeforeUnmount(() => {
                                 :href="link.href"
                                 :aria-current="isActive(link.href) ? 'page' : undefined"
                                 :class="[
-                                    'block rounded-md px-2.5 py-2 text-[0.875rem] font-medium whitespace-nowrap transition',
-                                    isActive(link.href) ? 'text-gold-400' : 'text-white/90 hover:text-white',
+                                    'block rounded-md px-2 py-2 text-[0.8125rem] font-medium whitespace-nowrap transition',
+                                    isActive(link.href) ? 'text-pink-400' : 'text-white/90 hover:text-white',
                                 ]"
                             >
                                 {{ link.label }}
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
             <div
                 v-if="mobileOpen"
                 id="mobile-menu"
-                class="fixed inset-x-0 top-[4.5rem] bottom-0 overflow-y-auto bg-navy-950 nav:hidden lg:top-[7.5rem]"
+                class="fixed inset-x-0 top-[4.5rem] bottom-0 overflow-y-auto bg-ink-950 nav:hidden lg:top-[7.5rem]"
             >
                 <nav class="container-site py-6" :aria-label="t('Mobile navigation')">
                     <ul class="divide-y divide-white/10">
@@ -272,21 +272,21 @@ onBeforeUnmount(() => {
                                     {{ link.label }}
                                     <Icon
                                         name="chevron-down"
-                                        :class="['size-5 text-gold-400 transition-transform', mobileSolutionsOpen ? 'rotate-180' : '']"
+                                        :class="['size-5 text-pink-400 transition-transform', mobileSolutionsOpen ? 'rotate-180' : '']"
                                     />
                                 </button>
                                 <ul v-show="mobileSolutionsOpen" id="mobile-solutions" class="space-y-1 pb-4 pl-1">
                                     <li v-for="item in link.children" :key="item.slug">
                                         <Link
                                             :href="item.href"
-                                            class="flex items-center gap-3 rounded-lg px-2 py-2.5 text-navy-200 hover:text-white"
+                                            class="flex items-center gap-3 rounded-lg px-2 py-2.5 text-ink-200 hover:text-white"
                                         >
-                                            <Icon :name="item.icon" class="size-5 text-gold-400" />
+                                            <Icon :name="item.icon" class="size-5 text-pink-400" />
                                             {{ item.name }}
                                         </Link>
                                     </li>
                                     <li>
-                                        <Link href="/solutions" class="block px-2 py-2.5 text-sm font-semibold text-gold-400">
+                                        <Link href="/solutions" class="block px-2 py-2.5 text-sm font-semibold text-pink-400">
                                             {{ t('View all solutions') }}
                                         </Link>
                                     </li>
@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
                                 v-else
                                 :href="link.href"
                                 :aria-current="isActive(link.href) ? 'page' : undefined"
-                                :class="['block py-4 text-lg font-medium', isActive(link.href) ? 'text-gold-400' : 'text-white']"
+                                :class="['block py-4 text-lg font-medium', isActive(link.href) ? 'text-pink-400' : 'text-white']"
                             >
                                 {{ link.label }}
                             </Link>
@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
                         <AppButton href="/become-a-partner" variant="outline-light" block>{{ t('Become a Partner') }}</AppButton>
                     </div>
 
-                    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-navy-200">
+                    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-ink-200">
                         <a
                             v-if="whatsapp"
                             :href="whatsapp"

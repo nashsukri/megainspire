@@ -9,7 +9,8 @@
 - Morph map is enforced: register new polymorphic models in AppServiceProvider.
 - Tests: `php artisan test` (PostgreSQL `megainspire_test`) and `npm test` (node:test, pure JS in `resources/js/lib`). Style: `vendor/bin/pint`. Assets: `npm run build` (needed before Inertia tests of new pages). CI: `.github/workflows/ci.yml`.
 - Go-live readiness: `php artisan inspireone:check` (read-only); add a check there when a new production setting becomes mandatory.
-- Brand gold #D5B66C fails contrast on white: use `text-gold-700`/`text-gold-800` on light backgrounds.
+- Brand (docs/BRAND.md): Primary Black `ink-*`, Mega Pink `pink-400` #FF2B83, Light Grey `mist`, Montserrat. Mega Pink fails contrast on white (3.5:1): use `text-pink-700`/`text-pink-800` for normal-size text on light backgrounds and `bg-pink-600` behind white text. Logos: `BrandMark`/`BrandLogo` components and `public/images/brand/*.svg`.
+- The `nav:` variant is language-aware (BM labels are longer): measure both `/` and `/ms` when changing the header.
 - Filament closures receive arguments by name: use `$query`, `$record`, `$get`, `$set`, `$livewire` (a `$q` typed `Builder` gets a fresh, empty builder).
 - Workflow logic lives in module actions (e.g. `App\Modules\Crm\Actions\AssignInquiry`), which re-check authorisation; Filament actions only call them.
 - Public URLs are bilingual: build links with `LocaleUrl` (PHP) and `lp()` / `LocaleLink` (Vue); never hardcode a redirect or link that drops the `/ms` prefix. New public routes go in `routes/public.php`.

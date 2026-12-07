@@ -15,7 +15,7 @@ defineProps({
     alt: { type: String, default: '' },
     eager: { type: Boolean, default: false },
     icon: { type: String, default: 'photo' },
-    tone: { type: String, default: 'navy' }, // navy | mist
+    tone: { type: String, default: 'dark' }, // dark | mist
     imgClass: { type: String, default: '' },
 });
 </script>
@@ -38,7 +38,7 @@ defineProps({
             aria-hidden="true"
             :class="[
                 'flex h-full w-full items-center justify-center',
-                tone === 'navy' ? 'bg-navy-900 text-gold-400/70' : 'bg-mist text-navy-200',
+                tone === 'dark' ? 'bg-ink-900 text-pink-400/70' : 'bg-mist text-ink-200',
             ]"
         >
             <svg class="absolute inset-0 h-full w-full opacity-[0.14]" preserveAspectRatio="none">

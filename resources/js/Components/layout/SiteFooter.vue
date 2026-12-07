@@ -4,6 +4,7 @@ import Link from '@/Components/ui/LocaleLink.vue';
 import { computed } from 'vue';
 import { useTrans } from '@/composables/useTrans';
 import BrandLogo from '../ui/BrandLogo.vue';
+import BrandStripes from '../ui/BrandStripes.vue';
 import Icon from '../ui/Icon.vue';
 
 const page = usePage();
@@ -32,14 +33,19 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
 </script>
 
 <template>
-    <footer class="bg-navy-950 text-navy-200" aria-labelledby="footer-heading">
+    <footer class="relative isolate overflow-hidden bg-ink-950 text-ink-200" aria-labelledby="footer-heading">
         <h2 id="footer-heading" class="sr-only">{{ t('Footer') }}</h2>
+        <svg class="block h-2 w-full" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0h420l-6 8H0z" fill="#FF2B83" />
+            <path d="M432 0h28l-6 8h-28z" fill="#FF2B83" fill-opacity="0.5" />
+        </svg>
+        <BrandStripes variant="corner" class="pointer-events-none absolute right-0 bottom-0 -z-10 h-40 w-72 opacity-60 sm:h-56 sm:w-[26rem]" />
         <div class="container-site grid gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
             <!-- Company -->
             <div class="lg:col-span-4">
                 <BrandLogo />
                 <p class="mt-6 max-w-sm leading-relaxed">{{ company.description }}</p>
-                <p class="mt-6 font-display text-sm font-semibold tracking-[0.2em] text-gold-400 uppercase">
+                <p class="mt-6 font-display text-sm font-semibold tracking-[0.2em] text-pink-400 uppercase">
                     {{ company.philosophy }}
                 </p>
                 <ul v-if="Object.keys(social).length" class="mt-8 flex flex-wrap gap-3" :aria-label="t('Social media')">
@@ -48,7 +54,7 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                             :href="url"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="flex size-10 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-gold-400 hover:text-gold-400"
+                            class="flex size-10 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-pink-400 hover:text-pink-400"
                         >
                             <Icon :name="network" class="size-4" />
                             <span class="sr-only">{{ socialLabels[network] ?? network }}</span>
@@ -62,15 +68,15 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                 <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Quick Links') }}</h3>
                 <ul class="mt-5 space-y-3">
                     <li v-for="link in quickLinks" :key="link.href">
-                        <Link :href="link.href" class="transition hover:text-gold-400">{{ link.label }}</Link>
+                        <Link :href="link.href" class="transition hover:text-pink-400">{{ link.label }}</Link>
                     </li>
                     <li v-if="bcl.participant_access">
-                        <a :href="bcl.participant_access" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                        <a :href="bcl.participant_access" target="_blank" rel="noopener noreferrer" class="transition hover:text-pink-400">
                             {{ t('Participant Access') }}<span class="sr-only"> ({{ t('opens in a new tab') }})</span>
                         </a>
                     </li>
                     <li v-if="bcl.certificate">
-                        <a :href="bcl.certificate" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                        <a :href="bcl.certificate" target="_blank" rel="noopener noreferrer" class="transition hover:text-pink-400">
                             {{ t('Certificates') }}<span class="sr-only"> ({{ t('opens in a new tab') }})</span>
                         </a>
                     </li>
@@ -82,7 +88,7 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                 <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Business Divisions') }}</h3>
                 <ul class="mt-5 space-y-3">
                     <li v-for="item in solutions" :key="item.slug">
-                        <Link :href="item.href" class="transition hover:text-gold-400">{{ item.name }}</Link>
+                        <Link :href="item.href" class="transition hover:text-pink-400">{{ item.name }}</Link>
                     </li>
                 </ul>
             </nav>
@@ -92,29 +98,29 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                 <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Contact') }}</h3>
                 <address class="mt-5 space-y-4 not-italic">
                     <p v-if="contact.address" class="flex gap-3">
-                        <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                         <span class="whitespace-pre-line">{{ contact.address }}</span>
                     </p>
                     <p v-if="contact.phone" class="flex gap-3">
-                        <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-gold-400" />
-                        <a :href="telHref(contact.phone)" class="transition hover:text-gold-400">{{ contact.phone }}</a>
+                        <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-pink-400" />
+                        <a :href="telHref(contact.phone)" class="transition hover:text-pink-400">{{ contact.phone }}</a>
                     </p>
                     <p v-if="contact.email" class="flex gap-3">
-                        <Icon name="mail" class="mt-0.5 size-5 shrink-0 text-gold-400" />
-                        <a :href="`mailto:${contact.email}`" class="break-all transition hover:text-gold-400">{{ contact.email }}</a>
+                        <Icon name="mail" class="mt-0.5 size-5 shrink-0 text-pink-400" />
+                        <a :href="`mailto:${contact.email}`" class="break-all transition hover:text-pink-400">{{ contact.email }}</a>
                     </p>
                     <p v-if="contact.whatsapp_url" class="flex gap-3">
-                        <Icon name="whatsapp" class="mt-0.5 size-5 shrink-0 text-gold-400" />
-                        <a :href="contact.whatsapp_url" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                        <Icon name="whatsapp" class="mt-0.5 size-5 shrink-0 text-pink-400" />
+                        <a :href="contact.whatsapp_url" target="_blank" rel="noopener noreferrer" class="transition hover:text-pink-400">
                             {{ t('Chat on WhatsApp') }}
                         </a>
                     </p>
                     <p v-if="contact.business_hours" class="flex gap-3">
-                        <Icon name="clock" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <Icon name="clock" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                         <span>{{ contact.business_hours }}</span>
                     </p>
                     <p v-if="!contact.address && !contact.phone && !contact.email">
-                        <Link href="/contact-us" class="text-gold-400 hover:text-gold-300">{{ t('Get in touch') }}</Link>
+                        <Link href="/contact-us" class="text-pink-400 hover:text-pink-300">{{ t('Get in touch') }}</Link>
                     </p>
                 </address>
             </div>
@@ -127,10 +133,13 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
                         ({{ company.registration_no }})</template
                     >. {{ t('All rights reserved.') }}
                 </p>
+                <p class="font-display text-xs font-semibold tracking-[0.3em] text-white uppercase italic">
+                    {{ t('Inspiring People, Creating Impact.') }}
+                </p>
                 <ul class="flex gap-6">
-                    <li><Link href="/privacy-policy" class="transition hover:text-gold-400">{{ t('Privacy Policy') }}</Link></li>
+                    <li><Link href="/privacy-policy" class="transition hover:text-pink-400">{{ t('Privacy Policy') }}</Link></li>
                     <li>
-                        <Link href="/terms-and-conditions" class="transition hover:text-gold-400">{{ t('Terms & Conditions') }}</Link>
+                        <Link href="/terms-and-conditions" class="transition hover:text-pink-400">{{ t('Terms & Conditions') }}</Link>
                     </li>
                 </ul>
             </div>

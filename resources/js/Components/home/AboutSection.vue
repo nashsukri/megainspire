@@ -29,19 +29,19 @@ defineProps({ section: { type: Object, required: true } });
                     v-reveal="i * 90"
                     :class="[
                         'relative rounded-2xl p-8 transition',
-                        i === 3 ? 'bg-navy-900 text-white' : 'bg-mist text-navy-900',
+                        i === 3 ? 'bg-ink-900 text-white' : 'bg-mist text-ink-900',
                     ]"
                 >
                     <span
                         :class="[
                             'font-display text-sm font-bold tracking-[0.2em]',
-                            i === 3 ? 'text-gold-400' : 'text-gold-800',
+                            i === 3 ? 'text-pink-400' : 'text-pink-800',
                         ]"
                         aria-hidden="true"
                         >0{{ i + 1 }}</span
                     >
                     <h3 class="mt-4 text-2xl font-bold">{{ step.title }}</h3>
-                    <p :class="['mt-3 leading-relaxed', i === 3 ? 'text-navy-200' : 'text-slate-text']">{{ step.text }}</p>
+                    <p :class="['mt-3 leading-relaxed', i === 3 ? 'text-ink-200' : 'text-slate-text']">{{ step.text }}</p>
                 </li>
             </ol>
         </div>

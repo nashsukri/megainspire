@@ -7,7 +7,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#0B1628">
+        <meta name="theme-color" content="#000000">
 
         {{-- SEO metadata rendered server-side so crawlers receive it without JavaScript. --}}
         <title inertia>{{ $title }}</title>
@@ -42,7 +42,7 @@
         @endforeach
 
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="{{ asset('images/logo-mark.svg') }}">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         <x-inertia::head />

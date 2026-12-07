@@ -12,6 +12,7 @@ use App\Filament\Resources\Partners\Pages\ListPartners;
 use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Modules\Cms\Models\CmsPage;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -46,11 +47,18 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->profile(isSimple: false)
+            // Brand Identity Guideline v1.0: Mega Pink #FF2B83 on Primary Black; same shades as the website.
+            ->brandLogo(asset('images/brand/logo-horizontal.svg'))
+            ->darkModeBrandLogo(asset('images/brand/logo-horizontal-reverse.svg'))
+            ->brandLogoHeight('2.5rem')
+            ->font('Montserrat', url: asset('fonts/montserrat/montserrat.css'), provider: LocalFontProvider::class)
             ->colors([
-                'primary' => Color::hex('#B8974A'),
-                'gray' => Color::Slate,
+                'primary' => array_map(Color::convertToOklch(...), [
+                    50 => '#fff1f6', 100 => '#ffe5f0', 200 => '#ffc4dd', 300 => '#ff7fb3', 400 => '#ff2b83',
+                    500 => '#f5157a', 600 => '#e0006f', 700 => '#c8005f', 800 => '#a3004e', 900 => '#6e0035', 950 => '#45001f',
+                ]),
+                'gray' => Color::Zinc,
             ])
-            // Default Inter font is served locally by Filament (no third-party font CDN).
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->favicon(asset('favicon.svg'))
             ->sidebarCollapsibleOnDesktop()

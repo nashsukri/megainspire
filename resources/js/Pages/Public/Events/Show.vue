@@ -37,47 +37,47 @@ const secondary = props.event.bcl_actions.slice(1);
 
             <aside class="order-first lg:order-none lg:col-span-4">
                 <div class="space-y-6 lg:sticky lg:top-36">
-                    <div class="rounded-3xl bg-navy-900 p-8 text-white">
+                    <div class="rounded-3xl bg-ink-900 p-8 text-white">
                         <dl class="space-y-5">
                         <div class="flex gap-3">
-                            <Icon name="calendar" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                            <Icon name="calendar" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                             <div>
                                 <dt class="sr-only">{{ t('Date') }}</dt>
                                 <dd>
                                     <time :datetime="event.starts_at" class="font-semibold">{{ event.date_label }}<template v-if="event.end_label"> – {{ event.end_label }}</template></time>
-                                    <span v-if="event.time_label" class="block text-sm text-navy-200">{{ event.time_label }}</span>
+                                    <span v-if="event.time_label" class="block text-sm text-ink-200">{{ event.time_label }}</span>
                                 </dd>
                             </div>
                         </div>
                         <div v-if="event.venue || event.city" class="flex gap-3">
-                            <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                            <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                             <div>
                                 <dt class="sr-only">{{ t('Venue') }}</dt>
                                 <dd>
                                     <span class="font-semibold">{{ event.venue || event.city }}</span>
-                                    <span v-if="event.venue && (event.city || event.state)" class="block text-sm text-navy-200">{{ [event.city, event.state].filter(Boolean).join(', ') }}</span>
+                                    <span v-if="event.venue && (event.city || event.state)" class="block text-sm text-ink-200">{{ [event.city, event.state].filter(Boolean).join(', ') }}</span>
                                 </dd>
                             </div>
                         </div>
                         <div v-if="event.organiser" class="flex gap-3">
-                            <Icon name="users" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                            <Icon name="users" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                             <div>
-                                <dt class="text-sm text-navy-200">{{ t('Organiser') }}</dt>
+                                <dt class="text-sm text-ink-200">{{ t('Organiser') }}</dt>
                                 <dd class="font-semibold">{{ event.organiser }}</dd>
                             </div>
                         </div>
                         <div v-if="event.price && !event.is_past" class="flex gap-3">
-                            <Icon name="ticket" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                            <Icon name="ticket" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                             <div>
-                                <dt class="text-sm text-navy-200">{{ t('Ticket') }}</dt>
+                                <dt class="text-sm text-ink-200">{{ t('Ticket') }}</dt>
                                 <dd class="font-semibold">{{ event.price }}</dd>
                             </div>
                         </div>
                         <div v-if="event.division" class="flex gap-3">
-                            <Icon name="layers" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                            <Icon name="layers" class="mt-0.5 size-5 shrink-0 text-pink-400" />
                             <div>
-                                <dt class="text-sm text-navy-200">{{ t('Division') }}</dt>
-                                <dd><Link :href="event.division_href" class="font-semibold underline decoration-gold-400/60">{{ event.division }}</Link></dd>
+                                <dt class="text-sm text-ink-200">{{ t('Division') }}</dt>
+                                <dd><Link :href="event.division_href" class="font-semibold underline decoration-pink-400/60">{{ event.division }}</Link></dd>
                             </div>
                         </div>
 
@@ -89,12 +89,12 @@ const secondary = props.event.bcl_actions.slice(1);
                                 </AppButton>
                                 <ul v-if="secondary.length" class="mt-4 space-y-2">
                                     <li v-for="action in secondary" :key="action.type">
-                                        <a :href="action.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-300 hover:text-white">
+                                        <a :href="action.url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-pink-300 hover:text-white">
                                             {{ action.label }} <Icon name="arrow-up-right" class="size-4" /><span class="sr-only">({{ t('opens in a new tab') }})</span>
                                         </a>
                                     </li>
                                 </ul>
-                                <p class="mt-4 text-xs text-navy-200">{{ t('Registration, tickets and payment are processed securely on BCL.my.') }}</p>
+                                <p class="mt-4 text-xs text-ink-200">{{ t('Registration, tickets and payment are processed securely on BCL.my.') }}</p>
                             </template>
                             <p v-else class="rounded-full bg-white/10 px-5 py-3 text-center text-sm font-semibold">
                                 {{ event.is_past ? t('This event has ended') : event.registration_label }}
@@ -107,7 +107,7 @@ const secondary = props.event.bcl_actions.slice(1);
 
         <section v-if="more.length" class="bg-mist py-16 sm:py-20">
             <div class="container-site">
-                <h2 class="text-3xl font-bold text-navy-900">{{ t('More upcoming events') }}</h2>
+                <h2 class="text-3xl font-bold text-ink-900">{{ t('More upcoming events') }}</h2>
                 <ul class="mt-10 space-y-5">
                     <li v-for="item in more" :key="item.slug"><EventCard :event="item" /></li>
                 </ul>

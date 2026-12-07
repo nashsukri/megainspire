@@ -52,7 +52,7 @@ const remove = (index) => {
             multiple
             :accept="accept.map((x) => '.' + x).join(',')"
             :disabled="model.length >= maxFiles"
-            class="block w-full text-sm text-slate-text file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-5 file:py-2.5 file:font-semibold file:text-white hover:file:bg-navy-800 disabled:opacity-60 sm:w-auto"
+            class="block w-full text-sm text-slate-text file:mr-4 file:rounded-full file:border-0 file:bg-ink-900 file:px-5 file:py-2.5 file:font-semibold file:text-white hover:file:bg-ink-800 disabled:opacity-60 sm:w-auto"
             :aria-invalid="invalid"
             :aria-describedby="describedby"
             @change="onChange"
@@ -60,7 +60,7 @@ const remove = (index) => {
         <ul v-if="model.length" class="mt-3 space-y-2" :aria-label="t('Selected files')">
             <li v-for="(file, index) in model" :key="`${file.name}-${index}`" class="flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-2 text-sm">
                 <span class="min-w-0 truncate text-charcoal">{{ file.name }} <span class="text-slate-text">· {{ formatSize(file.size) }}</span></span>
-                <button type="button" class="shrink-0 font-semibold text-navy-900 underline" @click="remove(index)">
+                <button type="button" class="shrink-0 font-semibold text-ink-900 underline" @click="remove(index)">
                     {{ t('Remove') }}<span class="sr-only"> {{ file.name }}</span>
                 </button>
             </li>

@@ -101,6 +101,7 @@ demo data, missing Super Admin…) and exits non-zero until they are fixed. See 
 | File | For |
 |---|---|
 | `docs/ADMIN_GUIDE.md` | Staff using InspireONE day to day |
+| `docs/BRAND.md` | Brand guideline mapped to colours, fonts, logo files and components |
 | `docs/GO_LIVE_CHECKLIST.md` | Launch checklist, backups, pending client inputs, BCL Phase 2 prerequisites |
 | `PROJECT_PLAN.md`, `REQUIREMENTS.md`, `DATABASE_SCHEMA.md` | Scope and design |
 | `TASKS.md` | Progress per step and the decisions/open-issues log |
@@ -137,6 +138,11 @@ or edit Super Admin.
 | Partner Management | Review applications (verify, approve, reject, suspend), list approved partners publicly (only with consent), manage categories, download confidential documents (audited). |
 | Event Management | Create events (an internal ID `MI-EVT-…` is assigned), set registration status and BCL links. |
 | Settings | Company profile, contact details, social links, branding (PNG/WebP logos), email notifications, BCL configuration, users, roles, audit logs, and shortcuts to the Privacy Policy and Terms pages. |
+
+## Brand
+
+Follows the Mega Inspire Brand Identity Guideline v1.0 — see `docs/BRAND.md` for colours, type, logo files and
+usage rules in code.
 
 ## Languages, SEO and images
 

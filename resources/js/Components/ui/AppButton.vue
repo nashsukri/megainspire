@@ -24,12 +24,12 @@ const props = defineProps({
 const isExternal = computed(() => props.external ?? (!!props.href && /^(https?:)?\/\//.test(props.href)));
 
 const variants = {
-    primary: 'bg-gold-400 text-navy-950 hover:bg-gold-300 shadow-sm shadow-gold-900/10',
-    dark: 'bg-navy-900 text-white hover:bg-navy-800',
-    outline: 'border border-navy-900/20 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-white',
-    'outline-light': 'border border-white/30 text-white hover:border-gold-400 hover:text-gold-300',
-    ghost: 'text-navy-900 hover:text-gold-700',
-    'ghost-light': 'text-white/90 hover:text-gold-300',
+    primary: 'bg-pink-600 text-white hover:bg-pink-700 shadow-sm shadow-pink-900/20',
+    dark: 'bg-ink-900 text-white hover:bg-ink-800',
+    outline: 'border border-ink-900/20 text-ink-900 hover:border-ink-900 hover:bg-ink-900 hover:text-white',
+    'outline-light': 'border border-white/30 text-white hover:border-pink-400 hover:text-pink-300',
+    ghost: 'text-ink-900 hover:text-pink-700',
+    'ghost-light': 'text-white/90 hover:text-pink-300',
 };
 
 const sizes = {
@@ -40,7 +40,7 @@ const sizes = {
 
 const classes = computed(() => [
     'group inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition duration-200 ease-out',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 disabled:cursor-not-allowed disabled:opacity-60',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400 disabled:cursor-not-allowed disabled:opacity-60',
     variants[props.variant] ?? variants.primary,
     props.variant.startsWith('ghost') ? 'px-0 py-2' : sizes[props.size],
     props.block ? 'w-full' : '',

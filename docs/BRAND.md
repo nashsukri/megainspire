@@ -1,0 +1,58 @@
+# Brand implementation notes
+
+The website, InspireONE, error pages and emails follow the **Mega Inspire Brand Identity Guideline v1.0 (Dec 2026)**.
+This file explains how the guideline maps to the code.
+
+## Colours
+
+| Guideline | Hex | Code token | Use |
+|---|---|---|---|
+| Primary Black | #000000 | `ink-950` (dark surfaces `ink-900` #111113, `ink-800`) | Header, hero, footer, headings |
+| Mega Pink | #FF2B83 | `pink-400` | Logo, accents, graphics, icons, large text, any text on black |
+| Light Grey | #F2F2F2 | `mist` | Alternate section backgrounds |
+| Pure White | #FFFFFF | `white` | Page background, text on black |
+
+The guideline's usage ratio is about 60% black, 30% pink and 10% grey/white.
+
+**Accessibility:** Mega Pink on white is only 3.5:1, below the WCAG AA minimum for normal text. So:
+
+- for body-size pink text on white or grey, use `pink-700` #C8005F (5.8:1) or `pink-800` #A3004E;
+- put white text (primary buttons) on `pink-600` #E0006F (4.8:1);
+- pink on black is fine (5.9:1).
+
+## Typography
+
+Montserrat (variable font, ExtraBold/Bold/SemiBold/Regular), self-hosted; no Google Fonts requests.
+
+- **Website:** `@fontsource-variable/montserrat`, bundled by Vite.
+- **InspireONE and error pages:** `public/fonts/montserrat/` (SIL Open Font License, `OFL.txt`).
+- **Emails:** use the Montserrat font stack and fall back to the reader's system fonts.
+
+## Logo
+
+| File / component | Variation |
+|---|---|
+| `BrandLogo.vue` | Horizontal lock-up used in the header and footer (shows the logo uploaded in *Settings → Branding* if there is one) |
+| `BrandMark.vue` | Mi mark: `tone="light"` (black), `dark` (white, for black backgrounds) or `mono` (all white, for pink backgrounds) |
+| `public/images/brand/logo-horizontal*.svg` | Horizontal: primary, reverse (dark), single colour (pink background) |
+| `public/images/brand/logo-stacked*.svg` | Vertical / stacked |
+| `public/images/brand/logo-mark*.svg`, `logo-mark-512.png` | Mark only; the PNG is the logo given to search engines |
+| `public/favicon.svg`, `public/apple-touch-icon.png` | Browser and home-screen icons |
+
+The SVG files have their text converted to outlines, so they look the same without the font installed.
+
+> The mark is a **vector redrawing** from the guideline image. Replace these files with the designer's master
+> artwork when it is supplied, keeping the same file names.
+
+Clear space: keep space equal to the height of the "i" dot around the logo. Minimum size: 120 px wide on screen.
+
+## Graphic elements
+
+`BrandStripes.vue` draws the guideline's graphic elements. They are used in the page headers, the CTA sections and
+the footer, and the hero repeats the same bands at full size.
+
+- `variant="stripe"`: the main stripe, two slanted bars in black and pink;
+- `variant="corner"`: the corner shape, layered bands in a bottom-right corner.
+
+The footer carries the slogan *Inspiring People, Creating Impact.* The pillars are written in the guideline's order:
+Education · Entertainment · Events.

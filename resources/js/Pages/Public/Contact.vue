@@ -58,43 +58,43 @@ const submit = () =>
 
         <section class="container-site grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
             <aside class="space-y-6 lg:col-span-5">
-                <div class="rounded-3xl bg-navy-900 p-8 text-white sm:p-10">
+                <div class="rounded-3xl bg-ink-900 p-8 text-white sm:p-10">
                     <h2 class="text-2xl font-bold">{{ t('Get in touch') }}</h2>
                     <ul class="mt-8 space-y-6">
                         <li v-if="contact.phone" class="flex gap-4">
-                            <Icon name="phone" class="size-6 shrink-0 text-gold-400" />
+                            <Icon name="phone" class="size-6 shrink-0 text-pink-400" />
                             <div>
-                                <p class="text-sm text-navy-200">{{ t('Phone') }}</p>
-                                <a :href="telHref(contact.phone)" class="font-semibold hover:text-gold-300">{{ contact.phone }}</a>
+                                <p class="text-sm text-ink-200">{{ t('Phone') }}</p>
+                                <a :href="telHref(contact.phone)" class="font-semibold hover:text-pink-300">{{ contact.phone }}</a>
                             </div>
                         </li>
                         <li v-if="contact.email" class="flex gap-4">
-                            <Icon name="mail" class="size-6 shrink-0 text-gold-400" />
+                            <Icon name="mail" class="size-6 shrink-0 text-pink-400" />
                             <div>
-                                <p class="text-sm text-navy-200">{{ t('Email') }}</p>
-                                <a :href="`mailto:${contact.email}`" class="font-semibold break-all hover:text-gold-300">{{ contact.email }}</a>
+                                <p class="text-sm text-ink-200">{{ t('Email') }}</p>
+                                <a :href="`mailto:${contact.email}`" class="font-semibold break-all hover:text-pink-300">{{ contact.email }}</a>
                             </div>
                         </li>
                         <li v-if="contact.address" class="flex gap-4">
-                            <Icon name="map-pin" class="size-6 shrink-0 text-gold-400" />
+                            <Icon name="map-pin" class="size-6 shrink-0 text-pink-400" />
                             <div>
-                                <p class="text-sm text-navy-200">{{ t('Address') }}</p>
+                                <p class="text-sm text-ink-200">{{ t('Address') }}</p>
                                 <p class="font-semibold whitespace-pre-line">{{ contact.address }}</p>
-                                <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm text-gold-400 underline">{{ t('View map') }}</a>
+                                <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm text-pink-400 underline">{{ t('View map') }}</a>
                             </div>
                         </li>
                         <li v-if="contact.business_hours" class="flex gap-4">
-                            <Icon name="clock" class="size-6 shrink-0 text-gold-400" />
+                            <Icon name="clock" class="size-6 shrink-0 text-pink-400" />
                             <div>
-                                <p class="text-sm text-navy-200">{{ t('Business hours') }}</p>
+                                <p class="text-sm text-ink-200">{{ t('Business hours') }}</p>
                                 <p class="font-semibold">{{ contact.business_hours }}</p>
                             </div>
                         </li>
                     </ul>
                     <AppButton v-if="contact.whatsapp_url" :href="contact.whatsapp_url" icon-left="whatsapp" class="mt-10">{{ t('Chat on WhatsApp') }}</AppButton>
                 </div>
-                <div class="rounded-3xl bg-gold-100 p-8">
-                    <h2 class="text-lg font-bold text-navy-900">{{ t('Planning an event or programme?') }}</h2>
+                <div class="rounded-3xl bg-pink-100 p-8">
+                    <h2 class="text-lg font-bold text-ink-900">{{ t('Planning an event or programme?') }}</h2>
                     <p class="mt-2 text-slate-text">{{ t('Use our proposal form so we can capture the details a consultant needs.') }}</p>
                     <AppButton href="/get-a-proposal" variant="dark" size="sm" icon="arrow-right" class="mt-5">{{ t('Get a Proposal') }}</AppButton>
                 </div>
@@ -107,7 +107,7 @@ const submit = () =>
                 </div>
 
                 <form class="relative space-y-6" novalidate @submit.prevent="submit">
-                    <h2 class="font-display text-2xl font-bold text-navy-900">{{ t('Send us a message') }}</h2>
+                    <h2 class="font-display text-2xl font-bold text-ink-900">{{ t('Send us a message') }}</h2>
                     <ErrorSummary ref="summary" :errors="form.errors" />
                     <Honeypot v-model="form.company_website" />
                     <div class="grid gap-6 sm:grid-cols-2">
@@ -129,10 +129,10 @@ const submit = () =>
                     </div>
                     <div>
                         <label class="flex items-start gap-3">
-                            <input id="privacy_consent" v-model="form.privacy_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-navy-900" :aria-invalid="form.errors.privacy_consent ? 'true' : undefined" />
+                            <input id="privacy_consent" v-model="form.privacy_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-ink-900" :aria-invalid="form.errors.privacy_consent ? 'true' : undefined" />
                             <span class="text-sm leading-relaxed">
                                 {{ t('I agree to the') }}
-                                <Link href="/privacy-policy" class="font-semibold text-navy-900 underline">{{ t('Privacy Policy') }}</Link>
+                                <Link href="/privacy-policy" class="font-semibold text-ink-900 underline">{{ t('Privacy Policy') }}</Link>
                                 {{ t('and consent to Mega Inspire using my details to respond to this message.') }}
                                 <span class="text-red-700" aria-hidden="true">*</span>
                             </span>

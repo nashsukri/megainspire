@@ -21,7 +21,7 @@ const describedby = computed(() => [props.hint ? `${props.id}-hint` : null, prop
 
 <template>
     <div>
-        <label :for="id" :class="['mb-2 block text-sm font-semibold text-navy-900', hideLabel ? 'sr-only' : '']">
+        <label :for="id" :class="['mb-2 block text-sm font-semibold text-ink-900', hideLabel ? 'sr-only' : '']">
             {{ label }}
             <span v-if="required" class="text-red-700" aria-hidden="true">*</span>
             <span v-else class="font-normal text-slate-text">({{ t('optional') }})</span>

@@ -117,7 +117,7 @@ const steps = computed(() => [
 
                 <!-- 1. Contact details -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">1. {{ t('Your details') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">1. {{ t('Your details') }}</legend>
                     <div class="mt-6 grid gap-6 sm:grid-cols-2">
                         <FormField id="full_name" :label="t('Full Name')" :error="form.errors.full_name" required v-slot="f">
                             <input :id="f.id" v-model="form.full_name" type="text" class="form-control" autocomplete="name" required maxlength="150" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
@@ -136,10 +136,10 @@ const steps = computed(() => [
 
                 <!-- 2. Requirements -->
                 <fieldset>
-                    <legend class="font-display text-2xl font-bold text-navy-900">2. {{ t('Your requirements') }}</legend>
+                    <legend class="font-display text-2xl font-bold text-ink-900">2. {{ t('Your requirements') }}</legend>
 
                     <fieldset class="mt-6" :aria-describedby="form.errors.business_division ? 'division-error' : undefined">
-                        <legend class="mb-3 text-sm font-semibold text-navy-900">
+                        <legend class="mb-3 text-sm font-semibold text-ink-900">
                             {{ t('Business Division') }} <span class="text-red-700" aria-hidden="true">*</span>
                         </legend>
                         <div class="grid gap-3 sm:grid-cols-3">
@@ -147,16 +147,16 @@ const steps = computed(() => [
                                 v-for="division in divisions"
                                 :key="division.slug"
                                 :class="[
-                                    'flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-500',
-                                    form.business_division === division.slug ? 'border-gold-500 bg-gold-100/60' : 'border-navy-900/15 hover:border-navy-900/40',
+                                    'flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pink-500',
+                                    form.business_division === division.slug ? 'border-pink-500 bg-pink-100/60' : 'border-ink-900/15 hover:border-ink-900/40',
                                 ]"
                             >
                                 <input :id="`division-${division.slug}`" v-model="form.business_division" type="radio" name="business_division" :value="division.slug" class="sr-only" required />
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-900 text-pink-400">
                                     <Icon :name="division.icon" class="size-5" />
                                 </span>
-                                <span class="font-semibold text-navy-900">{{ division.name }}</span>
-                                <Icon v-if="form.business_division === division.slug" name="check-circle" class="ml-auto size-5 text-gold-700" />
+                                <span class="font-semibold text-ink-900">{{ division.name }}</span>
+                                <Icon v-if="form.business_division === division.slug" name="check-circle" class="ml-auto size-5 text-pink-700" />
                             </label>
                         </div>
                         <p v-if="form.errors.business_division" id="division-error" class="mt-2 text-sm font-medium text-red-700" role="alert">
@@ -178,9 +178,9 @@ const steps = computed(() => [
                         </FormField>
 
                         <label class="flex items-start gap-3 rounded-2xl bg-mist p-4 sm:col-span-2">
-                            <input v-model="form.includes_digital_solutions" type="checkbox" class="mt-1 size-5 rounded border-navy-900/30 accent-navy-900" />
+                            <input v-model="form.includes_digital_solutions" type="checkbox" class="mt-1 size-5 rounded border-ink-900/30 accent-ink-900" />
                             <span>
-                                <span class="block font-semibold text-navy-900">{{ t('I also need Digital Event Solutions') }}</span>
+                                <span class="block font-semibold text-ink-900">{{ t('I also need Digital Event Solutions') }}</span>
                                 <span class="block text-sm text-slate-text">{{ t('Online registration, ticketing, payments, QR check-in, e-certificates or reporting via BCL.my.') }}</span>
                             </span>
                         </label>
@@ -221,16 +221,16 @@ const steps = computed(() => [
                                     ref="fileInput"
                                     type="file"
                                     :accept="allowedTypes.map((x) => '.' + x).join(',')"
-                                    class="block w-full text-sm text-slate-text file:mr-4 file:rounded-full file:border-0 file:bg-navy-900 file:px-5 file:py-2.5 file:font-semibold file:text-white hover:file:bg-navy-800 sm:w-auto"
+                                    class="block w-full text-sm text-slate-text file:mr-4 file:rounded-full file:border-0 file:bg-ink-900 file:px-5 file:py-2.5 file:font-semibold file:text-white hover:file:bg-ink-800 sm:w-auto"
                                     :aria-invalid="f.invalid"
                                     :aria-describedby="f.describedby"
                                     @change="onFileChange"
                                 />
-                                <button v-if="form.attachment" type="button" class="text-sm font-semibold text-navy-900 underline" @click="clearFile">
+                                <button v-if="form.attachment" type="button" class="text-sm font-semibold text-ink-900 underline" @click="clearFile">
                                     {{ t('Remove file') }}
                                 </button>
                             </div>
-                            <progress v-if="form.progress" :value="form.progress.percentage" max="100" class="mt-3 w-full accent-gold-500">
+                            <progress v-if="form.progress" :value="form.progress.percentage" max="100" class="mt-3 w-full accent-pink-500">
                                 {{ form.progress.percentage }}%
                             </progress>
                         </FormField>
@@ -238,8 +238,8 @@ const steps = computed(() => [
                 </fieldset>
 
                 <!-- 3. Consent -->
-                <fieldset class="space-y-4 rounded-3xl border border-navy-900/10 p-6">
-                    <legend class="px-2 font-display text-lg font-bold text-navy-900">3. {{ t('Privacy & consent') }}</legend>
+                <fieldset class="space-y-4 rounded-3xl border border-ink-900/10 p-6">
+                    <legend class="px-2 font-display text-lg font-bold text-ink-900">3. {{ t('Privacy & consent') }}</legend>
                     <div>
                         <label class="flex items-start gap-3">
                             <input
@@ -247,13 +247,13 @@ const steps = computed(() => [
                                 v-model="form.privacy_consent"
                                 type="checkbox"
                                 required
-                                class="mt-1 size-5 shrink-0 accent-navy-900"
+                                class="mt-1 size-5 shrink-0 accent-ink-900"
                                 :aria-invalid="form.errors.privacy_consent ? 'true' : undefined"
                                 :aria-describedby="form.errors.privacy_consent ? 'privacy_consent-error' : undefined"
                             />
                             <span class="text-sm leading-relaxed text-charcoal">
                                 {{ t('I agree to the') }}
-                                <Link href="/privacy-policy" class="font-semibold text-navy-900 underline" target="_blank">{{ t('Privacy Policy') }}</Link>
+                                <Link href="/privacy-policy" class="font-semibold text-ink-900 underline" target="_blank">{{ t('Privacy Policy') }}</Link>
                                 {{ t('and consent to Mega Inspire processing my personal data to respond to this inquiry, including sharing relevant details with service providers engaged for my event.') }}
                                 <span class="text-red-700" aria-hidden="true">*</span>
                             </span>
@@ -263,7 +263,7 @@ const steps = computed(() => [
                         </p>
                     </div>
                     <label class="flex items-start gap-3">
-                        <input v-model="form.marketing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-navy-900" />
+                        <input v-model="form.marketing_consent" type="checkbox" class="mt-1 size-5 shrink-0 accent-ink-900" />
                         <span class="text-sm leading-relaxed text-charcoal">{{ t('Keep me informed about upcoming events and programmes (optional). You can unsubscribe at any time.') }}</span>
                     </label>
                 </fieldset>
@@ -282,22 +282,22 @@ const steps = computed(() => [
 
             <aside class="lg:col-span-4">
                 <div class="space-y-6 lg:sticky lg:top-36">
-                    <div class="rounded-3xl bg-navy-900 p-8 text-white">
+                    <div class="rounded-3xl bg-ink-900 p-8 text-white">
                         <h2 class="text-xl font-bold">{{ t('What happens next') }}</h2>
                         <ol class="mt-6 space-y-5">
                             <li v-for="(step, i) in steps" :key="i" class="flex gap-4">
-                                <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-gold-400 text-sm font-bold text-gold-400">{{ i + 1 }}</span>
-                                <span class="text-navy-200">{{ step }}</span>
+                                <span class="flex size-8 shrink-0 items-center justify-center rounded-full border border-pink-400 text-sm font-bold text-pink-400">{{ i + 1 }}</span>
+                                <span class="text-ink-200">{{ step }}</span>
                             </li>
                         </ol>
                     </div>
-                    <div v-if="consultationUrl" class="rounded-3xl bg-gold-100 p-8">
-                        <h2 class="text-lg font-bold text-navy-900">{{ t('Prefer to talk first?') }}</h2>
+                    <div v-if="consultationUrl" class="rounded-3xl bg-pink-100 p-8">
+                        <h2 class="text-lg font-bold text-ink-900">{{ t('Prefer to talk first?') }}</h2>
                         <p class="mt-2 text-sm text-slate-text">{{ t('Book a consultation slot directly.') }}</p>
                         <AppButton :href="consultationUrl" variant="dark" size="sm" icon="arrow-up-right" class="mt-5">{{ t('Book a Consultation') }}</AppButton>
                     </div>
                     <div v-if="contact.whatsapp_url || contact.phone" class="rounded-3xl bg-mist p-8">
-                        <h2 class="text-lg font-bold text-navy-900">{{ t('Need help with this form?') }}</h2>
+                        <h2 class="text-lg font-bold text-ink-900">{{ t('Need help with this form?') }}</h2>
                         <AppButton v-if="contact.whatsapp_url" :href="contact.whatsapp_url" variant="ghost" icon-left="whatsapp" class="mt-3">{{ t('Chat on WhatsApp') }}</AppButton>
                         <p v-if="contact.phone" class="mt-2 text-sm text-slate-text">{{ contact.phone }}</p>
                     </div>

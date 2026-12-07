@@ -58,7 +58,7 @@ Go live only once there are no FAIL rows. Each WARN row should either be fixed o
 
 - [ ] Contact details, team mailbox, address, business hours and map link (*Settings*)
 - [ ] SSM registration number and company details for the footer and legal pages
-- [ ] Logo files (PNG/WebP, light and dark), favicon, social sharing image
+- [ ] Official logo master files from the designer (the site uses a vector redrawing of the Brand Identity Guideline logo); default social sharing image
 - [ ] Real photography for the hero, divisions and services
 - [ ] Social media links
 - [ ] Delete all "Demo:" events and portfolio items; add real, completed projects only with the client's permission

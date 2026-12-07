@@ -19,7 +19,7 @@ const hrefFor = (code) => page.props.app.alternates?.[code] ?? (code === 'en' ? 
 
 <template>
     <div class="flex items-center gap-1.5" role="group" :aria-label="t('Language')">
-        <Icon name="globe" :class="['size-4', theme === 'dark' ? 'text-navy-200' : 'text-slate-text']" />
+        <Icon name="globe" :class="['size-4', theme === 'dark' ? 'text-ink-200' : 'text-slate-text']" />
         <a
             v-for="(label, code) in locales"
             :key="code"
@@ -32,11 +32,11 @@ const hrefFor = (code) => page.props.app.alternates?.[code] ?? (code === 'en' ? 
                 'rounded px-1.5 py-0.5 text-xs font-semibold tracking-wider uppercase transition',
                 code === current
                     ? theme === 'dark'
-                        ? 'text-gold-400'
-                        : 'text-gold-800'
+                        ? 'text-pink-400'
+                        : 'text-pink-800'
                     : theme === 'dark'
-                      ? 'text-navy-200 hover:text-white'
-                      : 'text-slate-text hover:text-navy-900',
+                      ? 'text-ink-200 hover:text-white'
+                      : 'text-slate-text hover:text-ink-900',
             ]"
         >
             {{ code === 'ms' ? 'BM' : code.toUpperCase() }}

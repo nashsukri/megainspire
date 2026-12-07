@@ -20,12 +20,12 @@ defineProps({ section: { type: Object, required: true } });
                     v-for="(category, i) in section.content?.categories ?? []"
                     :key="category.title"
                     v-reveal="i * 70"
-                    class="flex flex-col items-start rounded-2xl bg-white p-6 ring-1 ring-navy-900/5"
+                    class="flex flex-col items-start rounded-2xl bg-white p-6 ring-1 ring-ink-900/5"
                 >
-                    <span class="flex size-12 items-center justify-center rounded-xl bg-navy-900 text-gold-400">
+                    <span class="flex size-12 items-center justify-center rounded-xl bg-ink-900 text-pink-400">
                         <Icon :name="category.icon" class="size-6" />
                     </span>
-                    <h3 class="mt-5 text-lg font-semibold text-navy-900">{{ category.title }}</h3>
+                    <h3 class="mt-5 text-lg font-semibold text-ink-900">{{ category.title }}</h3>
                 </li>
             </ul>
         </div>

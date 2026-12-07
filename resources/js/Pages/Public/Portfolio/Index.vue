@@ -43,11 +43,11 @@ const chips = computed(() => [
                 </ul>
 
                 <!-- Honest empty state: no projects are invented while the portfolio is being prepared. -->
-                <div v-else class="mx-auto max-w-2xl rounded-3xl bg-white p-10 text-center ring-1 ring-navy-900/5 sm:p-14">
-                    <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-navy-900 text-gold-400">
+                <div v-else class="mx-auto max-w-2xl rounded-3xl bg-white p-10 text-center ring-1 ring-ink-900/5 sm:p-14">
+                    <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-ink-900 text-pink-400">
                         <Icon name="photo" class="size-7" />
                     </span>
-                    <h2 class="mt-6 text-2xl font-bold text-navy-900">{{ t('Our portfolio is being prepared') }}</h2>
+                    <h2 class="mt-6 text-2xl font-bold text-ink-900">{{ t('Our portfolio is being prepared') }}</h2>
                     <p class="mt-3 text-slate-text">{{ t('Project case studies will be published here. Talk to us about what we can coordinate for you.') }}</p>
                     <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                         <AppButton href="/get-a-proposal" icon="arrow-right">{{ t('Get a Proposal') }}</AppButton>

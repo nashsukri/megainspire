@@ -42,10 +42,10 @@ const tabs = computed(() => [
                 </ul>
 
                 <div v-else class="mx-auto max-w-2xl rounded-3xl bg-mist p-10 text-center sm:p-14">
-                    <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-navy-900 text-gold-400">
+                    <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-ink-900 text-pink-400">
                         <Icon name="calendar" class="size-7" />
                     </span>
-                    <h2 class="mt-6 text-2xl font-bold text-navy-900">{{ past ? t('No past events to show yet') : t('No upcoming events right now') }}</h2>
+                    <h2 class="mt-6 text-2xl font-bold text-ink-900">{{ past ? t('No past events to show yet') : t('No upcoming events right now') }}</h2>
                     <p class="mt-3 text-slate-text">
                         {{ t('New events are announced here. Planning your own event or programme? We can help you organise it.') }}
                     </p>

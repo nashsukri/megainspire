@@ -18,7 +18,7 @@ defineProps({
                     :aria-current="option.active ? 'true' : undefined"
                     :class="[
                         'inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition',
-                        option.active ? 'bg-navy-900 text-white' : 'bg-white text-navy-900 ring-1 ring-navy-900/15 hover:ring-navy-900/40',
+                        option.active ? 'bg-ink-900 text-white' : 'bg-white text-ink-900 ring-1 ring-ink-900/15 hover:ring-ink-900/40',
                     ]"
                 >
                     {{ option.label }}
