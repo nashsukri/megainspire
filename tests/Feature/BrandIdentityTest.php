@@ -19,6 +19,8 @@ class BrandIdentityTest extends TestCase
     public static function logoFiles(): array
     {
         return array_map(fn ($file) => [$file], [
+            'images/brand/logo-primary.svg',
+            'images/brand/logo-primary-reverse.svg',
             'images/brand/logo-horizontal.svg',
             'images/brand/logo-horizontal-reverse.svg',
             'images/brand/logo-horizontal-pink.svg',
@@ -40,6 +42,15 @@ class BrandIdentityTest extends TestCase
         $this->assertStringNotContainsString('<text', $svg);
         $this->assertDoesNotMatchRegularExpression('/<(script|image|use)\b|href=/i', $svg);
         $this->assertMatchesRegularExpression('/#(FF2B83|FFFFFF)/i', $svg);
+    }
+
+    public function test_the_vue_mark_uses_the_same_traced_artwork_as_the_logo_files(): void
+    {
+        preg_match("/MARK_INK = '([^']+)'/", file_get_contents(resource_path('js/lib/brandMark.js')), $ink);
+
+        $this->assertNotEmpty($ink[1] ?? null);
+        $this->assertStringContainsString($ink[1], file_get_contents(public_path('images/brand/logo-mark.svg')));
+        $this->assertStringContainsString($ink[1], file_get_contents(public_path('images/brand/logo-primary.svg')));
     }
 
     public function test_icons_and_structured_data_use_the_brand_files(): void

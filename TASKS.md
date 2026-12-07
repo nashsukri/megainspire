@@ -111,7 +111,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 ## Brand identity (Brand Identity Guideline v1.0, Dec 2026)
 - [x] Palette replaced: navy/gold → Primary Black (`ink-*`) and Mega Pink (`pink-*`, #FF2B83), Light Grey #F2F2F2; contrast-checked shades for text and buttons
 - [x] Montserrat (self-hosted variable font) on the website, InspireONE, error pages and emails
-- [x] Mi mark redrawn as SVG (`BrandMark.vue`); horizontal lock-up in the header/footer; outlined SVG files in `public/images/brand/` (horizontal, reverse, single-colour pink, stacked, mark), favicon, apple-touch icon, 512px PNG for structured data
+- [x] Mi mark vector-traced from the original logo (`BrandMark.vue`, `resources/js/lib/brandMark.js`, `scripts/brand/`); horizontal lock-up in the header/footer; outlined SVG files in `public/images/brand/` (horizontal, reverse, single-colour pink, stacked, mark), favicon, apple-touch icon, 512px PNG for structured data
 - [x] Graphic elements: main stripe and corner shapes (`BrandStripes.vue`), hero bands, footer bottom band with the slogan *Inspiring People, Creating Impact.*
 - [x] InspireONE: brand logo (reverse in dark mode), Mega Pink palette, Montserrat; notification email theme (`resources/views/mail/megainspire.css`); branded error pages
 - [x] Fixed: header nav overflowed with the wider font (and Bahasa Melayu never fitted); `nav:` breakpoint is now per language. Fixed: `<html lang>` was not updated when switching language without a full page load.
@@ -148,6 +148,6 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Fixed (Step 12):** the readiness check looked up the Super Admin with the role scope, which throws on a fresh database without roles; it now uses a `whereHas` query.
 - **Fixed (Step 12):** a clean clone failed `php artisan test` because the empty `tests/Unit` folder (required by `phpunit.xml`) wasn't tracked by Git; added `tests/Unit/.gitkeep`. Found by running the CI steps from a fresh clone.
 - **Decision (Step 12):** the skeleton's GitHub workflows (issue/PR bots, changelog, auto-merge) were removed; only `ci.yml` remains. Prettier is not enforced (51 files differ from its defaults).
-- **Pending client input (brand):** the logo is a vector redrawing from the guideline image; replace with the designer's master files (SVG/AI) when available — upload PNG/WebP in *Settings → Branding* or replace `public/images/brand/*`.
+- **Brand (updated):** the Mi mark is now vector-traced from the original logo supplied by the client (`docs/brand/original-logo.jpg`, `scripts/brand/`); new `logo-primary*.svg` files reproduce the full original lock-up. Native vector artwork from the designer would still be preferable if it exists.
 - **Decision (brand):** Mega Pink #FF2B83 is used for the logo, graphics, large display text and accents; white text sits on the deeper `pink-600` #E0006F (4.8:1) because white on #FF2B83 is only 3.5:1.
 - **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.

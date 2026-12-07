@@ -101,7 +101,7 @@ demo data, missing Super Admin…) and exits non-zero until they are fixed. See 
 | File | For |
 |---|---|
 | `docs/ADMIN_GUIDE.md` | Staff using InspireONE day to day |
-| `docs/BRAND.md` | Brand guideline mapped to colours, fonts, logo files and components |
+| `docs/BRAND.md` | Brand guideline mapped to colours, fonts, logo files and components (logo build scripts in `scripts/brand/`) |
 | `docs/GO_LIVE_CHECKLIST.md` | Launch checklist, backups, pending client inputs, BCL Phase 2 prerequisites |
 | `PROJECT_PLAN.md`, `REQUIREMENTS.md`, `DATABASE_SCHEMA.md` | Scope and design |
 | `TASKS.md` | Progress per step and the decisions/open-issues log |

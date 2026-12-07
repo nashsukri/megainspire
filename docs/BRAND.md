@@ -34,15 +34,24 @@ Montserrat (variable font, ExtraBold/Bold/SemiBold/Regular), self-hosted; no Goo
 |---|---|
 | `BrandLogo.vue` | Horizontal lock-up used in the header and footer (shows the logo uploaded in *Settings → Branding* if there is one) |
 | `BrandMark.vue` | Mi mark: `tone="light"` (black), `dark` (white, for black backgrounds) or `mono` (all white, for pink backgrounds) |
-| `public/images/brand/logo-horizontal*.svg` | Horizontal: primary, reverse (dark), single colour (pink background) |
-| `public/images/brand/logo-stacked*.svg` | Vertical / stacked |
+| `public/images/brand/logo-primary*.svg` | The original logo: mark, letter-spaced MEGA INSPIRE (Montserrat SemiBold) and the pillars line; black or reverse |
+| `public/images/brand/logo-stacked*.svg` | The original logo without the pillars line |
+| `public/images/brand/logo-horizontal*.svg` | Horizontal lock-up from the guideline: primary, reverse (dark), single colour (pink background) |
 | `public/images/brand/logo-mark*.svg`, `logo-mark-512.png` | Mark only; the PNG is the logo given to search engines |
 | `public/favicon.svg`, `public/apple-touch-icon.png` | Browser and home-screen icons |
 
 The SVG files have their text converted to outlines, so they look the same without the font installed.
 
-> The mark is a **vector redrawing** from the guideline image. Replace these files with the designer's master
-> artwork when it is supplied, keeping the same file names.
+The mark is **vector-traced from the original logo** (`docs/brand/original-logo.jpg`), and the wordmark is reset in
+Montserrat at the measured weight, size and letter spacing. To regenerate after a change:
+
+```bash
+python3 scripts/brand/trace_mark.py    # original-logo.jpg → resources/js/lib/brandMark.js
+python3 scripts/brand/build_logos.py   # → public/images/brand/*.svg, favicon
+```
+
+If the designer later supplies native vector artwork (SVG/AI/EPS), prefer it over the trace and keep the same file
+names. `docs/brand/` also holds the Brand Identity Guideline image for reference.
 
 Clear space: keep space equal to the height of the "i" dot around the logo. Minimum size: 120 px wide on screen.
 
