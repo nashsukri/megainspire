@@ -26,7 +26,7 @@ class PublicPagesTest extends TestCase
     {
         foreach (['/about-us', '/event-consultancy', '/privacy-policy', '/terms-and-conditions', '/solutions',
             '/solutions/events', '/solutions/entertainment', '/solutions/education', '/solutions/digital-event-solutions',
-            '/get-a-proposal', '/contact-us', '/become-a-partner', '/partner-network', '/portfolio', '/events', '/client-login'] as $url) {
+            '/get-a-proposal', '/contact-us', '/become-a-partner', '/partner-network', '/portfolio', '/events', '/events/past', '/client-login'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -69,6 +69,7 @@ class PublicPagesTest extends TestCase
 
     public function test_interim_pages_are_not_indexed(): void
     {
-        $this->get('/portfolio')->assertSee('noindex, nofollow', false);
+        $this->get('/client-login')->assertSee('noindex, nofollow', false);
+        $this->get('/portfolio')->assertDontSee('noindex', false);
     }
 }

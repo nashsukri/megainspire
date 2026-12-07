@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InquiryController;
 use App\Http\Controllers\Public\LocaleController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PartnerApplicationController;
+use App\Http\Controllers\Public\PartnerNetworkController;
+use App\Http\Controllers\Public\PortfolioController;
 use App\Http\Controllers\Public\SolutionController;
 use App\Http\Controllers\Public\UpcomingFeatureController;
 use Illuminate\Support\Facades\Route;
@@ -43,16 +46,15 @@ Route::middleware('auth')->prefix('admin/files')->group(function () {
     Route::get('partner-documents/{document}', [DocumentDownloadController::class, 'partnerDocument'])->name('files.partner-document');
 });
 
-// Delivered in later Phase 1 steps (see TASKS.md): temporary landing pages keep navigation working.
-foreach ([
-    'partner-network' => ['partner_network', 'partner-network'],
-    'portfolio' => ['portfolio', 'portfolio.index'],
-    'events' => ['events', 'events.index'],
-    'client-login' => ['client_login', 'client.login'],
-] as $uri => [$feature, $name]) {
-    Route::get($uri, UpcomingFeatureController::class)->defaults('feature', $feature)->name($name);
-}
-Route::get('portfolio/{slug}', UpcomingFeatureController::class)->defaults('feature', 'portfolio')->name('portfolio.show');
-Route::get('events/{slug}', UpcomingFeatureController::class)->defaults('feature', 'events')->name('events.show');
+// Portfolio, events (BCL.my handles registration externally) and the public partner network.
+Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
+Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])->name('portfolio.show');
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events/past', [EventController::class, 'past'])->name('events.past');
+Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.show');
+Route::get('/partner-network', PartnerNetworkController::class)->name('partner-network');
+
+// Customer portal arrives in a later phase; the link keeps working with direct contact options.
+Route::get('/client-login', UpcomingFeatureController::class)->defaults('feature', 'client_login')->name('client.login');
 
 Route::post('/locale/{locale}', LocaleController::class)->name('locale.switch');

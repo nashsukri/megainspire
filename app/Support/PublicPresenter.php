@@ -4,7 +4,13 @@ namespace App\Support;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
+use App\Modules\Core\Enums\MalaysianState;
+use App\Modules\Core\Support\RichText;
+use App\Modules\Events\Enums\BclLinkType;
+use App\Modules\Events\Enums\RegistrationStatus;
 use App\Modules\Events\Models\Event;
+use App\Modules\Integrations\Bcl\BclLinkService;
+use App\Modules\Partners\Models\Partner;
 use App\Modules\Portfolio\Models\PortfolioProject;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -86,6 +92,80 @@ final class PublicPresenter
             'registration_status' => $event->registration_status->value,
             'registration_label' => $event->registration_status->getLabel(),
             'registration_url' => $event->registrationUrl(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function projectDetail(PortfolioProject $project): array
+    {
+        return self::project($project) + [
+            'description' => RichText::sanitize($project->translate('description')),
+            'client' => $project->client_display_name,
+            'division_href' => $project->division ? '/solutions/'.$project->division->slug : null,
+            'gallery' => $project->images->map(fn ($image) => [
+                'src' => self::imageUrl($image->path),
+                'alt' => $image->alt_text ?: $project->translate('title'),
+                'caption' => $image->caption,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Event detail with its external BCL.my links. Registration, ticket and payment links are only
+     * offered while registration is open; participant access and certificates whenever configured.
+     *
+     * @return array<string, mixed>
+     */
+    public static function eventDetail(Event $event): array
+    {
+        $links = app(BclLinkService::class)->eventLinks($event);
+        $open = $event->registration_status === RegistrationStatus::Open;
+        $saleTypes = [BclLinkType::Registration, BclLinkType::Ticket, BclLinkType::Payment];
+
+        $actions = [];
+        foreach (BclLinkType::cases() as $type) {
+            if ($type === BclLinkType::Consultation || ! isset($links[$type->value])) {
+                continue;
+            }
+            if (in_array($type, $saleTypes, true) && ! $open) {
+                continue;
+            }
+            // The registration URL doubles as the ticket fallback: don't show the same link twice.
+            if ($type === BclLinkType::Ticket && ($links[BclLinkType::Registration->value] ?? null) === $links[$type->value]) {
+                continue;
+            }
+            $actions[] = ['type' => $type->value, 'label' => $type->getLabel(), 'url' => $links[$type->value]];
+        }
+
+        $ends = $event->ends_at?->timezone(config('app.timezone'));
+
+        return self::event($event) + [
+            'description' => RichText::sanitize($event->translate('description')),
+            'end_label' => $ends && ! $ends->isSameDay($event->starts_at) ? $ends->translatedFormat('j M Y') : null,
+            'is_past' => ($event->ends_at ?? $event->starts_at)->isPast(),
+            'division' => $event->division?->translate('name'),
+            'division_href' => $event->division ? '/solutions/'.$event->division->slug : null,
+            'bcl_actions' => $actions,
+        ];
+    }
+
+    /**
+     * Public partner card: only what the partner consented to show (name, categories, coverage).
+     * Contact details, documents and internal data are never exposed.
+     *
+     * @return array<string, mixed>
+     */
+    public static function partner(Partner $partner): array
+    {
+        $areas = collect($partner->coverage_areas ?? [])->map(fn ($v) => MalaysianState::tryFrom($v))->filter();
+
+        return [
+            'name' => $partner->name,
+            'state' => $partner->state?->getLabel(),
+            'categories' => $partner->categories->map(fn ($c) => $c->translate('name'))->values()->all(),
+            'coverage' => $areas->count() === count(MalaysianState::cases())
+                ? [__('Nationwide')]
+                : $areas->map(fn (MalaysianState $s) => $s->getLabel())->values()->all(),
         ];
     }
 }

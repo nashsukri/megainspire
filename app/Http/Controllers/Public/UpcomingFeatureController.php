@@ -9,9 +9,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Temporary landing for navigation items whose full functionality is delivered in a later
- * Phase 1 step (inquiry form, partner registration, portfolio, events, contact, client portal).
- * Each route is replaced by its real controller when that step is completed — see TASKS.md.
+ * Landing for navigation items whose functionality arrives in a later phase (currently the
+ * client portal). The page is noindex and offers direct contact options.
  */
 class UpcomingFeatureController extends Controller
 {
@@ -20,11 +19,6 @@ class UpcomingFeatureController extends Controller
         $feature = $request->route()->defaults['feature'];
 
         $copy = [
-            'proposal' => [__('Get a Proposal'), __('Our online proposal request form is being finalised. In the meantime, please reach us directly and a consultant will respond.')],
-            'contact' => [__('Contact Us'), __('Speak with our team about your next event, entertainment experience or learning programme.')],
-            'partner_network' => [__('Partner Network'), __('Mega Inspire works with a network of vendors, suppliers, production companies, trainers, talents, emcees and event crew across Malaysia.')],
-            'portfolio' => [__('Our Portfolio'), __('Our project portfolio will be published here.')],
-            'events' => [__('Upcoming Events'), __('Our full events calendar will be published here.')],
             'client_login' => [__('Client Login'), __('A secure client portal for proposals, quotations and event documents is planned for a later phase.')],
         ][$feature];
 

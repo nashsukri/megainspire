@@ -29,11 +29,14 @@ class PartnerCategorySeeder extends Seeder
 
         $order = 0;
         foreach ($categories as $name => $ms) {
-            $category = PartnerCategory::query()->updateOrCreate(
+            // Create-only: categories edited in InspireONE are never overwritten.
+            $category = PartnerCategory::query()->firstOrCreate(
                 ['slug' => Str::slug($name)],
                 ['name' => $name, 'sort_order' => ++$order, 'is_active' => true],
             );
-            $category->setTranslation('name', 'ms', $ms);
+            if ($category->wasRecentlyCreated) {
+                $category->setTranslation('name', 'ms', $ms);
+            }
         }
     }
 }

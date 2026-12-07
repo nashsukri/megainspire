@@ -13,7 +13,8 @@ class BusinessDivisionSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->divisions() as $order => $data) {
-            $division = BusinessDivision::query()->updateOrCreate(['slug' => $data['slug']], [
+            // Create-only: divisions and services edited in InspireONE are never overwritten.
+            $division = BusinessDivision::query()->firstOrCreate(['slug' => $data['slug']], [
                 'name' => $data['name'],
                 'short_name' => $data['short_name'],
                 'type' => $data['type'],
@@ -27,12 +28,14 @@ class BusinessDivisionSeeder extends Seeder
                 'seo_description' => $data['summary'],
             ]);
 
-            foreach ($data['ms'] as $field => $value) {
-                $division->setTranslation($field, 'ms', $value);
+            if ($division->wasRecentlyCreated) {
+                foreach ($data['ms'] as $field => $value) {
+                    $division->setTranslation($field, 'ms', $value);
+                }
             }
 
             foreach ($data['services'] as $i => $service) {
-                $division->services()->updateOrCreate(['slug' => Str::slug($service)], [
+                $division->services()->firstOrCreate(['slug' => Str::slug($service)], [
                     'name' => $service,
                     'sort_order' => $i + 1,
                     'is_active' => true,

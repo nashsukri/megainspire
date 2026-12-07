@@ -66,8 +66,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Tests (tests/Feature/Partners/*, tests/Feature/Admin/PartnerResourceTest.php) + browser end-to-end check
 
 ## Step 8 — Portfolio & event listing
-- [ ] Portfolio index/detail
-- [ ] Upcoming events index/detail, past events
+- [x] Portfolio index (division filter, pagination, honest empty state) and detail (gallery, related projects, CreativeWork JSON-LD)
+- [x] Upcoming events, past events (`/events/past`) and event detail with BCL.my actions (registration/ticket/payment only while open; participant access & certificates when configured; non-BCL hosts never linked)
+- [x] Event JSON-LD built only from stored fields (no invented prices)
+- [x] Partner Network page: 14 categories, directory of Approved + consented + reviewer-listed partners (name, categories, coverage only), category/state filters, join CTA
+- [x] Rich text sanitised on output (`App\Modules\Core\Support\RichText`, symfony/html-sanitizer) for CMS pages, portfolio and events
+- [x] Reusable ProjectCard / EventCard / Pagination / FilterChips components (homepage sections reuse them)
+- [x] Tests (tests/Feature/Public/{Portfolio,Event,PartnerNetwork}*Test.php) + desktop/mobile visual check
 
 ## Step 9 — BCL external link integration
 - [~] BclLinkService + link types, settings for BCL base/consultation URLs (service + settings done; admin UI in Step 10)
@@ -80,7 +85,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [ ] Dashboard widgets
 
 ## Step 11 — SEO, security & performance
-- [~] sitemap.xml, robots.txt, canonical, OG, JSON-LD (Organisation, Event) — canonical/OG/Organisation/Service JSON-LD done; sitemap, Event schema pending
+- [~] sitemap.xml, robots.txt, canonical, OG, JSON-LD (Organisation, Event) — canonical/OG/Organisation/Service/Event/CreativeWork JSON-LD done; sitemap pending
 - [x] Security headers middleware, audit logging (model changes, logins, failed logins)
 - [ ] Image lazy loading / responsive sizes
 
@@ -88,13 +93,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [ ] Feature tests across modules
 - [x] README, installation, deployment, roadmap (to be extended as steps complete)
 
-## Status summary (end of Step 7)
-- Steps 0–7 complete (content editing arrives with Step 10 admin).
-- 83 automated tests passing on PostgreSQL (`php artisan test`).
-- Nav items for Step 8 (Partner Network, Portfolio, Events) and Client Login
-  currently show an interim *noindex* page with direct contact options (`UpcomingFeatureController`).
+## Status summary (end of Step 8)
+- Steps 0–8 complete (content editing arrives with Step 10 admin).
+- 96 automated tests passing on PostgreSQL (`php artisan test`).
+- Only Client Login still shows an interim *noindex* page (customer portal is a later phase).
 
 ## Open issues / decisions log
+- **Fixed:** `BusinessDivisionSeeder` and `PartnerCategorySeeder` used `updateOrCreate` and would have overwritten admin edits on re-seed; both are now create-only.
 - **Decision:** Super Admin bypass (`Gate::before`) applies to permission names only; policy rules that are `false` for everyone (e.g. creating partners in the admin, deleting yourself) bind the Super Admin too.
 - **Decision:** Filament `strictAuthorization()` is on — every model shown in InspireONE needs a policy. Resources extend `App\Filament\Resources\BaseResource` (non-numeric record keys → 404).
 - **Decision:** InspireONE makes no third-party requests: Filament's bundled Inter font, local initials avatars (no ui-avatars.com).
