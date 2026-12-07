@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Confidential documents: never served directly; downloads go through authorised controllers.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

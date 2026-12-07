@@ -47,11 +47,14 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Privacy Policy, Terms & Conditions
 
 ## Step 6 — Customer inquiry system
-- [ ] Inquiry form page (Get a Proposal)
-- [ ] Validation, honeypot, rate limiting, private file upload
-- [ ] Reference MI-LD-YYYY-00001, consent record, status history
-- [ ] Customer confirmation mail + admin notification (queued)
-- [ ] Confirmation page
+- [x] Inquiry form page (Get a Proposal) — division → service filtering, Digital Event Solutions add-on, error summary
+- [x] Validation (server-side FormRequest), honeypot + time trap, rate limiting (3/min, 10/hour per IP), private file upload (ULID name, checksum)
+- [x] Reference MI-LD-YYYY-00001, customer/organisation de-duplication, consent records, status history
+- [x] Customer confirmation mail (visitor's language) + admin database/mail notification (queued, after commit)
+- [x] Confirmation page (reference shown once, via flash)
+- [x] Contact Us page + contact_messages, authorised document download controller (audited)
+- [x] BM translations for form UI, emails and validation messages (`lang/ms.json`, `lang/ms/validation.php`)
+- [x] Tests (tests/Feature/Crm/*) + browser end-to-end check
 
 ## Step 7 — Partner registration system
 - [ ] Become a Partner page + form
@@ -81,10 +84,10 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [ ] Feature tests across modules
 - [x] README, installation, deployment, roadmap (to be extended as steps complete)
 
-## Status summary (end of Steps 0–4)
-- Steps 0–4 complete; Step 5 public pages complete (content editing arrives with Step 10 admin).
-- 41 automated tests passing on PostgreSQL (`php artisan test`).
-- Nav items for Steps 6–8 (Get a Proposal, Contact, Become a Partner, Partner Network, Portfolio, Events, Client Login)
+## Status summary (end of Step 6)
+- Steps 0–6 complete (content editing arrives with Step 10 admin).
+- 60 automated tests passing on PostgreSQL (`php artisan test`).
+- Nav items for Steps 7–8 (Become a Partner, Partner Network, Portfolio, Events) and Client Login
   currently show an interim *noindex* page with direct contact options (`UpcomingFeatureController`).
 
 ## Open issues / decisions log
@@ -95,5 +98,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Pending client input:** contact details, SSM number, logo files, photography, social links, real events/portfolio, legal review of policies, native BM review.
 - **Known gap:** no InspireONE resources yet (Step 10) — the admin currently shows the dashboard and profile only.
 - **Known gap:** navigation division cache (10 min) must be flushed when divisions are edited in Step 10.
+- **Known gap:** inquiries are visible in InspireONE only once the Inquiry resource exists (Step 10); notifications link to `/admin/inquiries/{id}`.
+- **Known gap:** emails are queued — a queue worker must run (`composer run dev` locally, Supervisor in production).
 - **Known gap:** responsive image resizing (srcset generation) not implemented; MediaImage supports srcset when provided.
 - **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.

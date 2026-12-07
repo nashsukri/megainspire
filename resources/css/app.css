@@ -82,6 +82,10 @@
         @apply prose prose-lg max-w-none prose-headings:font-display prose-headings:text-navy-900 prose-a:text-gold-700 prose-strong:text-navy-900 prose-li:marker:text-gold-500;
     }
 
+    .form-control {
+        @apply block w-full rounded-xl border border-navy-900/15 bg-white px-4 py-3 text-base text-charcoal shadow-xs transition placeholder:text-slate-text/70 focus:border-gold-500 focus:ring-2 focus:ring-gold-400/40 focus:outline-none aria-[invalid=true]:border-red-600 aria-[invalid=true]:ring-red-600/20;
+    }
+
     .skip-link {
         @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-gold-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-navy-950;
     }

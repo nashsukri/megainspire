@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // Staff-only routes outside Filament (e.g. confidential downloads) send guests to the InspireONE login.
+        $middleware->redirectGuestsTo('/admin/login');
+
         $middleware->append(SecurityHeaders::class);
 
         // Production deployments behind a load balancer / reverse proxy should list it in TRUSTED_PROXIES.

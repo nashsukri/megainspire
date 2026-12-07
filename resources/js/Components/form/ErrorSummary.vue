@@ -1,0 +1,28 @@
+<script setup>
+/** Lists validation errors with links to each field; receives focus after a failed submit (WCAG 3.3.1). */
+import { ref } from 'vue';
+import { useTrans } from '@/composables/useTrans';
+
+defineProps({ errors: { type: Object, required: true }, fieldIds: { type: Object, default: () => ({}) } });
+const { t } = useTrans();
+const root = ref(null);
+
+defineExpose({ focus: () => root.value?.focus() });
+</script>
+
+<template>
+    <div
+        v-if="Object.keys(errors).length"
+        ref="root"
+        tabindex="-1"
+        role="alert"
+        class="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-800 focus:outline-2 focus:outline-red-600"
+    >
+        <p class="font-semibold">{{ t('Please correct the following:') }}</p>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+            <li v-for="(message, field) in errors" :key="field">
+                <a :href="`#${fieldIds[field] ?? field}`" class="underline">{{ message }}</a>
+            </li>
+        </ul>
+    </div>
+</template>

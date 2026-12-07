@@ -12,6 +12,8 @@ use App\Modules\Cms\Models\HomepageSection;
 use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Cms\Models\Testimonial;
 use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\ConsentRecord;
+use App\Modules\Core\Models\Document;
 use App\Modules\Core\Models\Setting;
 use App\Modules\Core\Services\ReferenceNumberGenerator;
 use App\Modules\Core\Services\SettingsRepository;
@@ -27,6 +29,7 @@ use App\Modules\Integrations\Bcl\Contracts\BclClient;
 use App\Modules\Integrations\Bcl\NullBclClient;
 use App\Modules\Partners\Models\Partner;
 use App\Modules\Partners\Models\PartnerCategory;
+use App\Modules\Partners\Models\PartnerDocument;
 use App\Modules\Portfolio\Models\PortfolioProject;
 use App\Policies;
 use Illuminate\Auth\Events\Failed;
@@ -78,6 +81,9 @@ class AppServiceProvider extends ServiceProvider
             'event' => Event::class,
             'bcl_event_mapping' => BclEventMapping::class,
             'role' => Role::class,
+            'document' => Document::class,
+            'partner_document' => PartnerDocument::class,
+            'consent_record' => ConsentRecord::class,
         ]);
 
         $this->registerAuthorization();

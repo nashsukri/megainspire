@@ -69,6 +69,6 @@ class PublicPagesTest extends TestCase
 
     public function test_interim_pages_are_not_indexed(): void
     {
-        $this->get('/get-a-proposal')->assertSee('noindex, nofollow', false);
+        $this->get('/portfolio')->assertSee('noindex, nofollow', false);
     }
 }
