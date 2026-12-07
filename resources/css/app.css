@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
+@plugin '@tailwindcss/typography';
+
+@source '../js/**/*.vue';
+@source '../views/**/*.blade.php';
+
+/*
+ * Mega Inspire design tokens.
+ * Contrast (WCAG 2.1): gold-400 on navy-950 = 9.3:1 · gold-700 on white = 4.9:1 · gold-800 on mist = 5.6:1.
+ * Never use gold-400 for text on white/mist backgrounds (1.96:1) — use gold-700/800 instead.
+ */
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-navy-950: #0b1628; /* Deep Navy */
+    --color-navy-900: #14243d; /* Midnight Navy */
+    --color-navy-800: #1d3252;
+    --color-navy-700: #2a4468;
+    --color-navy-600: #3d5a85;
+    --color-navy-200: #c3cbd7;
+    --color-navy-100: #e6eaf0;
+
+    --color-gold-100: #f7f0de;
+    --color-gold-200: #eedfb9;
+    --color-gold-300: #e6d3a3;
+    --color-gold-400: #d5b66c; /* Premium Gold */
+    --color-gold-500: #c4a257;
+    --color-gold-700: #8a6d2b;
+    --color-gold-800: #7a5f22;
+
+    --color-mist: #f5f6f8; /* Light Grey */
+    --color-charcoal: #252525;
+    --color-slate-text: #5b6472;
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Full desktop navigation needs ~1250px; below this the header uses the menu button. */
+    --breakpoint-nav: 82rem;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display tracking-tight text-balance;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-gold-500;
+    }
+
+    ::selection {
+        @apply bg-gold-200 text-navy-950;
+    }
+}
+
+@layer components {
+    .container-site {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+    }
+
+    .container-header {
+        @apply mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-10;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-3 text-xs font-semibold tracking-[0.22em] uppercase;
+    }
+
+    .eyebrow::before {
+        content: '';
+        @apply h-px w-8 bg-current opacity-60;
+    }
+
+    .prose-brand {
+        @apply prose prose-lg max-w-none prose-headings:font-display prose-headings:text-navy-900 prose-a:text-gold-700 prose-strong:text-navy-900 prose-li:marker:text-gold-500;
+    }
+
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-gold-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-navy-950;
+    }
+}
+
+/* Subtle reveal-on-scroll (v-reveal). Content is visible by default without JS and for reduced motion. */
+.reveal-ready {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+        opacity 0.7s var(--ease-out-soft),
+        transform 0.7s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .reveal-ready,
+    .reveal-ready.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

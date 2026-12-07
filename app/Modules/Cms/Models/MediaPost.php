@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Modules\Cms\Models;
+
+use App\Models\User;
+use App\Modules\Core\Concerns\Auditable;
+use App\Modules\Core\Concerns\HasPublishStatus;
+use App\Modules\Core\Concerns\HasTranslations;
+use App\Modules\Core\Enums\PublishStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class MediaPost extends Model
+{
+    use Auditable, HasPublishStatus, HasTranslations, SoftDeletes;
+
+    protected $fillable = [
+        'type', 'title', 'slug', 'excerpt', 'body', 'cover_image_path', 'video_url',
+        'status', 'published_at', 'author_id', 'seo_title', 'seo_description',
+    ];
+
+    /** @var list<string> */
+    protected array $translatable = ['title', 'excerpt', 'body'];
+
+    protected function casts(): array
+    {
+        return ['status' => PublishStatus::class, 'published_at' => 'datetime'];
+    }
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'author_id');
+    }
+}

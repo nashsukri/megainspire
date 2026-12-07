@@ -1,0 +1,174 @@
+# Mega Inspire — Corporate Website & InspireONE Platform
+
+Corporate website for **Mega Inspire Enterprise** (*Your Integrated Event Solutions Partner*) and the foundation of
+**InspireONE**, its business management platform.
+
+| | |
+|---|---|
+| Public website | Laravel 13 · Inertia 3 · Vue 3.5 · Tailwind CSS 4 |
+| Admin (`/admin`) | Filament 5 panel branded **InspireONE** |
+| Database | PostgreSQL 16 |
+| RBAC | spatie/laravel-permission 8 |
+| Architecture | Modular monolith (`app/Modules/*`) — see [PROJECT_PLAN.md](PROJECT_PLAN.md) |
+
+Project documents: [PROJECT_PLAN.md](PROJECT_PLAN.md) · [REQUIREMENTS.md](REQUIREMENTS.md) ·
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [TASKS.md](TASKS.md) · [ROADMAP.md](ROADMAP.md)
+
+---
+
+## Requirements
+
+- PHP 8.3+ with `pdo_pgsql`, `intl`, `mbstring`, `gd`, `zip`, `fileinfo` (`bcmath` recommended)
+- Composer 2
+- Node.js 20+ and npm
+- PostgreSQL 14+ (16 recommended)
+
+## Local installation
+
+```bash
+git clone <repository-url> megainspire && cd megainspire
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+Create a PostgreSQL role and database, then set `DB_*` in `.env`:
+
+```sql
+CREATE ROLE megainspire WITH LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE megainspire OWNER megainspire;
+```
+
+Set the first administrator in `.env` (no default password exists):
+
+```dotenv
+INSPIREONE_ADMIN_EMAIL=you@example.com
+INSPIREONE_ADMIN_PASSWORD=a-long-unique-password
+SEED_DEMO_DATA=true   # optional: demo events/portfolio for previewing; never in production
+```
+
+```bash
+php artisan migrate --seed
+php artisan storage:link
+npm run build          # or `npm run dev` while developing
+php artisan serve
+```
+
+- Website: http://localhost:8000
+- InspireONE: http://localhost:8000/admin
+
+`composer run dev` starts the server, queue worker, log viewer and Vite together.
+
+### Seed data
+
+| Seeder | Content | Environments |
+|---|---|---|
+| `RolesAndPermissionsSeeder` | 9 roles, Phase 1 permission matrix | all |
+| `SuperAdminSeeder` | first Super Admin from `INSPIREONE_ADMIN_*` | all |
+| `SettingsSeeder` | company facts from the brief; contact fields left **empty** | all |
+| `BusinessDivisionSeeder` | Events, Entertainment, Education, Digital Event Solutions + services | all |
+| `PartnerCategorySeeder` | 14 partner categories | all |
+| `CmsPageSeeder` | About, Event Consultancy, **draft** Privacy Policy & Terms | all |
+| `HomepageSectionSeeder` | homepage copy (EN + BM) | all |
+| `DemoDataSeeder` | **DEMONSTRATION ONLY**: 3 "Demo:" events, 3 "Demo:" portfolio projects, placeholder contact details | only when `SEED_DEMO_DATA=true` and not production |
+
+All seeders are idempotent and never overwrite content edited in InspireONE.
+
+## Testing
+
+Tests run against a separate PostgreSQL database (`megainspire_test`, configured in `phpunit.xml`):
+
+```sql
+CREATE DATABASE megainspire_test OWNER megainspire;
+```
+
+```bash
+php artisan test
+vendor/bin/pint --test   # code style
+```
+
+## Project structure
+
+```
+app/Modules/            Business modules (Core, Identity, Catalogue, Cms, Crm, Partners, Portfolio, Events, Integrations/Bcl)
+app/Http/Controllers/   Thin public controllers (Inertia)
+app/Filament/           InspireONE admin resources/pages/widgets
+app/Policies/           Backend authorisation (permission-based)
+resources/js/Pages      Inertia pages · Components/{ui,layout,home} · Layouts
+lang/ms.json            Bahasa Melayu UI strings
+database/               Migrations, factories, seeders
+```
+
+## Roles & access
+
+Roles: Super Admin, Management, Administrator, Sales & CRM Officer, Event Consultant, Project Coordinator,
+Finance Officer, Customer, Partner. The permission matrix is in
+`app/Modules/Identity/Support/PermissionCatalogue.php`. Customer and Partner roles cannot access `/admin`
+(reserved for future portals). Event Consultants and Project Coordinators only see inquiries assigned to them.
+
+## BCL.my integration (Phase 1)
+
+URL-based only. Events store a BCL URL (validated: `https` on an allowed BCL host); *Register Now* opens it
+externally. Site-wide BCL links (consultation booking, participant access, certificates) are settings.
+`App\Modules\Integrations\Bcl\Contracts\BclClient` is the seam for a future API client — **no BCL endpoints,
+authentication or webhook payloads are assumed**; implement only from official documentation.
+
+---
+
+## Production deployment (Linux cloud server)
+
+Reference stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Supervisor · TLS (Let's Encrypt).
+
+1. **Server packages**
+   ```bash
+   sudo apt install nginx postgresql php8.3-fpm php8.3-{pgsql,intl,mbstring,gd,zip,xml,curl,bcmath} composer supervisor
+   ```
+   Install Node 20+ for building assets (or build in CI and upload `public/build`).
+
+2. **Code & dependencies**
+   ```bash
+   cd /var/www/megainspire
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build          # `npm run build:ssr` if using SSR
+   ```
+
+3. **Environment** — `.env` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://megainspire.com.my`,
+   `SESSION_SECURE_COOKIE=true`, real `DB_*`, `MAIL_*`, `INSPIREONE_ADMIN_*` (remove the password after first seed),
+   `SEED_DEMO_DATA=false`, and `TRUSTED_PROXIES` if behind a load balancer. Never commit `.env`.
+
+4. **Database & caches**
+   ```bash
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan storage:link
+   php artisan optimize && php artisan filament:optimize
+   ```
+
+5. **Permissions** — `storage/` and `bootstrap/cache/` writable by `www-data`; `storage/app/private` must **not**
+   be web-accessible (only `storage/app/public` is linked).
+
+6. **Nginx** — document root `/var/www/megainspire/public`, standard Laravel `try_files $uri $uri/ /index.php?$query_string;`,
+   `client_max_body_size 12M;` (uploads are limited to 10 MB), HTTPS redirect.
+
+7. **Supervisor** — queue worker (emails are queued):
+   ```ini
+   [program:megainspire-queue]
+   command=php /var/www/megainspire/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+   user=www-data
+   autostart=true
+   autorestart=true
+   ```
+   Optional SSR: `command=php /var/www/megainspire/artisan inertia:start-ssr` with `INERTIA_SSR_ENABLED=true`.
+
+8. **Scheduler** — cron: `* * * * * cd /var/www/megainspire && php artisan schedule:run >> /dev/null 2>&1`
+
+9. **Backups** — daily `pg_dump` plus `storage/app` (contains private documents), stored encrypted off-server.
+
+**Redeploy:** `git pull && composer install --no-dev -o && npm ci && npm run build && php artisan migrate --force && php artisan optimize && php artisan queue:restart`.
+
+## Security & PDPA notes
+
+CSRF on all forms, bcrypt hashing, policies on every admin action, rate-limited public forms, private storage for
+documents, consent records with policy version/IP/time, audit log of data changes and logins, security headers,
+no secrets in the frontend or the settings table. Privacy Policy and Terms are **drafts requiring legal review**.

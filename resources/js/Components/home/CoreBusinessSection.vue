@@ -1,0 +1,58 @@
+<script setup>
+import { Link } from '@inertiajs/vue3';
+import { useTrans } from '@/composables/useTrans';
+import Icon from '../ui/Icon.vue';
+import MediaImage from '../ui/MediaImage.vue';
+import SectionHeading from '../ui/SectionHeading.vue';
+
+defineProps({
+    section: { type: Object, required: true },
+    divisions: { type: Array, default: () => [] },
+});
+
+const { t } = useTrans();
+</script>
+
+<template>
+    <section v-if="divisions.length" class="bg-mist py-20 sm:py-28">
+        <div class="container-site">
+            <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" align="center" v-reveal />
+
+            <ul class="mt-14 grid gap-6 lg:grid-cols-3">
+                <li v-for="(division, i) in divisions" :key="division.slug" v-reveal="i * 100">
+                    <Link
+                        :href="division.href"
+                        class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                        <div class="relative">
+                            <MediaImage :src="division.image" :alt="division.name" :icon="division.icon" class="aspect-[16/10]" />
+                            <span
+                                class="absolute bottom-0 left-8 flex size-14 translate-y-1/2 items-center justify-center rounded-2xl bg-gold-400 text-navy-950 shadow-lg"
+                                aria-hidden="true"
+                            >
+                                <Icon :name="division.icon" class="size-7" />
+                            </span>
+                        </div>
+                        <div class="flex flex-1 flex-col p-8 pt-12">
+                            <h3 class="text-2xl font-bold text-navy-900">{{ division.name }}</h3>
+                            <p class="mt-2 font-medium text-gold-800">{{ division.tagline }}</p>
+                            <p class="mt-4 leading-relaxed text-slate-text">{{ division.summary }}</p>
+                            <ul class="mt-6 space-y-2 text-sm text-navy-900">
+                                <li v-for="service in division.services" :key="service.slug" class="flex items-start gap-2">
+                                    <Icon name="check" class="mt-0.5 size-4 shrink-0 text-gold-700" />
+                                    {{ service.name }}
+                                </li>
+                            </ul>
+                            <span
+                                class="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-navy-900 transition group-hover:text-gold-700"
+                            >
+                                {{ t('Explore :name', { name: division.name }) }}
+                                <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
+                            </span>
+                        </div>
+                    </Link>
+                </li>
+            </ul>
+        </div>
+    </section>
+</template>

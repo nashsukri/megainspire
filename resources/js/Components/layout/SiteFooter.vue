@@ -1,0 +1,127 @@
+<script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useTrans } from '@/composables/useTrans';
+import BrandLogo from '../ui/BrandLogo.vue';
+import Icon from '../ui/Icon.vue';
+
+const page = usePage();
+const { t } = useTrans();
+
+const company = computed(() => page.props.company ?? {});
+const contact = computed(() => page.props.contact ?? {});
+const social = computed(() => page.props.social ?? {});
+const solutions = computed(() => page.props.navigation?.solutions ?? []);
+const year = new Date().getFullYear();
+
+const quickLinks = computed(() => [
+    { label: t('About Us'), href: '/about-us' },
+    { label: t('Event Consultancy'), href: '/event-consultancy' },
+    { label: t('Our Portfolio'), href: '/portfolio' },
+    { label: t('Upcoming Events'), href: '/events' },
+    { label: t('Partner Network'), href: '/partner-network' },
+    { label: t('Become a Partner'), href: '/become-a-partner' },
+    { label: t('Get a Proposal'), href: '/get-a-proposal' },
+    { label: t('Contact Us'), href: '/contact-us' },
+]);
+
+const socialLabels = { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube', x: 'X' };
+const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
+</script>
+
+<template>
+    <footer class="bg-navy-950 text-navy-200" aria-labelledby="footer-heading">
+        <h2 id="footer-heading" class="sr-only">{{ t('Footer') }}</h2>
+        <div class="container-site grid gap-12 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
+            <!-- Company -->
+            <div class="lg:col-span-4">
+                <BrandLogo />
+                <p class="mt-6 max-w-sm leading-relaxed">{{ company.description }}</p>
+                <p class="mt-6 font-display text-sm font-semibold tracking-[0.2em] text-gold-400 uppercase">
+                    {{ company.philosophy }}
+                </p>
+                <ul v-if="Object.keys(social).length" class="mt-8 flex flex-wrap gap-3" :aria-label="t('Social media')">
+                    <li v-for="(url, network) in social" :key="network">
+                        <a
+                            :href="url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="flex size-10 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-gold-400 hover:text-gold-400"
+                        >
+                            <Icon :name="network" class="size-4" />
+                            <span class="sr-only">{{ socialLabels[network] ?? network }}</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Quick links -->
+            <nav class="lg:col-span-2" :aria-label="t('Quick Links')">
+                <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Quick Links') }}</h3>
+                <ul class="mt-5 space-y-3">
+                    <li v-for="link in quickLinks" :key="link.href">
+                        <Link :href="link.href" class="transition hover:text-gold-400">{{ link.label }}</Link>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Divisions -->
+            <nav class="lg:col-span-3" :aria-label="t('Business Divisions')">
+                <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Business Divisions') }}</h3>
+                <ul class="mt-5 space-y-3">
+                    <li v-for="item in solutions" :key="item.slug">
+                        <Link :href="item.href" class="transition hover:text-gold-400">{{ item.name }}</Link>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Contact -->
+            <div class="lg:col-span-3">
+                <h3 class="text-sm font-semibold tracking-widest text-white uppercase">{{ t('Contact') }}</h3>
+                <address class="mt-5 space-y-4 not-italic">
+                    <p v-if="contact.address" class="flex gap-3">
+                        <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <span class="whitespace-pre-line">{{ contact.address }}</span>
+                    </p>
+                    <p v-if="contact.phone" class="flex gap-3">
+                        <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <a :href="telHref(contact.phone)" class="transition hover:text-gold-400">{{ contact.phone }}</a>
+                    </p>
+                    <p v-if="contact.email" class="flex gap-3">
+                        <Icon name="mail" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <a :href="`mailto:${contact.email}`" class="break-all transition hover:text-gold-400">{{ contact.email }}</a>
+                    </p>
+                    <p v-if="contact.whatsapp_url" class="flex gap-3">
+                        <Icon name="whatsapp" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <a :href="contact.whatsapp_url" target="_blank" rel="noopener noreferrer" class="transition hover:text-gold-400">
+                            {{ t('Chat on WhatsApp') }}
+                        </a>
+                    </p>
+                    <p v-if="contact.business_hours" class="flex gap-3">
+                        <Icon name="clock" class="mt-0.5 size-5 shrink-0 text-gold-400" />
+                        <span>{{ contact.business_hours }}</span>
+                    </p>
+                    <p v-if="!contact.address && !contact.phone && !contact.email">
+                        <Link href="/contact-us" class="text-gold-400 hover:text-gold-300">{{ t('Get in touch') }}</Link>
+                    </p>
+                </address>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10">
+            <div class="container-site flex flex-col gap-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <p>
+                    © {{ year }} {{ company.legal_name || 'Mega Inspire Enterprise' }}<template v-if="company.registration_no">
+                        ({{ company.registration_no }})</template
+                    >. {{ t('All rights reserved.') }}
+                </p>
+                <ul class="flex gap-6">
+                    <li><Link href="/privacy-policy" class="transition hover:text-gold-400">{{ t('Privacy Policy') }}</Link></li>
+                    <li>
+                        <Link href="/terms-and-conditions" class="transition hover:text-gold-400">{{ t('Terms & Conditions') }}</Link>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+</template>

@@ -1,0 +1,11 @@
+# Mega Inspire / InspireONE — agent notes
+
+- Stack: Laravel 13, Filament 5 (admin at /admin, "InspireONE"), Inertia 3 + Vue 3 (public site), Tailwind 4, PostgreSQL 16, spatie/laravel-permission 8.
+- Read PROJECT_PLAN.md, REQUIREMENTS.md, DATABASE_SCHEMA.md and TASKS.md before changing anything; update TASKS.md after each step.
+- Business code lives in `app/Modules/<Module>`; controllers and Filament resources stay thin.
+- Never invent projects, testimonials, client logos, awards, credentials, or BCL.my API endpoints. Demo data must be labelled and gated by SEED_DEMO_DATA.
+- Authorisation is enforced by policies (app/Policies) mapped in AppServiceProvider; add a policy for every new admin model.
+- Morph map is enforced: register new polymorphic models in AppServiceProvider.
+- Tests: `php artisan test` (PostgreSQL `megainspire_test`). Style: `vendor/bin/pint`. Assets: `npm run build`.
+- Brand gold #D5B66C fails contrast on white: use `text-gold-700`/`text-gold-800` on light backgrounds.
+- AppButton applies its own display class: control responsive visibility with a wrapper element, not `class="hidden …"`.

@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\User;
+use App\Modules\Catalogue\Models\BusinessDivision;
+use App\Modules\Catalogue\Models\Service;
+use App\Modules\Catalogue\Models\ServiceCategory;
+use App\Modules\Cms\Models\Banner;
+use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Models\HomepageSection;
+use App\Modules\Cms\Models\MediaPost;
+use App\Modules\Cms\Models\Testimonial;
+use App\Modules\Core\Models\AuditLog;
+use App\Modules\Core\Models\Setting;
+use App\Modules\Core\Services\ReferenceNumberGenerator;
+use App\Modules\Core\Services\SettingsRepository;
+use App\Modules\Crm\Models\ContactMessage;
+use App\Modules\Crm\Models\Customer;
+use App\Modules\Crm\Models\Inquiry;
+use App\Modules\Crm\Models\Organisation;
+use App\Modules\Events\Models\BclEventMapping;
+use App\Modules\Events\Models\Event;
+use App\Modules\Identity\Support\RoleName;
+use App\Modules\Integrations\Bcl\BclLinkService;
+use App\Modules\Integrations\Bcl\Contracts\BclClient;
+use App\Modules\Integrations\Bcl\NullBclClient;
+use App\Modules\Partners\Models\Partner;
+use App\Modules\Partners\Models\PartnerCategory;
+use App\Modules\Portfolio\Models\PortfolioProject;
+use App\Policies;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event as EventFacade;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(SettingsRepository::class);
+        $this->app->singleton(ReferenceNumberGenerator::class);
+        $this->app->singleton(BclLinkService::class);
+
+        // Phase 1: no live BCL API. Swap for a real client once official docs & credentials exist.
+        $this->app->bind(BclClient::class, NullBclClient::class);
+    }
+
+    public function boot(): void
+    {
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'business_division' => BusinessDivision::class,
+            'service_category' => ServiceCategory::class,
+            'service' => Service::class,
+            'cms_page' => CmsPage::class,
+            'homepage_section' => HomepageSection::class,
+            'banner' => Banner::class,
+            'media_post' => MediaPost::class,
+            'testimonial' => Testimonial::class,
+            'setting' => Setting::class,
+            'organisation' => Organisation::class,
+            'customer' => Customer::class,
+            'inquiry' => Inquiry::class,
+            'contact_message' => ContactMessage::class,
+            'partner_category' => PartnerCategory::class,
+            'partner' => Partner::class,
+            'portfolio_project' => PortfolioProject::class,
+            'event' => Event::class,
+            'bcl_event_mapping' => BclEventMapping::class,
+            'role' => Role::class,
+        ]);
+
+        $this->registerAuthorization();
+        $this->registerRateLimiters();
+        $this->registerAuthAuditing();
+    }
+
+    protected function registerAuthorization(): void
+    {
+        // Super Admin implicitly has every permission (still subject to explicit `false` policies
+        // only where the policy returns before this hook – e.g. none in Phase 1).
+        Gate::before(fn (User $user) => $user->hasRole(RoleName::SuperAdmin->value) && $user->is_active ? true : null);
+
+        $map = [
+            CmsPage::class => Policies\ContentPolicy::class,
+            HomepageSection::class => Policies\ContentPolicy::class,
+            Banner::class => Policies\ContentPolicy::class,
+            MediaPost::class => Policies\ContentPolicy::class,
+            Testimonial::class => Policies\ContentPolicy::class,
+            BusinessDivision::class => Policies\CataloguePolicy::class,
+            ServiceCategory::class => Policies\CataloguePolicy::class,
+            Service::class => Policies\CataloguePolicy::class,
+            PortfolioProject::class => Policies\PortfolioPolicy::class,
+            Inquiry::class => Policies\InquiryPolicy::class,
+            Customer::class => Policies\CustomerPolicy::class,
+            Organisation::class => Policies\CustomerPolicy::class,
+            ContactMessage::class => Policies\ContactMessagePolicy::class,
+            Partner::class => Policies\PartnerPolicy::class,
+            PartnerCategory::class => Policies\PartnerCategoryPolicy::class,
+            Event::class => Policies\EventPolicy::class,
+            BclEventMapping::class => Policies\EventPolicy::class,
+            Setting::class => Policies\SettingPolicy::class,
+            User::class => Policies\UserPolicy::class,
+            Role::class => Policies\RolePolicy::class,
+            AuditLog::class => Policies\AuditLogPolicy::class,
+        ];
+
+        foreach ($map as $model => $policy) {
+            Gate::policy($model, $policy);
+        }
+    }
+
+    protected function registerRateLimiters(): void
+    {
+        RateLimiter::for('public-forms', fn (Request $request) => [
+            Limit::perMinute(3)->by('form-min:'.$request->ip()),
+            Limit::perHour(10)->by('form-hour:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+    }
+
+    protected function registerAuthAuditing(): void
+    {
+        EventFacade::listen(Login::class, function (Login $event): void {
+            if ($event->user instanceof User) {
+                $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+                AuditLog::record('login', $event->user);
+            }
+        });
+
+        EventFacade::listen(Failed::class, function (Failed $event): void {
+            AuditLog::record('login_failed', null, [], ['email' => $event->credentials['email'] ?? null]);
+        });
+    }
+}

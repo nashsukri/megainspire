@@ -1,0 +1,99 @@
+# TASKS — Phase 1 Implementation Checklist
+
+Legend: `[x]` done · `[~]` partially done · `[ ]` not started
+
+## Step 0 — Discovery & planning
+- [x] Inspect workspace (empty, new project)
+- [x] Select stable stack (Laravel 13, Filament 5, Inertia 3 + Vue 3, Tailwind 4, PostgreSQL 16, spatie/permission 8)
+- [x] PROJECT_PLAN.md, REQUIREMENTS.md, DATABASE_SCHEMA.md, TASKS.md
+- [x] Identify missing inputs/credentials (see PROJECT_PLAN.md §5)
+
+## Step 1 — Project foundation & database
+- [x] Laravel config: timezone Asia/Kuala_Lumpur, locale en/ms, PostgreSQL, private storage
+- [x] Modular folder structure `app/Modules/*`
+- [x] Migrations for all Phase 1 tables (+ reference_sequences)
+- [x] Models, relationships, casts, enums
+- [x] Factories
+- [x] Seeders (reference data + clearly flagged demonstration data)
+- [x] Atomic reference number generator + tests
+
+## Step 2 — Authentication & RBAC
+- [x] spatie/laravel-permission installed & configured
+- [x] Permission catalogue + 9 roles with Phase 1 permissions
+- [x] Filament panel login (`/admin`) with `canAccessPanel` (active staff only)
+- [x] Policies for admin-managed models (backend enforcement)
+- [x] Record-level rule for assigned inquiries
+- [x] Super Admin seeded from env (no hard-coded password)
+- [x] Tests (tests/Feature/Auth/AdminAccessTest.php)
+
+## Step 3 — Design system & reusable components
+- [x] Tailwind 4 theme tokens (brand colours, fonts)
+- [x] UI components: AppButton, container utilities, SectionHeading, Icon, MediaImage (branded placeholder), BrandLogo, PageHeader, CtaBand (cards composed inline; dedicated Card/Badge components still to extract)
+- [x] Reduced-motion aware reveal animation
+- [x] Inertia + Vue bootstrap (client + optional SSR entry)
+
+## Step 4 — Public layout & homepage
+- [x] Root Blade template with server-side SEO meta + JSON-LD
+- [x] PublicLayout: header with mega-nav, mobile menu, language switcher, WhatsApp, Client Login, CTAs
+- [x] Footer from settings
+- [x] Homepage sections 1–10 (CMS-driven via homepage_sections)
+- [x] Featured projects (published only) & upcoming events (BCL Register Now)
+- [x] Language switching (EN/BM) for UI strings
+- [x] Tests (tests/Feature/Public/*)
+
+## Step 5 — About Us & service pages
+- [x] About, Event Consultancy (CMS pages)
+- [x] Solutions index + division pages (Events, Entertainment, Education, Digital Event Solutions)
+- [x] Privacy Policy, Terms & Conditions
+
+## Step 6 — Customer inquiry system
+- [ ] Inquiry form page (Get a Proposal)
+- [ ] Validation, honeypot, rate limiting, private file upload
+- [ ] Reference MI-LD-YYYY-00001, consent record, status history
+- [ ] Customer confirmation mail + admin notification (queued)
+- [ ] Confirmation page
+
+## Step 7 — Partner registration system
+- [ ] Become a Partner page + form
+- [ ] Reference MI-PTN-YYYY-00001, documents, consent
+- [ ] Admin review workflow (approve/reject/suspend, history)
+
+## Step 8 — Portfolio & event listing
+- [ ] Portfolio index/detail
+- [ ] Upcoming events index/detail, past events
+
+## Step 9 — BCL external link integration
+- [~] BclLinkService + link types, settings for BCL base/consultation URLs (service + settings done; admin UI in Step 10)
+- [x] BclClient contract + NullBclClient (no invented endpoints)
+
+## Step 10 — InspireONE admin dashboard
+- [x] Navigation groups per brief (registered in AdminPanelProvider)
+- [ ] Resources: pages, homepage sections, banners, services, divisions, portfolio, media, testimonials, inquiries, customers, partners, partner categories, events, users, roles, audit logs
+- [ ] Settings pages (company, contact, social, branding, email, BCL, legal)
+- [ ] Dashboard widgets
+
+## Step 11 — SEO, security & performance
+- [~] sitemap.xml, robots.txt, canonical, OG, JSON-LD (Organisation, Event) — canonical/OG/Organisation/Service JSON-LD done; sitemap, Event schema pending
+- [x] Security headers middleware, audit logging (model changes, logins, failed logins)
+- [ ] Image lazy loading / responsive sizes
+
+## Step 12 — Testing & documentation
+- [ ] Feature tests across modules
+- [x] README, installation, deployment, roadmap (to be extended as steps complete)
+
+## Status summary (end of Steps 0–4)
+- Steps 0–4 complete; Step 5 public pages complete (content editing arrives with Step 10 admin).
+- 41 automated tests passing on PostgreSQL (`php artisan test`).
+- Nav items for Steps 6–8 (Get a Proposal, Contact, Become a Partner, Partner Network, Portfolio, Events, Client Login)
+  currently show an interim *noindex* page with direct contact options (`UpcomingFeatureController`).
+
+## Open issues / decisions log
+- **Decision:** UI language is session-based (POST /locale/{code}); BM pages are not separately indexable yet → locale-prefixed URLs + hreflang in Step 11.
+- **Decision:** Filament admin uses Laravel session auth (`web` guard); customer/partner portals will use the same users table with Customer/Partner roles.
+- **Decision:** Tests run on PostgreSQL (`megainspire_test`) for production parity.
+- **Decision:** Inertia SSR is optional (`INERTIA_SSR_ENABLED`); SEO meta is always rendered server-side in Blade.
+- **Pending client input:** contact details, SSM number, logo files, photography, social links, real events/portfolio, legal review of policies, native BM review.
+- **Known gap:** no InspireONE resources yet (Step 10) — the admin currently shows the dashboard and profile only.
+- **Known gap:** navigation division cache (10 min) must be flushed when divisions are edited in Step 10.
+- **Known gap:** responsive image resizing (srcset generation) not implemented; MediaImage supports srcset when provided.
+- **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.
