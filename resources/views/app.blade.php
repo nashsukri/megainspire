@@ -16,6 +16,12 @@
         @endif
         <meta name="robots" content="{{ $seo['robots'] ?? 'index, follow' }}">
         <link rel="canonical" href="{{ $seo['canonical'] ?? url()->current() }}">
+        @foreach ($seo['alternates'] ?? [] as $hreflang => $href)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
+        @endforeach
+        @if (! empty($seo['alternates']['en']))
+            <link rel="alternate" hreflang="x-default" href="{{ $seo['alternates']['en'] }}">
+        @endif
         <meta property="og:site_name" content="{{ $seo['site_name'] ?? 'Mega Inspire' }}">
         <meta property="og:type" content="{{ $seo['type'] ?? 'website' }}">
         <meta property="og:title" content="{{ $title }}">

@@ -38,7 +38,7 @@ class PortfolioController extends Controller
             'seo' => Seo::make()
                 ->title(__('Our Portfolio'))
                 ->description(__('Selected events, entertainment and education programmes coordinated by Mega Inspire.'))
-                ->canonical($request->fullUrlWithQuery(['page' => $projects->currentPage() > 1 ? $projects->currentPage() : null]))
+                ->canonical($projects->currentPage() > 1 ? $request->fullUrlWithQuery(['page' => $projects->currentPage()]) : $request->fullUrlWithoutQuery(['page']))
                 ->toArray(),
         ]);
     }

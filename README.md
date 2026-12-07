@@ -121,6 +121,16 @@ or edit Super Admin.
 | Event Management | Create events (an internal ID `MI-EVT-…` is assigned), set registration status and BCL links. |
 | Settings | Company profile, contact details, social links, branding (PNG/WebP logos), email notifications, BCL configuration, users, roles, audit logs, and shortcuts to the Privacy Policy and Terms pages. |
 
+## Languages, SEO and images
+
+- English pages live at `/…`, Bahasa Melayu at `/ms/…` (e.g. `/ms/portfolio`). Every indexable page declares
+  `hreflang` alternates; `/sitemap.xml` lists both languages. Leave a Bahasa Melayu field empty in InspireONE to
+  show the English text.
+- `/robots.txt` blocks all crawling unless `APP_ENV=production`.
+- Public pages send a strict Content-Security-Policy (no third-party hosts). If public images are served from
+  another host, set `filesystems.disks.public.url` and that host is allowed for images automatically.
+- Uploaded website images get WebP copies at 480/960/1600 px in a `variants/` folder next to the original.
+
 ## BCL.my integration (Phase 1)
 
 URL-based only. Events store a BCL URL (validated: `https` on an allowed BCL host); *Register Now* opens it
@@ -160,6 +170,7 @@ Reference stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Superv
    php artisan db:seed --force
    php artisan storage:link
    php artisan optimize && php artisan filament:optimize
+   php artisan images:variants   # once, to create WebP sizes for images uploaded before this release
    ```
 
 5. **Permissions** — `storage/` and `bootstrap/cache/` writable by `www-data`; `storage/app/private` must **not**

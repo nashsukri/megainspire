@@ -8,6 +8,7 @@ import Icon from '@/Components/ui/Icon.vue';
 import Pagination from '@/Components/ui/Pagination.vue';
 import { useTrans } from '@/composables/useTrans';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { useLocalePath } from '@/composables/useLocalePath';
 
 const props = defineProps({
     categories: { type: Array, required: true },
@@ -18,6 +19,7 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
+const { lp } = useLocalePath();
 
 const icons = {
     'event-vendor': 'store',
@@ -39,7 +41,7 @@ const icons = {
 const category = ref(props.filters.category ?? '');
 const state = ref(props.filters.state ?? '');
 const applyFilters = () => {
-    router.get('/partner-network', { category: category.value || undefined, state: state.value || undefined }, { preserveScroll: true, preserveState: true, only: ['partners', 'filters'] });
+    router.get(lp('/partner-network'), { category: category.value || undefined, state: state.value || undefined }, { preserveScroll: true, preserveState: true, only: ['partners', 'filters'] });
 };
 const filtered = computed(() => Boolean(props.filters.category || props.filters.state));
 
@@ -87,7 +89,7 @@ const steps = computed(() => [
                         <h2 id="directory-heading" class="text-3xl font-bold text-navy-900">{{ t('Featured partners') }}</h2>
                         <p class="mt-2 text-slate-text">{{ t('Approved partners who agreed to be listed. Contact them through Mega Inspire.') }}</p>
                     </div>
-                    <form action="/partner-network" method="get" class="flex flex-col gap-3 sm:flex-row" @submit.prevent="applyFilters">
+                    <form :action="lp('/partner-network')" method="get" class="flex flex-col gap-3 sm:flex-row" @submit.prevent="applyFilters">
                         <label class="sr-only" for="filter-category">{{ t('Service category') }}</label>
                         <select id="filter-category" v-model="category" name="category" class="form-control sm:w-60" @change="applyFilters">
                             <option value="">{{ t('All categories') }}</option>

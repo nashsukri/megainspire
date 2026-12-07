@@ -4,6 +4,7 @@ namespace App\Modules\Catalogue\Models;
 
 use App\Modules\Catalogue\Enums\DivisionType;
 use App\Modules\Core\Concerns\Auditable;
+use App\Modules\Core\Concerns\HasResponsiveImages;
 use App\Modules\Core\Concerns\HasTranslations;
 use Database\Factories\BusinessDivisionFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -15,7 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UseFactory(BusinessDivisionFactory::class)]
 class BusinessDivision extends Model
 {
-    use Auditable, HasFactory, HasTranslations;
+    use Auditable, HasFactory, HasResponsiveImages, HasTranslations;
+
+    /** @var list<string> Public image columns that get WebP size variants. */
+    protected array $responsiveImages = ['image_path'];
 
     protected $fillable = [
         'slug', 'name', 'short_name', 'type', 'tagline', 'summary', 'description',

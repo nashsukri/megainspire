@@ -1,6 +1,6 @@
 <script setup>
 /** Accessible pagination for Laravel paginator payloads (Inertia links preserve scroll to top). */
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed } from 'vue';
 import { useTrans } from '@/composables/useTrans';
 import Icon from './Icon.vue';

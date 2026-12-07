@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Core\Support\RichText;
 use App\Modules\Core\Support\Seo;
 use App\Support\PublicPresenter;
@@ -20,7 +21,7 @@ class PageController extends Controller
 
         // Routed pages have their own URL; don't serve duplicates under /pages/.
         if (request()->routeIs('pages.show') && in_array($slug, CmsPage::ROUTED_SLUGS, true)) {
-            return redirect('/'.$slug, 301);
+            return redirect(LocaleUrl::to('/'.$slug), 301);
         }
 
         return Inertia::render('Public/CmsPage', [

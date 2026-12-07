@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import CtaBand from '@/Components/layout/CtaBand.vue';
 import PageHeader from '@/Components/layout/PageHeader.vue';
 import AppButton from '@/Components/ui/AppButton.vue';

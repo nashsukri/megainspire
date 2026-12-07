@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import Icon from '../ui/Icon.vue';
 import MediaImage from '../ui/MediaImage.vue';
 
@@ -11,7 +11,7 @@ defineProps({
 
 <template>
     <article class="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-navy-900/5 transition hover:shadow-xl">
-        <MediaImage :src="project.image" :alt="project.title" class="aspect-[4/3]" img-class="transition duration-500 group-hover:scale-105">
+        <MediaImage :src="project.image" :srcset="project.image_srcset" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="aspect-[4/3]" img-class="transition duration-500 group-hover:scale-105">
             <span v-if="project.category || project.division" class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-navy-900">
                 {{ project.category || project.division }}
             </span>

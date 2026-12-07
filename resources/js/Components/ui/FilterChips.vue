@@ -1,6 +1,6 @@
 <script setup>
 /** Link-based filter chips (work without JavaScript and are crawlable). */
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 
 defineProps({
     label: { type: String, required: true },

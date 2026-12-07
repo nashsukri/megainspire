@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\StorePartnerApplicationRequest;
 use App\Modules\Core\Enums\MalaysianState;
+use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Core\Support\Seo;
 use App\Modules\Core\Support\SpamGuard;
 use App\Modules\Partners\Actions\SubmitPartnerApplication;
@@ -43,7 +44,7 @@ class PartnerApplicationController extends Controller
     {
         $partner = $submit->handle($request->safe()->except(array_keys(StorePartnerApplicationRequest::DOCUMENT_FIELDS)), $request->uploadedDocuments(), $request);
 
-        return redirect()->route('partners.thank-you')->with('partner_reference', $partner->reference_no);
+        return redirect(LocaleUrl::route('partners.thank-you'))->with('partner_reference', $partner->reference_no);
     }
 
     public function thankYou(Request $request): Response|RedirectResponse
@@ -51,7 +52,7 @@ class PartnerApplicationController extends Controller
         $reference = $request->session()->get('partner_reference');
 
         if (! $reference) {
-            return redirect()->route('partners.create');
+            return redirect(LocaleUrl::route('partners.create'));
         }
 
         return Inertia::render('Public/Partner/ThankYou', [

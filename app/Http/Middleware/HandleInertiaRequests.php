@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Services\SettingsRepository;
+use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Events\Enums\BclLinkType;
 use App\Modules\Integrations\Bcl\BclLinkService;
 use App\Support\PublicPresenter;
@@ -34,6 +35,9 @@ class HandleInertiaRequests extends Middleware
                 'name' => 'Mega Inspire',
                 'locale' => $locale,
                 'locales' => config('app.supported_locales'),
+                // Prefix for internal links ("" or "/ms") and this page's URL in each language.
+                'locale_prefix' => $locale === LocaleUrl::DEFAULT ? '' : '/'.LocaleUrl::PREFIX,
+                'alternates' => LocaleUrl::alternates($request),
                 'currency' => config('app.currency'),
             ],
             'company' => fn () => [

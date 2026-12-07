@@ -22,11 +22,13 @@ const props = defineProps({
     projects: { type: Array, default: () => [] },
     events: { type: Array, default: () => [] },
     heroImage: { type: String, default: null },
+    heroImageSrcset: { type: String, default: null },
+    heroImageMobile: { type: String, default: null },
     consultationUrl: { type: String, default: null },
 });
 
 const registry = {
-    hero: { component: HeroSection, props: () => ({ divisions: props.divisions, heroImage: props.heroImage }) },
+    hero: { component: HeroSection, props: () => ({ divisions: props.divisions, heroImage: props.heroImage, heroImageSrcset: props.heroImageSrcset, heroImageMobile: props.heroImageMobile }) },
     about: { component: AboutSection },
     core_business: { component: CoreBusinessSection, props: () => ({ divisions: props.divisions }) },
     digital_solutions: { component: DigitalSolutionsSection },

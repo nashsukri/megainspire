@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import EventCard from '@/Components/cards/EventCard.vue';
 import CtaBand from '@/Components/layout/CtaBand.vue';
 import PageHeader from '@/Components/layout/PageHeader.vue';
@@ -30,7 +30,7 @@ const secondary = props.event.bcl_actions.slice(1);
 
         <section class="container-site grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
             <article class="lg:col-span-8">
-                <MediaImage :src="event.image" :alt="event.title" eager icon="calendar" class="aspect-[16/9] rounded-3xl" sizes="(min-width: 1024px) 66vw, 100vw" />
+                <MediaImage :src="event.image" :srcset="event.image_srcset" :alt="event.title" eager icon="calendar" class="aspect-[16/9] rounded-3xl" sizes="(min-width: 1024px) 66vw, 100vw" />
                 <!-- Staff-authored HTML, sanitised server-side (RichText). -->
                 <div v-if="event.description" class="prose-brand mt-10 max-w-none" v-html="event.description" />
             </article>

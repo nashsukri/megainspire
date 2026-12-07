@@ -5,6 +5,7 @@ namespace App\Modules\Events\Models;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
+use App\Modules\Core\Concerns\HasResponsiveImages;
 use App\Modules\Core\Concerns\HasTranslations;
 use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\MalaysianState;
@@ -25,7 +26,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(EventFactory::class)]
 class Event extends Model
 {
-    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
+    use Auditable, HasFactory, HasPublishStatus, HasResponsiveImages, HasTranslations, SanitizesRichText, SoftDeletes;
+
+    /** @var list<string> Public image columns that get WebP size variants. */
+    protected array $responsiveImages = ['banner_path'];
 
     protected $fillable = [
         'event_code', 'business_division_id', 'title', 'slug', 'summary', 'description', 'starts_at', 'ends_at',

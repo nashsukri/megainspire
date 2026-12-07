@@ -5,6 +5,7 @@ namespace App\Modules\Portfolio\Models;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
+use App\Modules\Core\Concerns\HasResponsiveImages;
 use App\Modules\Core\Concerns\HasTranslations;
 use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\PublishStatus;
@@ -20,7 +21,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(PortfolioProjectFactory::class)]
 class PortfolioProject extends Model
 {
-    use Auditable, HasFactory, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
+    use Auditable, HasFactory, HasPublishStatus, HasResponsiveImages, HasTranslations, SanitizesRichText, SoftDeletes;
+
+    /** @var list<string> Public image columns that get WebP size variants. */
+    protected array $responsiveImages = ['cover_image_path'];
 
     protected $fillable = [
         'business_division_id', 'title', 'slug', 'category', 'client_display_name', 'event_date', 'location',

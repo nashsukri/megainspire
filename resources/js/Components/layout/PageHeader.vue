@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { useTrans } from '@/composables/useTrans';
 import Icon from '../ui/Icon.vue';
 

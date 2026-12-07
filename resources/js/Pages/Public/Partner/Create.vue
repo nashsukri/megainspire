@@ -1,5 +1,6 @@
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed, nextTick, reactive, ref } from 'vue';
 import ErrorSummary from '@/Components/form/ErrorSummary.vue';
 import FileListInput from '@/Components/form/FileListInput.vue';
@@ -10,6 +11,7 @@ import AppButton from '@/Components/ui/AppButton.vue';
 import Icon from '@/Components/ui/Icon.vue';
 import { useTrans } from '@/composables/useTrans';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { useLocalePath } from '@/composables/useLocalePath';
 
 const props = defineProps({
     categories: { type: Array, required: true },
@@ -23,6 +25,7 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
+const { lp } = useLocalePath();
 
 const form = useForm({
     applicant_type: 'company',
@@ -73,7 +76,7 @@ const fieldIds = { applicant_type: 'applicant_type-company', categories: 'catego
 
 const submit = () => {
     if (overTotal.value) return;
-    form.post('/become-a-partner', {
+    form.post(lp('/become-a-partner'), {
         preserveScroll: true,
         forceFormData: true,
         onError: async () => {

@@ -1,5 +1,6 @@
 <script setup>
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed, nextTick, ref } from 'vue';
 import ErrorSummary from '@/Components/form/ErrorSummary.vue';
 import FormField from '@/Components/form/FormField.vue';
@@ -9,6 +10,7 @@ import AppButton from '@/Components/ui/AppButton.vue';
 import Icon from '@/Components/ui/Icon.vue';
 import { useTrans } from '@/composables/useTrans';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { useLocalePath } from '@/composables/useLocalePath';
 
 const props = defineProps({
     formToken: { type: String, required: true },
@@ -16,6 +18,7 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
+const { lp } = useLocalePath();
 const page = usePage();
 const contact = computed(() => page.props.contact ?? {});
 const success = computed(() => page.props.flash?.success);
@@ -34,7 +37,7 @@ const form = useForm({
 
 const summary = ref(null);
 const submit = () =>
-    form.post('/contact-us', {
+    form.post(lp('/contact-us'), {
         preserveScroll: true,
         onSuccess: () => form.reset('name', 'email', 'phone', 'subject', 'message', 'privacy_consent'),
         onError: async () => {

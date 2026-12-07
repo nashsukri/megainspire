@@ -98,20 +98,27 @@ class HomepageTest extends TestCase
         $this->assertStringNotContainsString('internal@example.test', $response->getContent());
     }
 
-    public function test_language_can_be_switched_to_bahasa_melayu(): void
+    public function test_bahasa_melayu_homepage_lives_at_ms(): void
     {
-        $this->from('/')->post('/locale/ms')->assertRedirect('/');
-
-        $this->get('/')->assertInertia(fn (Assert $page) => $page
+        $this->get('/ms')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('app.locale', 'ms')
+            ->where('app.locale_prefix', '/ms')
+            ->where('app.alternates.en', url('/'))
             ->where('sections.0.subtitle', 'Rakan strategik anda dalam Acara, Hiburan & Pendidikan.')
             ->where('divisions.0.name', 'Acara')
             ->where('translations.Get a Proposal', 'Dapatkan Cadangan'));
     }
 
-    public function test_unsupported_locale_is_rejected(): void
+    public function test_unsupported_locale_prefix_is_not_found(): void
     {
-        $this->post('/locale/fr')->assertNotFound();
+        $this->get('/fr')->assertNotFound();
+        $this->get('/fr/about-us')->assertNotFound();
+    }
+
+    public function test_english_is_served_at_the_root_regardless_of_session(): void
+    {
+        $this->withSession(['locale' => 'ms'])->get('/')
+            ->assertInertia(fn (Assert $page) => $page->where('app.locale', 'en')->where('app.locale_prefix', ''));
     }
 
     public function test_security_headers_are_sent(): void
@@ -119,6 +126,22 @@ class HomepageTest extends TestCase
         $this->get('/')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
-            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Content-Security-Policy');
+
+        $csp = $this->get('/ms')->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
+
+        // InspireONE (Livewire/Alpine) keeps the baseline headers only.
+        $this->get('/admin/login')->assertOk()->assertHeaderMissing('Content-Security-Policy')->assertHeader('X-Frame-Options');
+    }
+
+    public function test_missing_pages_show_a_branded_page_in_the_visitor_language(): void
+    {
+        $this->get('/does-not-exist')->assertNotFound()->assertSee('Page not found')->assertSee('Back to Home');
+        $this->get('/ms/tiada-halaman')->assertNotFound()->assertSee('Halaman tidak ditemui')->assertSee('href="'.url('/ms').'"', false);
+        $this->get('/portfolio/unknown-project')->assertNotFound()->assertSee('Page not found');
     }
 }

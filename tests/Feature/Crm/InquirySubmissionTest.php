@@ -126,6 +126,12 @@ class InquirySubmissionTest extends TestCase
             fn ($n, $channels, $notifiable) => ($notifiable->routes['mail'] ?? null) === 'sales@example.test' && $channels === ['mail']);
     }
 
+    public function test_bahasa_melayu_submission_redirects_to_the_bahasa_melayu_thank_you_page(): void
+    {
+        $this->post('/ms/get-a-proposal', $this->payload())->assertRedirect(url('/ms/get-a-proposal/thank-you'));
+        $this->assertSame('ms', Inquiry::sole()->locale);
+    }
+
     public function test_returning_customer_is_reused_and_references_increment(): void
     {
         $this->post('/get-a-proposal', $this->payload());
@@ -149,8 +155,8 @@ class InquirySubmissionTest extends TestCase
 
     public function test_validation_messages_follow_the_visitor_language(): void
     {
-        $this->withSession(['locale' => 'ms'])
-            ->post('/get-a-proposal', $this->payload(['full_name' => '', 'privacy_consent' => '0']))
+        $this->from('/ms/get-a-proposal')
+            ->post('/ms/get-a-proposal', $this->payload(['full_name' => '', 'privacy_consent' => '0']))
             ->assertSessionHasErrors([
                 'full_name' => 'Ruangan nama penuh diperlukan.',
                 'privacy_consent' => 'Sila bersetuju dengan Dasar Privasi supaya kami dapat memproses pertanyaan anda.',

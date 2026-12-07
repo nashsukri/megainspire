@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { useTrans } from '@/composables/useTrans';
 import Icon from '../ui/Icon.vue';
 import MediaImage from '../ui/MediaImage.vue';
@@ -25,7 +25,7 @@ const { t } = useTrans();
                         class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
                         <div class="relative">
-                            <MediaImage :src="division.image" :alt="division.name" :icon="division.icon" class="aspect-[16/10]" />
+                            <MediaImage :src="division.image" :srcset="division.image_srcset" :alt="division.name" :icon="division.icon" class="aspect-[16/10]" />
                             <span
                                 class="absolute bottom-0 left-8 flex size-14 translate-y-1/2 items-center justify-center rounded-2xl bg-gold-400 text-navy-950 shadow-lg"
                                 aria-hidden="true"

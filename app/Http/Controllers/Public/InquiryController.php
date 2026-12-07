@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\StoreInquiryRequest;
 use App\Modules\Catalogue\Enums\DivisionType;
 use App\Modules\Catalogue\Models\BusinessDivision;
+use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Core\Support\Seo;
 use App\Modules\Core\Support\SpamGuard;
 use App\Modules\Crm\Actions\SubmitInquiry;
@@ -62,7 +63,7 @@ class InquiryController extends Controller
         $inquiry = $submit->handle($request->validated(), $request->division(), $request);
 
         // The reference is passed via the session (not the URL) so no identifiers leak into logs or history.
-        return redirect()->route('inquiry.thank-you')->with('inquiry_reference', $inquiry->reference_no);
+        return redirect(LocaleUrl::route('inquiry.thank-you'))->with('inquiry_reference', $inquiry->reference_no);
     }
 
     public function thankYou(Request $request): Response|RedirectResponse
@@ -70,7 +71,7 @@ class InquiryController extends Controller
         $reference = $request->session()->get('inquiry_reference');
 
         if (! $reference) {
-            return redirect()->route('inquiry.create');
+            return redirect(LocaleUrl::route('inquiry.create'));
         }
 
         return Inertia::render('Public/Inquiry/ThankYou', [

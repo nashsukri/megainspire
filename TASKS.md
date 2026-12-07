@@ -92,17 +92,22 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Tests: WebsiteManagement, CustomerManagement, EventAndPartnerAdmin, SettingsAndAccess, AdminAccessSweep (every screen × every staff role → 200/403, never 500)
 
 ## Step 11 — SEO, security & performance
-- [~] sitemap.xml, robots.txt, canonical, OG, JSON-LD (Organisation, Event) — canonical/OG/Organisation/Service/Event/CreativeWork JSON-LD done; sitemap pending
-- [x] Security headers middleware, audit logging (model changes, logins, failed logins)
-- [ ] Image lazy loading / responsive sizes
+- [x] Bahasa Melayu pages have their own URLs under `/ms` (same routes registered twice, `routes/public.php`); locale comes from the URL, not the session; `LocaleUrl` (PHP) and `lp()` / `LocaleLink` (Vue) keep internal links in the visitor's language; the language switcher is a real link
+- [x] Canonical, hreflang (`en`, `ms`, `x-default`) on indexable pages, OG locale, JSON-LD (Organisation, Service, Event, CreativeWork); fixed a stray `?` in the portfolio canonical URL
+- [x] `/sitemap.xml` (static pages, active divisions, published custom pages, displayable portfolio, published events; both languages with alternates; cached 1 h and cleared when that content changes)
+- [x] `/robots.txt` (blocks everything outside production; in production blocks /admin and thank-you/interim pages and links the sitemap)
+- [x] Content-Security-Policy on public pages (no inline or eval scripts, no third-party hosts); InspireONE keeps baseline headers because Livewire/Alpine need inline scripts
+- [x] Branded, bilingual error pages (403, 404, 419, 429, 500, 503) that work without the Vue app
+- [x] Responsive images: WebP variants (480/960/1600 px, GD, EXIF orientation) generated when images are uploaded or replaced; `srcset`/`sizes` on cards, detail pages, divisions, hero (with optional mobile crop); `php artisan images:variants` backfills; lazy loading except above-the-fold images
+- [x] Tests: SeoTest, ResponsiveImagesTest, CSP/error-page tests (145 passing)
 
 ## Step 12 — Testing & documentation
 - [~] Feature tests across modules (131 passing; CI workflow pending)
 - [x] README, installation, deployment, roadmap (to be extended as steps complete)
 
-## Status summary (end of Step 10)
-- Steps 0–10 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE.
-- 131 automated tests passing on PostgreSQL (`php artisan test`).
+## Status summary (end of Step 11)
+- Steps 0–11 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
+- 145 automated tests passing on PostgreSQL (`php artisan test`).
 - Only Client Login still shows an interim *noindex* page (customer portal is a later phase).
 
 ## Open issues / decisions log
@@ -111,7 +116,8 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Decision:** Filament `strictAuthorization()` is on — every model shown in InspireONE needs a policy. Resources extend `App\Filament\Resources\BaseResource` (non-numeric record keys → 404).
 - **Decision:** InspireONE makes no third-party requests: Filament's bundled Inter font, local initials avatars (no ui-avatars.com).
 - **Decision:** Partners are listed publicly only by an explicit reviewer action, and only when Approved + listing consent; suspension/rejection delists automatically.
-- **Decision:** UI language is session-based (POST /locale/{code}); BM pages are not separately indexable yet → locale-prefixed URLs + hreflang in Step 11.
+- **Decision (Step 11, replaces session-based language):** the URL decides the language — English at `/`, Bahasa Melayu at `/ms/...`. Visitors are never redirected automatically, so crawlers see stable pages; old `POST /locale/{code}` was removed.
+- **Fixed:** a model-event listener that returned `false` (`Cache::forget()` on a missing key) stopped later listeners on the same event; listeners in AppServiceProvider are now block closures.
 - **Decision:** Filament admin uses Laravel session auth (`web` guard); customer/partner portals will use the same users table with Customer/Partner roles.
 - **Decision:** Tests run on PostgreSQL (`megainspire_test`) for production parity.
 - **Decision:** Inertia SSR is optional (`INERTIA_SSR_ENABLED`); SEO meta is always rendered server-side in Blade.
@@ -124,5 +130,6 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Known gap:** Homepage section items (cards, steps, buttons) are edited as validated JSON; a friendlier per-section editor can follow if content staff need it.
 - **Known gap:** after an action on the inquiry screen, the Follow-up/Status history tabs refresh on the next page load.
 - **Known gap:** emails are queued — a queue worker must run (`composer run dev` locally, Supervisor in production).
-- **Known gap:** responsive image resizing (srcset generation) not implemented; MediaImage supports srcset when provided.
+- **Known gap:** images uploaded inside rich text (page/portfolio/event bodies) are served at their original size; only the dedicated image fields get WebP variants.
+- **Known gap:** emails and InspireONE "open on website" links point to the English URLs.
 - **Note:** `laravel/boost` (suggested by the skeleton CLAUDE.md) was intentionally not installed.

@@ -1,5 +1,6 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed } from 'vue';
 import { useTrans } from '@/composables/useTrans';
 import BrandLogo from '../ui/BrandLogo.vue';

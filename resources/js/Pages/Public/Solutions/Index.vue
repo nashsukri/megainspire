@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed } from 'vue';
 import CtaBand from '@/Components/layout/CtaBand.vue';
 import PageHeader from '@/Components/layout/PageHeader.vue';
@@ -30,6 +30,8 @@ const supporting = computed(() => props.divisions.filter((d) => d.type !== 'core
                     <article class="grid overflow-hidden rounded-3xl ring-1 ring-navy-900/10 lg:grid-cols-12">
                         <MediaImage
                             :src="division.image"
+                            :srcset="division.image_srcset"
+                            sizes="(min-width: 1024px) 42vw, 100vw"
                             :alt="division.name"
                             :icon="division.icon"
                             :class="['min-h-64 lg:col-span-5', i % 2 ? 'lg:order-last' : '']"

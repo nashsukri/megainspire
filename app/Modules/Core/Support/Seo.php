@@ -101,6 +101,8 @@ class Seo
             'image' => $this->image ?? $this->defaultImage($settings),
             'type' => $this->type,
             'robots' => $this->noindex ? 'noindex, nofollow' : 'index, follow',
+            // hreflang alternates for indexable pages (English at /, Bahasa Melayu at /ms).
+            'alternates' => $this->noindex ? [] : LocaleUrl::alternates(request()),
             'site_name' => $siteName,
             'locale' => app()->getLocale() === 'ms' ? 'ms_MY' : 'en_MY',
             'schemas' => array_merge([$this->organisationSchema($settings)], $this->schemas),

@@ -2,20 +2,23 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Core\Support\LocaleUrl;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Applies the visitor's chosen language (session), falling back to the configured default. */
+/**
+ * The locale comes from the URL: public routes are registered for English (/) and Bahasa Melayu
+ * (/ms) with a "locale" route attribute. Everything else (InspireONE, files) uses English.
+ */
 class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $supported = array_keys(config('app.supported_locales', ['en' => 'English']));
-        $locale = $request->session()->get('locale');
+        $locale = $request->route()?->getAction('locale');
 
-        if (! in_array($locale, $supported, true)) {
+        if (! in_array($locale, LocaleUrl::locales(), true)) {
             $locale = config('app.locale');
         }
 

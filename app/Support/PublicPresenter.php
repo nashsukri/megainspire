@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
 use App\Modules\Core\Enums\MalaysianState;
+use App\Modules\Core\Services\ResponsiveImages;
 use App\Modules\Core\Support\RichText;
 use App\Modules\Events\Enums\BclLinkType;
 use App\Modules\Events\Enums\RegistrationStatus;
@@ -30,6 +31,12 @@ final class PublicPresenter
         return Str::startsWith($path, ['http://', 'https://']) ? $path : Storage::disk('public')->url($path);
     }
 
+    /** WebP srcset for an uploaded image, or null when no variants exist. */
+    public static function srcset(?string $path): ?string
+    {
+        return app(ResponsiveImages::class)->srcset($path);
+    }
+
     /** @return array<string, mixed> */
     public static function division(BusinessDivision $division, ?int $servicesLimit = null): array
     {
@@ -42,6 +49,7 @@ final class PublicPresenter
             'summary' => $division->translate('summary'),
             'icon' => $division->icon,
             'image' => self::imageUrl($division->image_path),
+            'image_srcset' => self::srcset($division->image_path),
             'href' => '/solutions/'.$division->slug,
             'services' => $services->take($servicesLimit ?? PHP_INT_MAX)
                 ->map(fn (Service $s) => ['name' => $s->translate('name'), 'slug' => $s->slug])->values()->all(),
@@ -63,6 +71,7 @@ final class PublicPresenter
             'summary' => $project->translate('summary'),
             'services' => array_values($project->services_provided ?? []),
             'image' => self::imageUrl($project->cover_image_path),
+            'image_srcset' => self::srcset($project->cover_image_path),
             'images_count' => $project->images_count ?? null,
         ];
     }
@@ -89,6 +98,7 @@ final class PublicPresenter
             'organiser' => $event->organiser,
             'price' => $event->is_free ? __('Free') : $event->ticket_price_display,
             'image' => self::imageUrl($event->banner_path),
+            'image_srcset' => self::srcset($event->banner_path),
             'registration_status' => $event->registration_status->value,
             'registration_label' => $event->registration_status->getLabel(),
             'registration_url' => $event->registrationUrl(),
@@ -104,6 +114,7 @@ final class PublicPresenter
             'division_href' => $project->division ? '/solutions/'.$project->division->slug : null,
             'gallery' => $project->images->map(fn ($image) => [
                 'src' => self::imageUrl($image->path),
+                'srcset' => self::srcset($image->path),
                 'alt' => $image->alt_text ?: $project->translate('title'),
                 'caption' => $image->caption,
             ])->values()->all(),

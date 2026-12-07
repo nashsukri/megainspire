@@ -1,5 +1,5 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import ProjectCard from '@/Components/cards/ProjectCard.vue';
 import CtaBand from '@/Components/layout/CtaBand.vue';
 import PageHeader from '@/Components/layout/PageHeader.vue';
@@ -27,7 +27,7 @@ const { t } = useTrans();
 
         <section class="container-site grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
             <article class="lg:col-span-8">
-                <MediaImage :src="project.image" :alt="project.title" eager class="aspect-[16/9] rounded-3xl" sizes="(min-width: 1024px) 66vw, 100vw" />
+                <MediaImage :src="project.image" :srcset="project.image_srcset" :alt="project.title" eager class="aspect-[16/9] rounded-3xl" sizes="(min-width: 1024px) 66vw, 100vw" />
                 <!-- Staff-authored HTML, sanitised server-side (RichText). -->
                 <div v-if="project.description" class="prose-brand mt-10 max-w-none" v-html="project.description" />
 
@@ -36,7 +36,7 @@ const { t } = useTrans();
                     <ul class="mt-6 grid gap-4 sm:grid-cols-2">
                         <li v-for="(image, i) in project.gallery" :key="i">
                             <figure>
-                                <MediaImage :src="image.src" :alt="image.alt" class="aspect-[4/3] rounded-2xl" sizes="(min-width: 640px) 33vw, 100vw" />
+                                <MediaImage :src="image.src" :srcset="image.srcset" :alt="image.alt" class="aspect-[4/3] rounded-2xl" sizes="(min-width: 640px) 33vw, 100vw" />
                                 <figcaption v-if="image.caption" class="mt-2 text-sm text-slate-text">{{ image.caption }}</figcaption>
                             </figure>
                         </li>

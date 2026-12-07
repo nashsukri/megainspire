@@ -3,12 +3,16 @@
 namespace App\Modules\Cms\Models;
 
 use App\Modules\Core\Concerns\Auditable;
+use App\Modules\Core\Concerns\HasResponsiveImages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
-    use Auditable;
+    use Auditable, HasResponsiveImages;
+
+    /** @var list<string> Public image columns that get WebP size variants. */
+    protected array $responsiveImages = ['image_path', 'mobile_image_path'];
 
     protected $fillable = [
         'placement', 'title', 'subtitle', 'image_path', 'mobile_image_path',

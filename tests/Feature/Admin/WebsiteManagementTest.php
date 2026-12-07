@@ -96,7 +96,7 @@ class WebsiteManagementTest extends TestCase
         $this->assertSame('Kerjaya', $page->storedTranslation('title', 'ms'));
 
         $this->get('/pages/careers')->assertOk();
-        $this->withSession(['locale' => 'ms'])->get('/pages/careers')->assertSee('Kerjaya');
+        $this->get('/ms/pages/careers')->assertSee('Kerjaya');
     }
 
     public function test_routed_pages_cannot_be_deleted_or_re_slugged(): void

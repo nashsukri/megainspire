@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Public\SeoController;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
 use App\Modules\Catalogue\Models\BusinessDivision;
@@ -43,6 +44,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event as EventFacade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -74,6 +76,17 @@ class AppServiceProvider extends ServiceProvider
         foreach ([BusinessDivision::class, Service::class, CmsTranslation::class] as $model) {
             $model::saved(fn () => HandleInertiaRequests::flushNavigationCache());
             $model::deleted(fn () => HandleInertiaRequests::flushNavigationCache());
+        }
+
+        // sitemap.xml is cached for an hour; rebuild it as soon as listed content changes.
+        foreach ([BusinessDivision::class, CmsPage::class, PortfolioProject::class, Event::class] as $model) {
+            // Block closures: returning false from a model event listener would stop later listeners.
+            $model::saved(function (): void {
+                Cache::forget(SeoController::CACHE_KEY);
+            });
+            $model::deleted(function (): void {
+                Cache::forget(SeoController::CACHE_KEY);
+            });
         }
 
         Relation::enforceMorphMap([

@@ -11,4 +11,6 @@
 - Brand gold #D5B66C fails contrast on white: use `text-gold-700`/`text-gold-800` on light backgrounds.
 - Filament closures receive arguments by name: use `$query`, `$record`, `$get`, `$set`, `$livewire` (a `$q` typed `Builder` gets a fresh, empty builder).
 - Workflow logic lives in module actions (e.g. `App\Modules\Crm\Actions\AssignInquiry`), which re-check authorisation; Filament actions only call them.
+- Public URLs are bilingual: build links with `LocaleUrl` (PHP) and `lp()` / `LocaleLink` (Vue); never hardcode a redirect or link that drops the `/ms` prefix. New public routes go in `routes/public.php`.
+- Model event listeners must not return `false` (it stops later listeners): use block closures for side effects such as `Cache::forget()`.
 - AppButton applies its own display class: control responsive visibility with a wrapper element, not `class="hidden …"`.

@@ -3,7 +3,7 @@
  * Brand button. Renders an Inertia <Link> for internal URLs, an <a> for external URLs
  * (opened safely in a new tab) and a <button> when no href is given.
  */
-import { Link } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed } from 'vue';
 import { useTrans } from '@/composables/useTrans';
 import Icon from './Icon.vue';

@@ -1,5 +1,6 @@
 <script setup>
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { useForm, usePage } from '@inertiajs/vue3';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import ErrorSummary from '@/Components/form/ErrorSummary.vue';
 import FormField from '@/Components/form/FormField.vue';
@@ -9,6 +10,7 @@ import AppButton from '@/Components/ui/AppButton.vue';
 import Icon from '@/Components/ui/Icon.vue';
 import { useTrans } from '@/composables/useTrans';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import { useLocalePath } from '@/composables/useLocalePath';
 
 const props = defineProps({
     divisions: { type: Array, required: true },
@@ -22,6 +24,7 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
+const { lp } = useLocalePath();
 const page = usePage();
 const contact = computed(() => page.props.contact ?? {});
 
@@ -80,7 +83,7 @@ const summary = ref(null);
 const fieldIds = { privacy_consent: 'privacy_consent', business_division: 'division-events' };
 
 const submit = () => {
-    form.post('/get-a-proposal', {
+    form.post(lp('/get-a-proposal'), {
         preserveScroll: true,
         forceFormData: true,
         onError: async () => {

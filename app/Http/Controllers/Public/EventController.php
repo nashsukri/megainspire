@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Core\Support\Seo;
 use App\Modules\Events\Enums\RegistrationStatus;
 use App\Modules\Events\Models\Event;
@@ -107,7 +108,7 @@ class EventController extends Controller
             'organizer' => ['@type' => 'Organization', 'name' => $event->organiser ?: 'Mega Inspire Enterprise', 'url' => config('app.url')],
             'offers' => ($offerUrl || $event->is_free) ? array_filter([
                 '@type' => 'Offer',
-                'url' => $offerUrl ?: url('/events/'.$event->slug),
+                'url' => $offerUrl ?: LocaleUrl::to('/events/'.$event->slug),
                 'price' => $event->is_free ? '0' : null,
                 'priceCurrency' => $event->is_free ? config('app.currency', 'MYR') : null,
                 'availability' => $availability,

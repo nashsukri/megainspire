@@ -1,5 +1,7 @@
 <script setup>
-import { Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
+import { useLocalePath } from '@/composables/useLocalePath';
+import Link from '@/Components/ui/LocaleLink.vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useTrans } from '@/composables/useTrans';
 import AppButton from '../ui/AppButton.vue';
@@ -12,7 +14,9 @@ const { t } = useTrans();
 
 const solutions = computed(() => page.props.navigation?.solutions ?? []);
 const whatsapp = computed(() => page.props.contact?.whatsapp_url);
-const currentPath = computed(() => page.url.split('?')[0]);
+const { unlp } = useLocalePath();
+// Compared with unprefixed navigation paths, so /ms/portfolio highlights 'Our Portfolio'.
+const currentPath = computed(() => unlp(page.url.split('?')[0]));
 
 const links = computed(() => [
     { label: t('Home'), href: '/' },

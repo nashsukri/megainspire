@@ -5,6 +5,7 @@ namespace App\Modules\Cms\Models;
 use App\Models\User;
 use App\Modules\Core\Concerns\Auditable;
 use App\Modules\Core\Concerns\HasPublishStatus;
+use App\Modules\Core\Concerns\HasResponsiveImages;
 use App\Modules\Core\Concerns\HasTranslations;
 use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\PublishStatus;
@@ -14,7 +15,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MediaPost extends Model
 {
-    use Auditable, HasPublishStatus, HasTranslations, SanitizesRichText, SoftDeletes;
+    use Auditable, HasPublishStatus, HasResponsiveImages, HasTranslations, SanitizesRichText, SoftDeletes;
+
+    /** @var list<string> Public image columns that get WebP size variants. */
+    protected array $responsiveImages = ['cover_image_path'];
 
     protected $fillable = [
         'type', 'title', 'slug', 'excerpt', 'body', 'cover_image_path', 'video_url',

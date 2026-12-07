@@ -8,6 +8,8 @@ const props = defineProps({
     section: { type: Object, required: true },
     divisions: { type: Array, default: () => [] },
     heroImage: { type: String, default: null },
+    heroImageSrcset: { type: String, default: null },
+    heroImageMobile: { type: String, default: null },
 });
 
 const content = computed(() => props.section.content ?? {});
@@ -19,7 +21,10 @@ const tiles = computed(() => props.divisions.slice(0, 3));
     <section class="relative isolate overflow-hidden bg-navy-950" aria-labelledby="hero-heading">
         <!-- Background: uploaded hero banner, otherwise an abstract stage-light composition -->
         <div class="absolute inset-0 -z-10" aria-hidden="true">
-            <img v-if="heroImage" :src="heroImage" alt="" class="h-full w-full object-cover opacity-35" fetchpriority="high" />
+            <picture v-if="heroImage">
+                <source v-if="heroImageMobile" media="(max-width: 767px)" :srcset="heroImageMobile" />
+                <img :src="heroImage" :srcset="heroImageSrcset || undefined" sizes="100vw" alt="" class="h-full w-full object-cover opacity-35" fetchpriority="high" />
+            </picture>
             <svg v-else class="h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
                 <defs>
                     <radialGradient id="hero-glow" cx="78%" cy="18%" r="55%">
@@ -92,6 +97,8 @@ const tiles = computed(() => props.divisions.slice(0, 3));
                         v-for="(tile, i) in tiles"
                         :key="tile.slug"
                         :src="tile.image"
+                        :srcset="tile.image_srcset"
+                        sizes="20vw"
                         :icon="tile.icon"
                         eager
                         :class="['rounded-2xl ring-1 ring-white/10', i === 0 ? 'row-span-2' : '']"
