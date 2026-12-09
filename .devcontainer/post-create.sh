@@ -16,7 +16,10 @@ if [[ ! -f .env ]]; then
 fi
 set_env DB_PASSWORD megainspire
 set_env INSPIREONE_ADMIN_EMAIL admin@megainspire.test
-set_env INSPIREONE_ADMIN_PASSWORD 'ChangeMe-Local-123!'
+if ! grep -qE '^INSPIREONE_ADMIN_PASSWORD=.+' .env; then
+    # Random per machine (never a shared default); shown once below and kept in .env.
+    set_env INSPIREONE_ADMIN_PASSWORD "\"$(openssl rand -base64 18 | tr -d '/+=')\""
+fi
 
 composer install --no-interaction --no-progress
 npm ci --no-audit --no-fund
@@ -34,5 +37,8 @@ Mega Inspire is ready.
   Run the site:  composer run dev   (or Terminal → Run Task → "Dev: site + Vite + queue")
   Website:       http://localhost:8000      InspireONE: http://localhost:8000/admin
   Admin login:   values of INSPIREONE_ADMIN_EMAIL / INSPIREONE_ADMIN_PASSWORD in .env (local only)
+DONE
+grep -E '^INSPIREONE_ADMIN_(EMAIL|PASSWORD)=' .env | sed 's/^/                 /'
+cat <<'DONE'
   Tests:         php artisan test · npm test · npm run lint
 DONE
