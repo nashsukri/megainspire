@@ -11,6 +11,7 @@ use Database\Seeders\CmsPageSeeder;
 use Database\Seeders\HomepageSectionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -119,6 +120,25 @@ class HomepageTest extends TestCase
     {
         $this->withSession(['locale' => 'ms'])->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('app.locale', 'en')->where('app.locale_prefix', ''));
+    }
+
+    public function test_content_security_policy_is_skipped_for_the_vite_dev_server_only_in_local(): void
+    {
+        $hot = tempnam(sys_get_temp_dir(), 'vite-hot');
+        file_put_contents($hot, 'http://localhost:5173');
+        Vite::useHotFile($hot);
+
+        try {
+            // Tests (and any server) keep the policy even while a hot file exists…
+            $this->get('/')->assertOk()->assertHeader('Content-Security-Policy');
+
+            // …only local development drops it so hot reloading works.
+            $this->app['env'] = 'local';
+            $this->get('/')->assertOk()->assertHeaderMissing('Content-Security-Policy');
+        } finally {
+            $this->app['env'] = 'testing';
+            unlink($hot);
+        }
     }
 
     public function test_security_headers_are_sent(): void

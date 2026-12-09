@@ -27,7 +27,11 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        if ($this->isPublicPage($request) && ! Vite::isRunningHot()) {
+        // The Vite dev server (hot reload) needs scripts from another origin: skip the policy for it, but
+        // only in local development, so tests and servers keep it even if a stray public/hot file exists.
+        $viteDevServer = app()->environment('local') && Vite::isRunningHot();
+
+        if ($this->isPublicPage($request) && ! $viteDevServer) {
             $response->headers->set('Content-Security-Policy', $this->policy($request));
         }
 
