@@ -91,6 +91,10 @@ if [[ "$LINK_DOCROOT" == "1" ]]; then
 fi
 
 log "Done"
+if [[ "${CRON_MODE:-0}" == "1" ]]; then
+    echo "Set-up complete. Next: fill in $ENV_FILE, then put the release .tar.gz into $APP_DIR/incoming/."
+    exit 0
+fi
 cat <<NEXT
 Next:
   1. Edit $ENV_FILE (cPanel → File Manager, show hidden files): DB_DATABASE, DB_USERNAME, DB_PASSWORD,

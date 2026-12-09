@@ -4,9 +4,19 @@ name: Package release
 # Node.js or Composer, e.g. cPanel: Actions → Package release → Run workflow, then download
 # "megainspire-release" from the run's Artifacts. Install/update it with deploy/cpanel/update.sh
 # (see docs/DEPLOYMENT_CPANEL.md).
+#
+# Optional upload (hosting without Terminal): tick "upload_to_cpanel". Needs, in Settings → Environments →
+# production (add required reviewers there so uploads need approval): secrets CPANEL_FTP_HOST (your
+# server's host name, which its FTPS certificate matches), CPANEL_FTP_USER and CPANEL_FTP_PASSWORD of an
+# FTP account whose directory is megainspire/incoming.
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_to_cpanel:
+        description: 'Also upload it to cPanel over FTPS (megainspire/incoming; the cron job installs it within minutes)'
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 
@@ -61,3 +71,26 @@ jobs:
           path: /tmp/megainspire-release-*.tar.gz
           retention-days: 30
 
+
+  upload:
+    needs: build
+    if: ${{ inputs.upload_to_cpanel }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: megainspire-release
+
+      - name: Upload to cPanel (FTPS)
+        env:
+          FTP_HOST: ${{ secrets.CPANEL_FTP_HOST }}
+          FTP_USER: ${{ secrets.CPANEL_FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+        run: |
+          file=$(ls megainspire-release-*.tar.gz)
+          # Upload as .part, then rename: the cron job never picks up a half-uploaded file.
+          curl --fail --show-error --silent --ssl-reqd --netrc-file <(printf 'machine %s login %s password %s\n' "$FTP_HOST" "$FTP_USER" "$FTP_PASSWORD") \
+            -T "$file" "ftp://$FTP_HOST/$file.part" -Q "-RNFR $file.part" -Q "-RNTO $file"
+          echo "Uploaded $file — it goes live within a few minutes; check megainspire/incoming/STATUS.txt."

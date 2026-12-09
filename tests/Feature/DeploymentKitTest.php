@@ -18,6 +18,7 @@ class DeploymentKitTest extends TestCase
     public static function scripts(): array
     {
         $scripts = ['scripts/provision.sh', 'scripts/enable-https.sh', 'scripts/deploy.sh', 'scripts/rollback.sh', 'scripts/backup.sh', 'cpanel/setup.sh', 'cpanel/update.sh'];
+        $scripts[] = 'cpanel/cron.sh';
 
         return array_map(fn ($s) => [$s], array_combine($scripts, $scripts));
     }
