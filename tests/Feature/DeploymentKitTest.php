@@ -29,7 +29,8 @@ class DeploymentKitTest extends TestCase
         $path = base_path('deploy/'.$script);
         $this->assertTrue(is_executable($path), "$script must be executable");
         $this->assertStringStartsWith('#!/usr/bin/env bash', $this->kit($script));
-        $this->assertStringContainsString('set -euo pipefail', $this->kit($script));
+        // cron.sh deliberately continues after a failed deploy (emails, scheduler and backups must still run).
+        $this->assertStringContainsString($script === 'cpanel/cron.sh' ? 'set -uo pipefail' : 'set -euo pipefail', $this->kit($script));
     }
 
     public function test_php_fpm_socket_matches_nginx(): void
