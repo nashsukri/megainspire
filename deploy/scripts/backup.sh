@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Back up the Mega Inspire database (pg_dump custom format) and uploaded files (storage/app, which
+# Back up the Mega Inspire database (PostgreSQL: pg_dump custom format; MySQL/MariaDB: gzipped mysqldump)
+# and uploaded files (storage/app, which
 # includes the private partner documents). Runs daily from /etc/cron.d/megainspire and before migrations.
 #
 #   backup.sh            # database + files
@@ -26,9 +27,19 @@ encrypt() {
     fi
 }
 
-DB_FILE="$BACKUP_DIR/db-$STAMP.dump"
-PGPASSWORD="$(env_value DB_PASSWORD)" pg_dump -Fc --no-owner \
-    -h "$(env_value DB_HOST)" -p "$(env_value DB_PORT)" -U "$(env_value DB_USERNAME)" "$(env_value DB_DATABASE)" > "$DB_FILE"
+case "$(env_value DB_CONNECTION)" in
+    mysql | mariadb)
+        DB_FILE="$BACKUP_DIR/db-$STAMP.sql.gz"
+        # --no-tablespaces: shared hosting users lack the PROCESS privilege.
+        MYSQL_PWD="$(env_value DB_PASSWORD)" mysqldump --single-transaction --quick --no-tablespaces --routines \
+            -h "$(env_value DB_HOST)" -P "$(env_value DB_PORT)" -u "$(env_value DB_USERNAME)" "$(env_value DB_DATABASE)" | gzip > "$DB_FILE"
+        ;;
+    *)
+        DB_FILE="$BACKUP_DIR/db-$STAMP.dump"
+        PGPASSWORD="$(env_value DB_PASSWORD)" pg_dump -Fc --no-owner \
+            -h "$(env_value DB_HOST)" -p "$(env_value DB_PORT)" -U "$(env_value DB_USERNAME)" "$(env_value DB_DATABASE)" > "$DB_FILE"
+        ;;
+esac
 encrypt "$DB_FILE"
 echo "Database backup: $DB_FILE"
 

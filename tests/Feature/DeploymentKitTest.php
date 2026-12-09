@@ -17,16 +17,18 @@ class DeploymentKitTest extends TestCase
     /** @return array<string, array{string}> */
     public static function scripts(): array
     {
-        return array_map(fn ($s) => [$s], array_combine($s = ['provision.sh', 'enable-https.sh', 'deploy.sh', 'rollback.sh', 'backup.sh'], $s));
+        $scripts = ['scripts/provision.sh', 'scripts/enable-https.sh', 'scripts/deploy.sh', 'scripts/rollback.sh', 'scripts/backup.sh', 'cpanel/setup.sh', 'cpanel/update.sh'];
+
+        return array_map(fn ($s) => [$s], array_combine($scripts, $scripts));
     }
 
     #[DataProvider('scripts')]
     public function test_scripts_are_executable_and_stop_on_errors(string $script): void
     {
-        $path = base_path('deploy/scripts/'.$script);
+        $path = base_path('deploy/'.$script);
         $this->assertTrue(is_executable($path), "$script must be executable");
-        $this->assertStringStartsWith('#!/usr/bin/env bash', $this->kit('scripts/'.$script));
-        $this->assertStringContainsString('set -euo pipefail', $this->kit('scripts/'.$script));
+        $this->assertStringStartsWith('#!/usr/bin/env bash', $this->kit($script));
+        $this->assertStringContainsString('set -euo pipefail', $this->kit($script));
     }
 
     public function test_php_fpm_socket_matches_nginx(): void
@@ -90,12 +92,42 @@ class DeploymentKitTest extends TestCase
     {
         $script = $this->kit('scripts/deploy.sh');
         $positions = array_map(fn ($needle) => strpos($script, $needle), [
-            'php artisan migrate --force', 'php artisan optimize', 'php artisan inspireone:check', 'mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"',
+            '"$PHP" artisan migrate --force', '"$PHP" artisan optimize', '"$PHP" artisan inspireone:check', 'mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"',
         ]);
 
         $this->assertNotContains(false, $positions);
         $sorted = $positions;
         sort($sorted);
         $this->assertSame($sorted, $positions);
+    }
+
+    public function test_cpanel_env_template_uses_mysql_and_has_no_secrets(): void
+    {
+        $env = $this->kit('cpanel/env.cpanel.example');
+
+        foreach (['APP_ENV=production', 'APP_DEBUG=false', 'SESSION_SECURE_COOKIE=true', 'SEED_DEMO_DATA=false', 'DB_CONNECTION=mysql', 'QUEUE_CONNECTION=database'] as $line) {
+            $this->assertStringContainsString($line."\n", $env, $line);
+        }
+        foreach (['APP_KEY', 'DB_PASSWORD', 'MAIL_PASSWORD', 'INSPIREONE_ADMIN_PASSWORD', 'DB_DATABASE', 'DB_USERNAME'] as $blank) {
+            $this->assertMatchesRegularExpression("/^{$blank}=$/m", $env, "{$blank} must be blank in the template");
+        }
+    }
+
+    public function test_cpanel_scripts_never_delete_the_existing_website_and_skip_root_only_steps(): void
+    {
+        $setup = $this->kit('cpanel/setup.sh');
+        $this->assertStringNotContainsString('rm -rf', $setup);
+        $this->assertStringContainsString('mv "$DOCROOT" "$aside"', $setup);
+        $this->assertStringContainsString('RELOAD_SERVICES=0', $this->kit('cpanel/update.sh'));
+        $this->assertStringContainsString('if [[ "$RELOAD_SERVICES" == "1" ]]', $this->kit('scripts/deploy.sh'));
+    }
+
+    public function test_apache_htaccess_blocks_hidden_files_and_scripts_in_uploads(): void
+    {
+        $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+        $this->assertStringContainsString('RewriteRule (^|/)\\.(?!well-known/) - [F,L]', $htaccess);
+        $this->assertStringContainsString('RewriteRule ^storage/.*\\.(php[0-9]?|phtml|phar|html?|svg|js)$ - [F,L,NC]', $htaccess);
+        $this->assertStringContainsString('max-age=31536000, immutable', $htaccess);
     }
 }

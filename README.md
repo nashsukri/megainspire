@@ -226,6 +226,11 @@ The complete, rehearsed deployment kit is in `deploy/`; the step-by-step runbook
 
 Production `.env` template: `deploy/env.production.example` (never commit real values).
 
+**cPanel / shared hosting:** see **[docs/DEPLOYMENT_CPANEL.md](docs/DEPLOYMENT_CPANEL.md)**. GitHub Actions
+**Package release** builds a ready-to-upload archive (no Node.js or Composer needed on the host);
+`deploy/cpanel/setup.sh` prepares the account once and `deploy/cpanel/update.sh` installs each release with
+the same zero-downtime steps. Works with MySQL/MariaDB (tested in CI) as well as PostgreSQL.
+
 ## Security & PDPA notes
 
 CSRF on all forms, bcrypt hashing, policies on every admin action, rate-limited public forms, private storage for

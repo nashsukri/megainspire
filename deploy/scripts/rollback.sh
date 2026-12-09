@@ -10,6 +10,8 @@ set -euo pipefail
 
 APP_DIR="${APP_DIR:-/var/www/megainspire}"
 SUDO="${SUDO:-sudo -n}"
+PHP="${PHP_BIN:-php}"
+RELOAD_SERVICES="${RELOAD_SERVICES:-1}"
 CURRENT="$(basename "$(readlink -f "$APP_DIR/current")")"
 
 if [[ -n "${1:-}" ]]; then
@@ -21,9 +23,11 @@ fi
 
 echo "Rolling back: $CURRENT → $TARGET"
 cd "$APP_DIR/releases/$TARGET"
-php artisan optimize >/dev/null
+"$PHP" artisan optimize >/dev/null
 ln -sfn "$APP_DIR/releases/$TARGET" "$APP_DIR/current.tmp"
 mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
-$SUDO /usr/bin/systemctl reload php8.3-fpm || echo "Warning: could not reload PHP-FPM." >&2
-php artisan queue:restart
+if [[ "$RELOAD_SERVICES" == "1" ]]; then
+    $SUDO /usr/bin/systemctl reload php8.3-fpm || echo "Warning: could not reload PHP-FPM." >&2
+fi
+"$PHP" artisan queue:restart
 echo "Live: $TARGET"

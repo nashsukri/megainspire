@@ -1,0 +1,63 @@
+name: Package release
+
+# Builds a ready-to-upload release (PHP dependencies + built front end included) for hosting without
+# Node.js or Composer, e.g. cPanel: Actions → Package release → Run workflow, then download
+# "megainspire-release" from the run's Artifacts. Install/update it with deploy/cpanel/update.sh
+# (see docs/DEPLOYMENT_CPANEL.md).
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, pdo_pgsql, bcmath
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install production dependencies
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package release
+        run: |
+          git rev-parse HEAD > REVISION
+          tar -czf /tmp/megainspire-release-${GITHUB_SHA::7}.tar.gz --exclude-vcs \
+            --exclude=./.git --exclude=./node_modules --exclude=./tests --exclude=./storage \
+            --exclude=./.env --exclude=./.github --exclude=./docs/screenshots --exclude='./*.cache' .
+          ls -lh /tmp/megainspire-release-*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: megainspire-release
+          path: /tmp/megainspire-release-*.tar.gz
+          retention-days: 30
+

@@ -9,7 +9,8 @@ name: Deploy
 #   DEPLOY_USER          the deploy user created by deploy/scripts/provision.sh (default "deploy")
 #   DEPLOY_SSH_KEY       private key whose public half is in the deploy user's authorized_keys
 #   DEPLOY_KNOWN_HOSTS   output of `ssh-keyscan -t ed25519 <host>` (pins the server's host key)
-# Variables (optional): DEPLOY_PATH (default /var/www/megainspire), PUBLIC_URL (for the smoke test)
+# Variables (optional): DEPLOY_PATH (default /var/www/megainspire), PUBLIC_URL (for the smoke test),
+#   PHP_BIN and RELOAD_SERVICES=0 for cPanel servers with SSH (see docs/DEPLOYMENT_CPANEL.md)
 
 on:
   workflow_dispatch:
@@ -101,11 +102,13 @@ jobs:
       - name: Upload and release
         env:
           SEED_FLAG: ${{ inputs.seed && '--seed' || '' }}
+          PHP_BIN: ${{ vars.PHP_BIN || 'php' }}
+          RELOAD_SERVICES: ${{ vars.RELOAD_SERVICES || '1' }}
         run: |
           NAME="megainspire-release-${GITHUB_SHA::12}.tar.gz"
           scp megainspire-release.tar.gz "target:/tmp/$NAME"
           # The deploy script ships inside the archive: unpack just that folder and run it.
-          ssh target "APP_DIR='$DEPLOY_PATH' NAME='$NAME' SEED_FLAG='$SEED_FLAG' bash -s" <<'REMOTE'
+          ssh target "APP_DIR='$DEPLOY_PATH' NAME='$NAME' SEED_FLAG='$SEED_FLAG' PHP_BIN='$PHP_BIN' RELOAD_SERVICES='$RELOAD_SERVICES' bash -s" <<'REMOTE'
           set -u
           tmp=$(mktemp -d)
           tar -xzf "/tmp/$NAME" -C "$tmp" ./deploy/scripts

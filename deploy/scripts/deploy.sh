@@ -14,11 +14,16 @@
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/var/www/megainspire}"
+export APP_DIR # read by backup.sh
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
 REPO_URL="${REPO_URL:-}"
 SKIP_BACKUP="${SKIP_BACKUP:-0}"
 SKIP_CHECK="${SKIP_CHECK:-0}"
 SUDO="${SUDO:-sudo -n}"
+# cPanel / shared hosting: PHP_BIN picks the PHP version (e.g. /opt/cpanel/ea-php83/root/usr/bin/php);
+# RELOAD_SERVICES=0 skips the PHP-FPM / Supervisor reloads that need root.
+PHP="${PHP_BIN:-php}"
+RELOAD_SERVICES="${RELOAD_SERVICES:-1}"
 
 ARCHIVE="" GIT_REF="" SEED=0
 while [[ $# -gt 0 ]]; do
@@ -63,7 +68,7 @@ chmod -R g+w bootstrap/cache
 
 if [[ ! -f vendor/autoload.php ]]; then
     log "Composer install"
-    composer install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
+    "$PHP" "$(command -v composer)" install --no-dev --optimize-autoloader --no-interaction --no-progress --prefer-dist
 fi
 if [[ ! -f public/build/manifest.json ]]; then
     log "Building assets"
@@ -72,27 +77,27 @@ if [[ ! -f public/build/manifest.json ]]; then
     rm -rf node_modules
 fi
 
-php artisan storage:link --force
+"$PHP" artisan storage:link --force
 
-if [[ "$SKIP_BACKUP" != "1" ]] && php artisan migrate:status --pending 2>/dev/null | grep -q Pending; then
+if [[ "$SKIP_BACKUP" != "1" ]] && "$PHP" artisan migrate:status --pending 2>/dev/null | grep -q Pending; then
     log "Pending migrations — backing up the database first"
-    BACKUP_DIR="$APP_DIR/shared/backups" "$RELEASE/deploy/scripts/backup.sh" --db-only
+    BACKUP_DIR="$APP_DIR/shared/backups" bash "$RELEASE/deploy/scripts/backup.sh" --db-only
 fi
 
 log "Migrating"
-php artisan migrate --force
+"$PHP" artisan migrate --force
 if [[ "$SEED" == "1" ]]; then
     log "Seeding (create-only)"
-    php artisan db:seed --force
+    "$PHP" artisan db:seed --force
 fi
 
 log "Caching"
-php artisan optimize
-php artisan filament:optimize
+"$PHP" artisan optimize
+"$PHP" artisan filament:optimize
 
 if [[ "$SKIP_CHECK" != "1" ]]; then
     log "Go-live readiness check"
-    php artisan inspireone:check
+    "$PHP" artisan inspireone:check
 fi
 
 log "Switching to the new release"
@@ -100,9 +105,13 @@ trap - ERR
 ln -sfn "$RELEASE" "$APP_DIR/current.tmp"
 mv -Tf "$APP_DIR/current.tmp" "$APP_DIR/current"
 
-$SUDO /usr/bin/systemctl reload php8.3-fpm || echo "Warning: could not reload PHP-FPM (OPcache may serve the old release until it restarts)." >&2
-php artisan queue:restart
-$SUDO /usr/bin/supervisorctl start 'megainspire-queue:*' >/dev/null 2>&1 || true
+if [[ "$RELOAD_SERVICES" == "1" ]]; then
+    $SUDO /usr/bin/systemctl reload php8.3-fpm || echo "Warning: could not reload PHP-FPM (OPcache may serve the old release until it restarts)." >&2
+fi
+"$PHP" artisan queue:restart
+if [[ "$RELOAD_SERVICES" == "1" ]]; then
+    $SUDO /usr/bin/supervisorctl start 'megainspire-queue:*' >/dev/null 2>&1 || true
+fi
 
 log "Removing old releases (keeping ${KEEP_RELEASES})"
 ls -1dt "$APP_DIR"/releases/*/ | tail -n +"$((KEEP_RELEASES + 1))" | xargs -r rm -rf
