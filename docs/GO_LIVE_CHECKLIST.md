@@ -1,5 +1,7 @@
 # Go-live checklist & handover
 
+> Server set-up and deploys: see `docs/DEPLOYMENT.md` (scripts in `deploy/`).
+
 Work through this list before pointing **megainspire.com.my** at the new server. Server setup itself is covered in
 `README.md` under *Production deployment*. None of these steps should be run against production without the owner's
 approval.

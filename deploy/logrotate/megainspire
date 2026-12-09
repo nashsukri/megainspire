@@ -1,0 +1,11 @@
+# Installed as /etc/logrotate.d/megainspire. (Nginx logs are rotated by the nginx package;
+# the queue log by Supervisor; Laravel writes daily files and keeps LOG_DAILY_DAYS.)
+/var/log/php8.3-fpm-megainspire.log /var/log/megainspire-backup.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

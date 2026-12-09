@@ -89,7 +89,7 @@ class GoLiveCheck extends Command
 
         $queue = (string) config('queue.default');
         $this->check($queue !== 'sync', 'warn', 'Queue runs in the background', "QUEUE_CONNECTION is \"{$queue}\" (needs a queue worker)");
-        $this->check(config('logging.channels.'.config('logging.default').'.level', 'debug') !== 'debug', 'warn', 'LOG_LEVEL is not debug', 'debug logs grow quickly and may hold personal data');
+        $this->check($this->logLevel() !== 'debug', 'warn', 'LOG_LEVEL is not debug', 'debug logs grow quickly and may hold personal data');
         $this->check(! config('inspireone.seed_demo_data'), 'fail', 'SEED_DEMO_DATA is off', 'demo content must never be seeded in production');
     }
 
@@ -153,6 +153,17 @@ class GoLiveCheck extends Command
                 $page ? 'still contains the draft notice' : 'page missing',
             );
         }
+    }
+
+    /** Lowest level written by the default log channel (a "stack" has no level of its own: use its channels'). */
+    protected function logLevel(): string
+    {
+        $default = (string) config('logging.default');
+        $channel = (array) config("logging.channels.{$default}");
+        $names = ($channel['driver'] ?? null) === 'stack' ? (array) ($channel['channels'] ?? []) : [$default];
+        $levels = array_map(fn (string $name) => (string) config("logging.channels.{$name}.level", 'debug'), $names);
+
+        return in_array('debug', $levels, true) || $levels === [] ? 'debug' : $levels[0];
     }
 
     protected function check(bool $ok, string $severity, string $label, string $detail): void

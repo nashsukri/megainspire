@@ -1,0 +1,9 @@
+# Mega Inspire scheduled jobs (installed as /etc/cron.d/megainspire).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Laravel scheduler.
+* * * * * www-data cd __APP_DIR__/current && php artisan schedule:run >> /dev/null 2>&1
+
+# Daily backup at 02:30 Malaysia time (database + uploaded files); see deploy/scripts/backup.sh.
+30 2 * * * root __APP_DIR__/current/deploy/scripts/backup.sh >> /var/log/megainspire-backup.log 2>&1

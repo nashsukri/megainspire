@@ -9,6 +9,7 @@ use Database\Seeders\CmsPageSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class GoLiveCheckTest extends TestCase
@@ -38,7 +39,8 @@ class GoLiveCheckTest extends TestCase
             'mail.from.address' => 'hello@megainspire.com.my',
             'queue.default' => 'database',
             'logging.default' => 'stack',
-            'logging.channels.stack.level' => 'warning',
+            'logging.channels.stack.channels' => ['daily'],
+            'logging.channels.daily.level' => 'warning',
             'inspireone.seed_demo_data' => false,
         ]);
 
@@ -61,5 +63,16 @@ class GoLiveCheckTest extends TestCase
         $this->artisan('inspireone:check')
             ->expectsOutputToContain('1 event/portfolio/media record(s) titled "Demo:"')
             ->assertFailed();
+    }
+
+    public function test_log_level_is_read_from_the_channels_inside_a_stack(): void
+    {
+        config(['logging.default' => 'stack', 'logging.channels.stack.channels' => ['daily'], 'logging.channels.daily.level' => 'warning']);
+        Artisan::call('inspireone:check');
+        $this->assertMatchesRegularExpression('/OK\s*\|\s*LOG_LEVEL is not debug/', Artisan::output());
+
+        config(['logging.channels.stack.channels' => ['daily', 'single'], 'logging.channels.single.level' => 'debug']);
+        Artisan::call('inspireone:check');
+        $this->assertMatchesRegularExpression('/WARN\s*\|\s*LOG_LEVEL is not debug/', Artisan::output());
     }
 }

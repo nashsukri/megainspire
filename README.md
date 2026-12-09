@@ -181,56 +181,19 @@ authentication or webhook payloads are assumed**; implement only from official d
 
 ## Production deployment (Linux cloud server)
 
-Reference stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Supervisor · TLS (Let's Encrypt).
+Stack: Ubuntu 24.04 · Nginx · PHP 8.3-FPM · PostgreSQL 16 · Supervisor (queue worker) · cron · Let's Encrypt.
+The complete, rehearsed deployment kit is in `deploy/`; the step-by-step runbook is **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
-1. **Server packages**
-   ```bash
-   sudo apt install nginx postgresql php8.3-fpm php8.3-{pgsql,intl,mbstring,gd,zip,xml,curl,bcmath} composer supervisor
-   ```
-   Install Node 20+ for building assets (or build in CI and upload `public/build`).
+1. `deploy/scripts/provision.sh` — one-time server setup (packages, `deploy` user, database, PHP-FPM pool,
+   Nginx, queue worker, scheduler, daily backups, firewall). Safe to re-run.
+2. `deploy/scripts/enable-https.sh` — Let's Encrypt certificate, HTTPS site, www → apex redirect, auto-renewal.
+3. Deploy with **GitHub Actions → Deploy** (manual, needs approval in the `production` environment; runs the
+   tests, builds, uploads, deploys, smoke-tests) or by hand with `deploy/scripts/deploy.sh --archive …`.
+   Releases are zero-downtime (`releases/<timestamp>` + atomic `current` symlink); the database is backed up
+   before pending migrations, and `php artisan inspireone:check` must pass before a release goes live.
+4. `deploy/scripts/rollback.sh` returns to the previous release; `deploy/scripts/backup.sh` runs daily.
 
-2. **Code & dependencies**
-   ```bash
-   cd /var/www/megainspire
-   composer install --no-dev --optimize-autoloader
-   npm ci && npm run build          # `npm run build:ssr` if using SSR
-   ```
-
-3. **Environment** — `.env` with `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://megainspire.com.my`,
-   `SESSION_SECURE_COOKIE=true`, real `DB_*`, `MAIL_*`, `INSPIREONE_ADMIN_*` (remove the password after first seed),
-   `SEED_DEMO_DATA=false`, and `TRUSTED_PROXIES` if behind a load balancer. Never commit `.env`.
-
-4. **Database & caches**
-   ```bash
-   php artisan migrate --force
-   php artisan db:seed --force
-   php artisan storage:link
-   php artisan optimize && php artisan filament:optimize
-   php artisan images:variants   # once, to create WebP sizes for images uploaded before this release
-   php artisan inspireone:check  # read-only go-live readiness report
-   ```
-
-5. **Permissions** — `storage/` and `bootstrap/cache/` writable by `www-data`; `storage/app/private` must **not**
-   be web-accessible (only `storage/app/public` is linked).
-
-6. **Nginx** — document root `/var/www/megainspire/public`, standard Laravel `try_files $uri $uri/ /index.php?$query_string;`,
-   `client_max_body_size 30M;` (10 MB per file; a partner application may carry up to 25 MB). Set PHP `upload_max_filesize = 10M`, `post_max_size = 30M`, `max_file_uploads = 20`, HTTPS redirect.
-
-7. **Supervisor** — queue worker (emails are queued):
-   ```ini
-   [program:megainspire-queue]
-   command=php /var/www/megainspire/artisan queue:work --sleep=3 --tries=3 --max-time=3600
-   user=www-data
-   autostart=true
-   autorestart=true
-   ```
-   Optional SSR: `command=php /var/www/megainspire/artisan inertia:start-ssr` with `INERTIA_SSR_ENABLED=true`.
-
-8. **Scheduler** — cron: `* * * * * cd /var/www/megainspire && php artisan schedule:run >> /dev/null 2>&1`
-
-9. **Backups** — daily `pg_dump` plus `storage/app` (contains private documents), stored encrypted off-server.
-
-**Redeploy:** `git pull && composer install --no-dev -o && npm ci && npm run build && php artisan migrate --force && php artisan optimize && php artisan queue:restart`.
+Production `.env` template: `deploy/env.production.example` (never commit real values).
 
 ## Security & PDPA notes
 

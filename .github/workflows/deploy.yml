@@ -1,0 +1,126 @@
+name: Deploy
+
+# Production deploys are manual only: Actions → Deploy → Run workflow.
+# The job uses the GitHub environment "production" — add required reviewers to it
+# (Settings → Environments) so every deploy needs an explicit approval.
+#
+# Secrets (environment "production"):
+#   DEPLOY_HOST          server hostname or IP
+#   DEPLOY_USER          the deploy user created by deploy/scripts/provision.sh (default "deploy")
+#   DEPLOY_SSH_KEY       private key whose public half is in the deploy user's authorized_keys
+#   DEPLOY_KNOWN_HOSTS   output of `ssh-keyscan -t ed25519 <host>` (pins the server's host key)
+# Variables (optional): DEPLOY_PATH (default /var/www/megainspire), PUBLIC_URL (for the smoke test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Run the create-only seeders (first deploy: roles, settings, first Super Admin)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, gd, zip, pdo_pgsql, bcmath
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install production dependencies
+        run: composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
+
+      - name: Build assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package release
+        run: |
+          git rev-parse HEAD > REVISION
+          tar -czf /tmp/megainspire-release.tar.gz --exclude-vcs \
+            --exclude=./.git --exclude=./node_modules --exclude=./tests --exclude=./storage \
+            --exclude=./.env --exclude=./.github --exclude=./docs/screenshots --exclude='./*.cache' .
+          ls -lh /tmp/megainspire-release.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: /tmp/megainspire-release.tar.gz
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL || 'https://megainspire.com.my' }}
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/megainspire' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host target\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  StrictHostKeyChecking yes\n' \
+            "${{ secrets.DEPLOY_HOST }}" "${{ secrets.DEPLOY_USER || 'deploy' }}" > ~/.ssh/config
+
+      - name: Upload and release
+        env:
+          SEED_FLAG: ${{ inputs.seed && '--seed' || '' }}
+        run: |
+          NAME="megainspire-release-${GITHUB_SHA::12}.tar.gz"
+          scp megainspire-release.tar.gz "target:/tmp/$NAME"
+          # The deploy script ships inside the archive: unpack just that folder and run it.
+          ssh target "APP_DIR='$DEPLOY_PATH' NAME='$NAME' SEED_FLAG='$SEED_FLAG' bash -s" <<'REMOTE'
+          set -u
+          tmp=$(mktemp -d)
+          tar -xzf "/tmp/$NAME" -C "$tmp" ./deploy/scripts
+          rc=0
+          bash "$tmp/deploy/scripts/deploy.sh" --archive "/tmp/$NAME" $SEED_FLAG || rc=$?
+          rm -rf "$tmp" "/tmp/$NAME"
+          exit $rc
+          REMOTE
+
+      - name: Smoke test
+        env:
+          URL: ${{ vars.PUBLIC_URL || 'https://megainspire.com.my' }}
+        run: |
+          for path in / /ms /contact-us /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL$path")
+            echo "$path → $code"
+            [ "$code" = 200 ] || exit 1
+          done
