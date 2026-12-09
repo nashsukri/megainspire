@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Public;
 
+use App\Modules\Catalogue\Models\BusinessDivision;
+use App\Modules\Cms\Models\Banner;
 use App\Modules\Cms\Models\HomepageSection;
 use App\Modules\Core\Services\SettingsRepository;
 use App\Modules\Events\Models\Event;
@@ -38,6 +40,36 @@ class HomepageTest extends TestCase
                 ->has('divisions', 3)
                 ->where('divisions.0.slug', 'events')
                 ->where('digitalDivision.slug', 'digital-event-solutions'));
+    }
+
+    public function test_hero_slides_put_live_banners_first_and_stop_at_five(): void
+    {
+        BusinessDivision::query()->each(fn ($d) => $d->update(['image_path' => 'divisions/'.$d->slug.'.jpg']));
+        Banner::create(['placement' => 'home_hero', 'title' => 'Gala season', 'image_path' => 'banners/gala.jpg', 'cta_label' => 'See dates', 'cta_url' => '/events', 'sort_order' => 2]);
+        Banner::create(['placement' => 'home_hero', 'title' => 'Year-end', 'image_path' => 'banners/year-end.jpg', 'sort_order' => 1]);
+        Banner::create(['placement' => 'home_hero', 'title' => 'Hidden', 'image_path' => 'banners/off.jpg', 'is_active' => false]);
+        Banner::create(['placement' => 'home_hero', 'title' => 'No picture']);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->has('heroSlides', 5)
+            ->where('heroSlides.0.title', 'Year-end')
+            ->where('heroSlides.1.title', 'Gala season')
+            ->where('heroSlides.1.href', '/events')
+            ->where('heroSlides.1.cta_label', 'See dates')
+            ->where('heroSlides.2.key', 'division-events')
+            ->where('heroSlides.4.key', 'division-education'));
+    }
+
+    public function test_hero_slides_follow_the_divisions_without_banners(): void
+    {
+        BusinessDivision::query()->each(fn ($d) => $d->update(['image_path' => 'divisions/'.$d->slug.'.jpg']));
+
+        $this->get('/ms')->assertInertia(fn (Assert $page) => $page
+            ->where('heroSlides.0.key', 'division-events')
+            ->where('heroSlides.0.title', 'Acara')
+            ->where('heroSlides.0.href', '/solutions/events')
+            ->where('heroSlides.3.key', 'division-digital-event-solutions')
+            ->where('heroSlides', fn ($slides) => count($slides) <= 5 && collect($slides)->every(fn ($s) => filled($s['image']))));
     }
 
     public function test_disabled_sections_are_not_sent(): void

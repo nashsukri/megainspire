@@ -35,8 +35,6 @@ class HomeController extends Controller
             ->with(['translations', 'services' => fn ($q) => $q->active()->with('translations')])
             ->get();
 
-        $heroBanner = Banner::query()->live('home_hero')->first();
-
         return Inertia::render('Public/Home', [
             'sections' => $sections,
             'divisions' => $divisions->filter(fn ($d) => $d->type === DivisionType::Core)->map(fn ($d) => PublicPresenter::division($d, servicesLimit: 5))->values(),
@@ -47,10 +45,7 @@ class HomeController extends Controller
                 ->map(fn ($p) => PublicPresenter::project($p))->values(),
             'events' => Event::query()->upcoming()->with(['translations', 'bclLinks'])->limit(3)->get()
                 ->map(fn ($e) => PublicPresenter::event($e))->values(),
-            'heroImage' => $heroBanner?->image_path ? PublicPresenter::imageUrl($heroBanner->image_path) : null,
-            'heroImageSrcset' => PublicPresenter::srcset($heroBanner?->image_path),
-            // Optional portrait crop for phones (smallest variant set, else the upload itself).
-            'heroImageMobile' => PublicPresenter::srcset($heroBanner?->mobile_image_path) ?? PublicPresenter::imageUrl($heroBanner?->mobile_image_path),
+            'heroSlides' => PublicPresenter::heroSlides(Banner::query()->live('home_hero')->get(), $divisions),
             'consultationUrl' => app(BclLinkService::class)->globalLink(BclLinkType::Consultation),
             'seo' => Seo::make()
                 ->description($settings->get('seo.default_description'))

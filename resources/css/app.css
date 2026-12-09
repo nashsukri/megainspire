@@ -148,3 +148,22 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Homepage hero slider: slow zoom on the active picture, progress bar on the active thumbnail. */
+@keyframes hero-zoom {
+    from {
+        transform: scale(1.08);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes hero-progress {
+    from {
+        width: 0;
+    }
+    to {
+        width: 100%;
+    }
+}

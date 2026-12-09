@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
 use App\Modules\Catalogue\Support\DefaultDivisionImage;
+use App\Modules\Cms\Models\Banner;
 use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Core\Services\ResponsiveImages;
@@ -15,6 +16,7 @@ use App\Modules\Events\Models\Event;
 use App\Modules\Integrations\Bcl\BclLinkService;
 use App\Modules\Partners\Models\Partner;
 use App\Modules\Portfolio\Models\PortfolioProject;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -58,6 +60,61 @@ final class PublicPresenter
                 ->map(fn (Service $s) => ['name' => $s->translate('name'), 'slug' => $s->slug])->values()->all(),
             'services_total' => $services->count(),
         ];
+    }
+
+    public const HERO_SLIDES = 5;
+
+    /**
+     * Pictures for the homepage hero slider: live "home_hero" banners from InspireONE first, then the
+     * business divisions and Event Consultancy (uploaded photo, else the built-in default photo).
+     * Only slides that have a picture are used; at most HERO_SLIDES.
+     *
+     * @param  Collection<int, Banner>  $banners
+     * @param  Collection<int, BusinessDivision>  $divisions
+     * @return list<array<string, mixed>>
+     */
+    public static function heroSlides(Collection $banners, Collection $divisions): array
+    {
+        $slides = $banners->filter(fn (Banner $b) => filled($b->image_path))->map(fn (Banner $b) => [
+            'key' => 'banner-'.$b->id,
+            'title' => $b->title,
+            'subtitle' => $b->subtitle,
+            'href' => $b->cta_url,
+            'cta_label' => $b->cta_label,
+            'icon' => 'sparkles',
+            'image' => self::imageUrl($b->image_path),
+            'image_srcset' => self::srcset($b->image_path),
+            'image_mobile' => $b->mobile_image_path ? (self::srcset($b->mobile_image_path) ?? self::imageUrl($b->mobile_image_path)) : null,
+        ])->values()->all();
+
+        foreach ($divisions as $division) {
+            $data = self::division($division);
+            $slides[] = [
+                'key' => 'division-'.$division->slug,
+                'title' => $data['name'],
+                'subtitle' => $data['tagline'],
+                'href' => $data['href'],
+                'cta_label' => null,
+                'icon' => $data['icon'],
+                'image' => $data['image'],
+                'image_srcset' => $data['image_srcset'],
+                'image_mobile' => null,
+            ];
+        }
+
+        $slides[] = [
+            'key' => 'event-consultancy',
+            'title' => __('Event Consultancy'),
+            'subtitle' => __('Expert advice from concept and budget to vendors and on-site coordination.'),
+            'href' => '/event-consultancy',
+            'cta_label' => null,
+            'icon' => 'clipboard',
+            'image' => DefaultDivisionImage::url('event-consultancy'),
+            'image_srcset' => DefaultDivisionImage::srcset('event-consultancy'),
+            'image_mobile' => null,
+        ];
+
+        return array_slice(array_values(array_filter($slides, fn (array $slide) => filled($slide['image']))), 0, self::HERO_SLIDES);
     }
 
     /** @return array<string, mixed> */
