@@ -7,11 +7,19 @@ use App\Modules\Core\Services\SettingsRepository;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds only facts supplied in the project brief. Contact details are left empty for the client
- * to complete in InspireONE → Settings (existing values are never overwritten).
+ * Seeds only facts supplied in the project brief or by the client (contact details: December 2026).
+ * Everything stays editable in InspireONE → Settings; existing values are never overwritten.
  */
 class SettingsSeeder extends Seeder
 {
+    /** Official contact details supplied by the client. */
+    public const CONTACT = [
+        'email' => 'hello@megainspire.com.my',
+        'phone' => '016-702 2245',
+        'address' => '395-B (Level 1), Jalan Tok Guru, 15400 Kota Bharu, Kelantan, MALAYSIA',
+        'business_hours' => 'Sun – Thu | 9:00am – 6:00pm',
+    ];
+
     public function run(): void
     {
         $defaults = [
@@ -27,12 +35,12 @@ class SettingsSeeder extends Seeder
                 'country' => 'Malaysia',
             ],
             'contact' => [
-                'email' => null,
-                'phone' => null,
+                'email' => self::CONTACT['email'],
+                'phone' => self::CONTACT['phone'],
                 'whatsapp' => null,
                 'whatsapp_message' => 'Hello Mega Inspire, I would like to enquire about your event solutions.',
-                'address' => null,
-                'business_hours' => null,
+                'address' => self::CONTACT['address'],
+                'business_hours' => self::CONTACT['business_hours'],
                 'map_url' => null,
                 'notification_email' => null,
             ],

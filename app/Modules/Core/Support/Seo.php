@@ -117,6 +117,17 @@ class Seo
     }
 
     /** @return array<string, mixed> */
+    /** Structured data wants E.164-style numbers: a local Malaysian "016-702 2245" becomes "+60 16-702 2245". */
+    public static function internationalPhone(?string $phone): ?string
+    {
+        $phone = trim((string) $phone);
+        if ($phone === '') {
+            return null;
+        }
+
+        return preg_match('/^0(?=\d)/', $phone) ? '+60 '.substr($phone, 1) : $phone;
+    }
+
     protected function organisationSchema(SettingsRepository $settings): array
     {
         $sameAs = array_values(array_filter($settings->group('social')));
@@ -130,7 +141,7 @@ class Seo
             'logo' => asset('images/brand/logo-mark-512.png'),
             'slogan' => $settings->get('company.tagline'),
             'email' => $settings->get('contact.email'),
-            'telephone' => $settings->get('contact.phone'),
+            'telephone' => self::internationalPhone($settings->get('contact.phone')),
             'address' => $settings->get('contact.address') ? [
                 '@type' => 'PostalAddress',
                 'streetAddress' => $settings->get('contact.address'),

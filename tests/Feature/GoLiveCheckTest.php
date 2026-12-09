@@ -49,7 +49,7 @@ class GoLiveCheckTest extends TestCase
 
         $command = $this->artisan('inspireone:check');
 
-        // Seeded legal pages still carry the draft notice and contacts are empty: warnings, not blockers.
+        // Seeded legal pages still carry the draft notice and BCL links are empty: warnings, not blockers.
         $missing === 0
             ? $command->expectsOutputToContain('No blocking items')->assertSuccessful()
             : $command->expectsOutputToContain("{$missing} blocking item(s)")->assertFailed();
