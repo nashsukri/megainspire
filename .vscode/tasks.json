@@ -1,0 +1,101 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Dev: site + Vite + queue",
+            "type": "shell",
+            "command": "composer run dev",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "isBackground": true,
+            "presentation": {
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Test: PHP (all)",
+            "type": "shell",
+            "command": "php artisan test",
+            "problemMatcher": [],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Test: PHP (current file)",
+            "type": "shell",
+            "command": "php artisan test ${relativeFile}",
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Test: JavaScript",
+            "type": "shell",
+            "command": "npm test",
+            "problemMatcher": [],
+            "group": "test"
+        },
+        {
+            "label": "Lint: ESLint",
+            "type": "shell",
+            "command": "npm run lint",
+            "problemMatcher": [
+                "$eslint-stylish"
+            ]
+        },
+        {
+            "label": "Format: everything (Pint + Prettier)",
+            "type": "shell",
+            "command": "vendor/bin/pint && npm run format",
+            "problemMatcher": []
+        },
+        {
+            "label": "Check: all CI style checks",
+            "type": "shell",
+            "command": "vendor/bin/pint --test && npm run lint && npm run format:check",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build: assets",
+            "type": "shell",
+            "command": "npm run build",
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Audit: accessibility (site must be running)",
+            "type": "shell",
+            "command": "npm run audit:a11y",
+            "problemMatcher": []
+        },
+        {
+            "label": "Audit: Lighthouse (site must be running)",
+            "type": "shell",
+            "command": "npm run audit:lighthouse",
+            "problemMatcher": []
+        },
+        {
+            "label": "Database: fresh migrate + seed (DELETES local data)",
+            "type": "shell",
+            "command": "php artisan migrate:fresh --seed",
+            "problemMatcher": [],
+            "detail": "Local development database only \u2014 wipes it and reseeds."
+        },
+        {
+            "label": "InspireONE: go-live readiness check",
+            "type": "shell",
+            "command": "php artisan inspireone:check",
+            "problemMatcher": []
+        },
+        {
+            "label": "Shellcheck: deploy scripts",
+            "type": "shell",
+            "command": "shellcheck -S warning deploy/scripts/*.sh .devcontainer/*.sh",
+            "problemMatcher": []
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+# Dev container services. The app container shares the database container's network, so PostgreSQL is
+# reachable at 127.0.0.1:5432 exactly as in .env.example (no DB_* environment overrides: phpunit.xml must
+# keep pointing the tests at megainspire_test).
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        volumes:
+            - ../..:/workspaces:cached
+        command: sleep infinity
+        network_mode: service:db
+
+    db:
+        image: postgres:16-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: megainspire
+            POSTGRES_PASSWORD: megainspire # local development only
+            POSTGRES_DB: megainspire
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+            - ./init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U megainspire']
+            interval: 5s
+            retries: 10
+
+volumes:
+    postgres-data:

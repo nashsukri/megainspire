@@ -75,6 +75,37 @@ php artisan serve
 
 All seeders are idempotent and never overwrite content edited in InspireONE.
 
+## Editor setup (Visual Studio Code)
+
+The repository carries a ready-made VS Code set-up (`.vscode/`) and a Dev Container (`.devcontainer/`).
+
+**Option 1 — Dev Container (nothing to install but Docker).** Install Docker Desktop and the *Dev Containers*
+extension, open the folder, then run **"Dev Containers: Reopen in Container"**. VS Code builds PHP 8.3 (with
+Xdebug and the required extensions), Node 22 and PostgreSQL 16 (with the `megainspire_test` database),
+installs every extension below and runs `.devcontainer/post-create.sh`: `.env`, Composer and npm packages,
+migrations with seed data (labelled demo content), the storage link and an asset build. Then run
+`composer run dev` and open http://localhost:8000 (admin: the `INSPIREONE_ADMIN_*` values in `.env`).
+
+**Option 2 — your own PHP/Node/PostgreSQL** (see *Requirements*). Open the folder and accept
+**"Install recommended extensions"** (or run `Extensions: Show Recommended Extensions`).
+
+| Area | Extensions |
+|---|---|
+| Laravel & PHP | Laravel (official), PHP Intelephense, Laravel Pint (format on save), PHP Debug (Xdebug), PHPUnit Test Explorer |
+| Vue & front end | Vue - Official, Tailwind CSS IntelliSense (reads `resources/css/app.css`), ESLint, Prettier, axe Accessibility Linter |
+| Data & ops | PostgreSQL, DotENV, EditorConfig, YAML, GitHub Actions, ShellCheck, NGINX Configuration, Dev Containers |
+| Comfort | Error Lens, markdownlint |
+
+What the workspace settings do: format on save with the same tools as CI (Pint for PHP, Prettier for
+JS/Vue/CSS/JSON; Blade, Markdown and YAML are left alone), ESLint fixes on save, Tailwind completion for
+Tailwind 4, Vetur disabled in favour of Vue - Official, and build output/vendor files hidden from search.
+
+- **Tasks** (Terminal → Run Task): dev server, PHP/JS tests (all or current file), lint, format, all CI
+  checks, build, accessibility and Lighthouse audits, `inspireone:check`, ShellCheck, and a fresh local
+  database (wipes local data).
+- **Debugging** (Run and Debug): *Listen for Xdebug* (site, artisan and tests; port 9003 — in the Dev
+  Container Xdebug is already configured), *Debug PHPUnit: current file*, and *Chrome* for the Vue code.
+
 ## Testing
 
 Tests run against a separate PostgreSQL database (`megainspire_test`, configured in `phpunit.xml`):

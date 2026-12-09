@@ -1,0 +1,60 @@
+{
+    "name": "Mega Inspire (PHP 8.3 \u00b7 PostgreSQL 16 \u00b7 Node 22)",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "app",
+    "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "22"
+        }
+    },
+    "forwardPorts": [
+        8000,
+        5173,
+        5432
+    ],
+    "portsAttributes": {
+        "8000": {
+            "label": "Website + InspireONE",
+            "onAutoForward": "notify"
+        },
+        "5173": {
+            "label": "Vite (hot reload)",
+            "onAutoForward": "silent"
+        },
+        "5432": {
+            "label": "PostgreSQL",
+            "onAutoForward": "silent"
+        }
+    },
+    "postCreateCommand": "bash .devcontainer/post-create.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "laravel.vscode-laravel",
+                "bmewburn.vscode-intelephense-client",
+                "open-southeners.laravel-pint",
+                "xdebug.php-debug",
+                "recca0120.vscode-phpunit",
+                "Vue.volar",
+                "bradlc.vscode-tailwindcss",
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "deque-systems.vscode-axe-linter",
+                "ms-ossdata.vscode-pgsql",
+                "mikestead.dotenv",
+                "EditorConfig.EditorConfig",
+                "redhat.vscode-yaml",
+                "github.vscode-github-actions",
+                "timonwong.shellcheck",
+                "ahmadalli.vscode-nginx-conf",
+                "usernamehw.errorlens",
+                "DavidAnson.vscode-markdownlint"
+            ],
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    },
+    "remoteUser": "vscode"
+}

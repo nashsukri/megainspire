@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Listen for Xdebug (site, artisan, tests)",
+            "type": "php",
+            "request": "launch",
+            "port": 9003,
+            "log": false
+        },
+        {
+            "name": "Debug PHPUnit: current file",
+            "type": "php",
+            "request": "launch",
+            "port": 9003,
+            "program": "${workspaceFolder}/vendor/bin/phpunit",
+            "args": [
+                "${file}"
+            ],
+            "cwd": "${workspaceFolder}",
+            "runtimeArgs": [
+                "-dxdebug.mode=debug",
+                "-dxdebug.start_with_request=yes"
+            ]
+        },
+        {
+            "name": "Chrome: website (localhost:8000)",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://localhost:8000",
+            "webRoot": "${workspaceFolder}/resources/js"
+        }
+    ]
+}
