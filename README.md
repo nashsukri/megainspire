@@ -146,7 +146,7 @@ or edit Super Admin.
 
 | Sidebar group | What staff do there |
 |---|---|
-| Website Management | Edit pages (About, Consultancy, Privacy, Terms keep fixed URLs; new pages publish at `/pages/{slug}`), homepage sections, hero banners, services, divisions, portfolio, Media Centre posts and consented testimonials. Every content record has an optional *Bahasa Melayu* section; empty fields fall back to English. |
+| Website Management | Edit pages (About, Consultancy, Privacy, Terms keep fixed URLs; new pages publish at `/pages/{slug}`), homepage sections, hero banners, services, divisions, portfolio, Media Centre posts (public at `/media-centre`) and consented testimonials. Every content record has an optional *Bahasa Melayu* section; empty fields fall back to English. |
 | Customer Management | Work inquiries: assign (*Lead Assignment*), change status (reasons required for Lost/Cancelled), log calls/emails/meetings and schedule follow-ups (*Follow-up Records*), see the pipeline (*Inquiry Status*); customer and organisation records; Contact Us messages. |
 | Partner Management | Review applications (verify, approve, reject, suspend), list approved partners publicly (only with consent), manage categories, download confidential documents (audited). |
 | Event Management | Create events (an internal ID `MI-EVT-…` is assigned), set registration status and BCL links. |

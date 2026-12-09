@@ -52,7 +52,7 @@ class MediaPostResource extends BaseResource
             Group::make()->columnSpan(2)->schema([
                 Section::make('Content')->schema([
                     Fields::title(),
-                    Fields::slug('/media/'),
+                    Fields::slug('/media-centre/'),
                     Textarea::make('excerpt')->label('Summary')->rows(2)->maxLength(400),
                     Fields::richText('body'),
                     TextInput::make('video_url')->label('Video link')->url()->maxLength(500)

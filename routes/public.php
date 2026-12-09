@@ -4,6 +4,7 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\EventController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InquiryController;
+use App\Http\Controllers\Public\MediaCentreController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PartnerApplicationController;
 use App\Http\Controllers\Public\PartnerNetworkController;
@@ -46,6 +47,8 @@ Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])->name('por
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/past', [EventController::class, 'past'])->name('events.past');
 Route::get('/events/{slug}', [EventController::class, 'show'])->name('events.show');
+Route::get('/media-centre', [MediaCentreController::class, 'index'])->name('media.index');
+Route::get('/media-centre/{slug}', [MediaCentreController::class, 'show'])->name('media.show');
 Route::get('/partner-network', PartnerNetworkController::class)->name('partner-network');
 
 // Customer portal arrives in a later phase; the link keeps working with direct contact options.

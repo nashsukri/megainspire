@@ -22,6 +22,7 @@ const quickLinks = computed(() => [
     { label: t('Event Consultancy'), href: '/event-consultancy' },
     { label: t('Our Portfolio'), href: '/portfolio' },
     { label: t('Upcoming Events'), href: '/events' },
+    { label: t('Media Centre'), href: '/media-centre' },
     { label: t('Partner Network'), href: '/partner-network' },
     { label: t('Become a Partner'), href: '/become-a-partner' },
     { label: t('Get a Proposal'), href: '/get-a-proposal' },

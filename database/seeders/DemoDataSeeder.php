@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
+use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Core\Enums\PublishStatus;
 use App\Modules\Core\Models\Setting;
@@ -77,6 +78,23 @@ class DemoDataSeeder extends Seeder
                 'status' => PublishStatus::Published,
                 'published_at' => now(),
                 'sort_order' => $i + 1,
+            ]);
+        }
+
+        $posts = [
+            ['Demo: Mega Inspire Website Launch', 'announcement'],
+            ['Demo: Planning a Corporate Event Checklist', 'article'],
+            ['Demo: Behind the Scenes Video', 'video'],
+        ];
+
+        foreach ($posts as $i => [$title, $type]) {
+            MediaPost::query()->updateOrCreate(['slug' => str($title)->slug()->toString()], [
+                'type' => $type,
+                'title' => $title,
+                'excerpt' => 'Demonstration Media Centre post — replace with real news before launch.',
+                'body' => '<p>Placeholder text used to preview the Media Centre layout.</p>',
+                'status' => PublishStatus::Published,
+                'published_at' => now()->subDays($i * 7),
             ]);
         }
     }

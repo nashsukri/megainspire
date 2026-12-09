@@ -81,6 +81,10 @@ Partner applications arrive as **Pending Review**.
   and the editor checks the format before saving.
 - **Banners, Services, Business Divisions, Portfolio, Media posts:** upload images as JPG/PNG/WebP. Smaller WebP
   versions are created automatically for faster pages.
+- **Media posts** appear in the public Media Centre (`/media-centre`, linked from the footer) once Published; a
+  future publish date schedules them. Videos are shown as a "Watch the video" link (https only), not embedded,
+  because the website allows no third-party players. The type (News, Announcement, Article, Video, Gallery)
+  drives the filter chips.
 - **Testimonials** can only be published after the client's consent is recorded.
 - **Translations:** every content record has a *Bahasa Melayu* section. An empty field shows the English text on
   the BM page.

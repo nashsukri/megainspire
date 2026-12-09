@@ -79,7 +79,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // sitemap.xml is cached for an hour; rebuild it as soon as listed content changes.
-        foreach ([BusinessDivision::class, CmsPage::class, PortfolioProject::class, Event::class] as $model) {
+        foreach ([BusinessDivision::class, CmsPage::class, PortfolioProject::class, Event::class, MediaPost::class] as $model) {
             // Block closures: returning false from a model event listener would stop later listeners.
             $model::saved(function (): void {
                 Cache::forget(SeoController::CACHE_KEY);

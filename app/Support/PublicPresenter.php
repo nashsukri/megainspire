@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
+use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Core\Services\ResponsiveImages;
 use App\Modules\Core\Support\RichText;
@@ -102,6 +103,37 @@ final class PublicPresenter
             'registration_status' => $event->registration_status->value,
             'registration_label' => $event->registration_status->getLabel(),
             'registration_url' => $event->registrationUrl(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function mediaPost(MediaPost $post): array
+    {
+        $date = ($post->published_at ?? $post->created_at)?->timezone(config('app.timezone'));
+
+        return [
+            'title' => $post->translate('title'),
+            'slug' => $post->slug,
+            'href' => '/media-centre/'.$post->slug,
+            'type' => $post->type,
+            'excerpt' => $post->translate('excerpt'),
+            'date' => $date?->toDateString(),
+            'date_label' => $date?->translatedFormat('j F Y'),
+            'image' => self::imageUrl($post->cover_image_path),
+            'image_srcset' => self::srcset($post->cover_image_path),
+            'has_video' => filled($post->video_url),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function mediaPostDetail(MediaPost $post): array
+    {
+        $video = $post->video_url;
+
+        return self::mediaPost($post) + [
+            'body' => RichText::sanitize($post->translate('body')),
+            // Linked, not embedded: the public CSP allows no third-party frames.
+            'video_url' => $video && Str::startsWith($video, 'https://') ? $video : null,
         ];
     }
 

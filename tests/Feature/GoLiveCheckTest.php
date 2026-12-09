@@ -59,7 +59,7 @@ class GoLiveCheckTest extends TestCase
         Event::factory()->create(['title' => 'Demo: Sample Event']);
 
         $this->artisan('inspireone:check')
-            ->expectsOutputToContain('1 event/portfolio record(s) titled "Demo:"')
+            ->expectsOutputToContain('1 event/portfolio/media record(s) titled "Demo:"')
             ->assertFailed();
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Support\LocaleUrl;
 use App\Modules\Events\Models\Event;
 use App\Modules\Portfolio\Models\PortfolioProject;
@@ -19,7 +20,7 @@ class SeoController extends Controller
 
     /** Indexable pages that exist independently of content records. */
     public const STATIC_PATHS = [
-        '/', '/about-us', '/solutions', '/event-consultancy', '/portfolio', '/events', '/events/past',
+        '/', '/about-us', '/solutions', '/event-consultancy', '/portfolio', '/events', '/events/past', '/media-centre',
         '/partner-network', '/get-a-proposal', '/contact-us', '/become-a-partner', '/privacy-policy', '/terms-and-conditions',
     ];
 
@@ -66,6 +67,7 @@ class SeoController extends Controller
         $add(BusinessDivision::query()->active()->ordered()->get(['slug', 'updated_at']), fn ($d) => '/solutions/'.$d->slug);
         $add(CmsPage::query()->published()->whereNotIn('slug', CmsPage::ROUTED_SLUGS)->get(['slug', 'updated_at']), fn ($p) => '/pages/'.$p->slug);
         $add(PortfolioProject::query()->displayable()->get(['slug', 'updated_at']), fn ($p) => '/portfolio/'.$p->slug);
+        $add(MediaPost::query()->published()->latestFirst()->get(['slug', 'updated_at']), fn ($m) => '/media-centre/'.$m->slug);
         $add(Event::query()->published()->orderByDesc('starts_at')->get(['slug', 'updated_at']), fn ($e) => '/events/'.$e->slug);
 
         return $entries;

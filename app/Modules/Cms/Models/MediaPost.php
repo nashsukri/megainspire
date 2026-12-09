@@ -9,13 +9,18 @@ use App\Modules\Core\Concerns\HasResponsiveImages;
 use App\Modules\Core\Concerns\HasTranslations;
 use App\Modules\Core\Concerns\SanitizesRichText;
 use App\Modules\Core\Enums\PublishStatus;
+use Database\Factories\MediaPostFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+#[UseFactory(MediaPostFactory::class)]
 class MediaPost extends Model
 {
-    use Auditable, HasPublishStatus, HasResponsiveImages, HasTranslations, SanitizesRichText, SoftDeletes;
+    use Auditable, HasFactory, HasPublishStatus, HasResponsiveImages, HasTranslations, SanitizesRichText, SoftDeletes;
 
     /** @var list<string> Public image columns that get WebP size variants. */
     protected array $responsiveImages = ['cover_image_path'];
@@ -34,6 +39,12 @@ class MediaPost extends Model
     protected function casts(): array
     {
         return ['status' => PublishStatus::class, 'published_at' => 'datetime'];
+    }
+
+    /** Public listing order: newest first (unscheduled posts by creation date). */
+    public function scopeLatestFirst(Builder $query): Builder
+    {
+        return $query->orderByRaw('coalesce(published_at, created_at) desc')->orderByDesc('id');
     }
 
     public function author(): BelongsTo

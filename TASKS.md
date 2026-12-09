@@ -139,7 +139,6 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Decision:** Event Consultants and Project Coordinators (`inquiries.view_assigned`) only ever load inquiries assigned to them — list, search, badges, follow-ups, dashboard and URLs (other IDs → 404).
 - **Decision:** Administrators manage users but cannot grant or edit Super Admin; nobody can change their own role, deactivate or delete themselves. Customer/Partner roles cannot be assigned until the portals exist.
 - **Decision:** SVG uploads are not accepted for branding (script risk); logos must be PNG or WebP.
-- **Known gap:** Media Centre posts can be prepared in InspireONE but there is no public Media Centre page yet (not in the Phase 1 page list) — add with Step 11/12 or a later phase.
 - **Known gap:** Homepage section items (cards, steps, buttons) are edited as validated JSON; a friendlier per-section editor can follow if content staff need it.
 - **Known gap:** after an action on the inquiry screen, the Follow-up/Status history tabs refresh on the next page load.
 - **Known gap:** emails are queued — a queue worker must run (`composer run dev` locally, Supervisor in production).
@@ -158,3 +157,4 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Fixed (a11y audit):** the header logo link's accessible name didn't contain its visible text ("MEGAINSPIRE" — Vue dropped the space between the words); the floating WhatsApp button sat outside any landmark; the event details list (`<dl>`) wrapped its `<dt>`/`<dd>` in extra elements. All public pages now pass axe with no violations; Lighthouse scores 90–100 on all categories.
 - **Known gap:** Larastan (PHPStan) could not be installed — Composer downloads from codeload.github.com are blocked by this environment's network proxy even after the host was allowed. Retry with `composer require --dev larastan/larastan` in a new session or locally.
 - **Note (production):** set long cache headers for `/build/*`, `/fonts/*` and `/images/*` in Nginx (Lighthouse flags short cache lifetimes under `php artisan serve`).
+- **Added:** public Media Centre — `/media-centre` (type filter, pagination, honest empty state) and `/media-centre/{slug}` (sanitised body, NewsArticle schema, related posts), in EN and BM, in the sitemap, linked from the footer (the main nav has no room at the BM breakpoint). Videos are linked, not embedded (CSP allows no third-party frames). Demo posts are labelled "Demo:" and counted by `inspireone:check`.

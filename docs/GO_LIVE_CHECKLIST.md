@@ -21,7 +21,7 @@ fails. It checks:
 | `APP_URL` is the https public domain | `LOG_LEVEL` is not `debug` |
 | `SESSION_SECURE_COOKIE=true` | Placeholder accounts (`.test`, `example.com`) |
 | Mail is really sent (not `log`/`array`), real `MAIL_FROM_ADDRESS` | Contact email, phone and team mailbox are set |
-| `SEED_DEMO_DATA=false` and no "Demo:" events/portfolio left | BCL.my links are configured |
+| `SEED_DEMO_DATA=false` and no "Demo:" events/portfolio/media posts left | BCL.my links are configured |
 | Database reachable, no pending migrations | Privacy Policy and Terms no longer carry the draft notice |
 | An active Super Admin exists | |
 | `public/storage` link and built front-end assets exist | |
@@ -61,7 +61,7 @@ Go live only once there are no FAIL rows. Each WARN row should either be fixed o
 - [ ] Native vector logo files from the designer, if they exist (the site uses a trace of the original logo); default social sharing image
 - [ ] Real photography for the hero, divisions and services
 - [ ] Social media links
-- [ ] Delete all "Demo:" events and portfolio items; add real, completed projects only with the client's permission
+- [ ] Delete all "Demo:" events, portfolio items and Media Centre posts; add real, completed projects only with the client's permission
 - [ ] Testimonials only with recorded consent; no client logos, awards or credentials unless verified
 - [ ] Privacy Policy and Terms reviewed by legal counsel; remove the draft notice
 - [ ] Bahasa Melayu text reviewed by a native speaker
@@ -96,7 +96,6 @@ Ticketing, payment, QR attendance, affiliates and certificates remain on BCL.my.
 
 ## Known limitations at handover
 
-- No public Media Centre page yet. Posts can be prepared in InspireONE.
 - Images inside rich-text bodies are served at their original size. Only dedicated image fields get WebP versions.
 - Emails and InspireONE "view on website" links use the English URLs.
 - Homepage section items are edited as validated JSON.

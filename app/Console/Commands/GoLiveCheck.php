@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Modules\Cms\Models\CmsPage;
+use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Services\SettingsRepository;
 use App\Modules\Events\Models\Event;
 use App\Modules\Identity\Support\RoleName;
@@ -139,8 +140,9 @@ class GoLiveCheck extends Command
         );
 
         $demo = Event::query()->where('title', 'like', 'Demo:%')->count()
-            + PortfolioProject::query()->where('title', 'like', 'Demo:%')->count();
-        $this->check($demo === 0, 'fail', 'No demo records remain', "{$demo} event/portfolio record(s) titled \"Demo:\"");
+            + PortfolioProject::query()->where('title', 'like', 'Demo:%')->count()
+            + MediaPost::query()->where('title', 'like', 'Demo:%')->count();
+        $this->check($demo === 0, 'fail', 'No demo records remain', "{$demo} event/portfolio/media record(s) titled \"Demo:\"");
 
         foreach (['privacy-policy' => 'Privacy Policy', 'terms-and-conditions' => 'Terms & Conditions'] as $slug => $label) {
             $page = CmsPage::query()->where('slug', $slug)->first();

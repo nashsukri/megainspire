@@ -9,6 +9,7 @@ const PATHS = [
     '/portfolio',
     '/events',
     '/events/past',
+    '/media-centre',
     '/partner-network',
     '/get-a-proposal',
     '/contact-us',
