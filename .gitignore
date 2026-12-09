@@ -30,3 +30,11 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /bootstrap/ssr
+
+# Division photo originals (only the generated WebP sizes are committed)
+/public/images/divisions/*.jpg
+/public/images/divisions/*.jpeg
+/public/images/divisions/*.png
+/public/images/divisions/*.JPG
+/public/images/divisions/*.JPEG
+/public/images/divisions/*.PNG

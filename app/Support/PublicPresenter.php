@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Modules\Catalogue\Models\BusinessDivision;
 use App\Modules\Catalogue\Models\Service;
+use App\Modules\Catalogue\Support\DefaultDivisionImage;
 use App\Modules\Cms\Models\MediaPost;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Core\Services\ResponsiveImages;
@@ -49,8 +50,9 @@ final class PublicPresenter
             'tagline' => $division->translate('tagline'),
             'summary' => $division->translate('summary'),
             'icon' => $division->icon,
-            'image' => self::imageUrl($division->image_path),
-            'image_srcset' => self::srcset($division->image_path),
+            // An uploaded photo wins; otherwise the built-in default photo for this division, if any.
+            'image' => self::imageUrl($division->image_path) ?? DefaultDivisionImage::url($division->slug),
+            'image_srcset' => $division->image_path ? self::srcset($division->image_path) : DefaultDivisionImage::srcset($division->slug),
             'href' => '/solutions/'.$division->slug,
             'services' => $services->take($servicesLimit ?? PHP_INT_MAX)
                 ->map(fn (Service $s) => ['name' => $s->translate('name'), 'slug' => $s->slug])->values()->all(),
