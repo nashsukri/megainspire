@@ -11,7 +11,7 @@ const icons = ['layers', 'target', 'users', 'sparkles', 'device', 'wallet', 'shi
     <section class="py-20 sm:py-28">
         <div class="container-site grid gap-14 lg:grid-cols-12">
             <div class="lg:col-span-4">
-                <div class="lg:sticky lg:top-36" v-reveal>
+                <div v-reveal class="lg:sticky lg:top-36">
                     <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" />
                 </div>
             </div>

@@ -58,8 +58,14 @@ const remove = (index) => {
             @change="onChange"
         />
         <ul v-if="model.length" class="mt-3 space-y-2" :aria-label="t('Selected files')">
-            <li v-for="(file, index) in model" :key="`${file.name}-${index}`" class="flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-2 text-sm">
-                <span class="min-w-0 truncate text-charcoal">{{ file.name }} <span class="text-slate-text">· {{ formatSize(file.size) }}</span></span>
+            <li
+                v-for="(file, index) in model"
+                :key="`${file.name}-${index}`"
+                class="flex items-center justify-between gap-3 rounded-xl bg-mist px-4 py-2 text-sm"
+            >
+                <span class="min-w-0 truncate text-charcoal"
+                    >{{ file.name }} <span class="text-slate-text">· {{ formatSize(file.size) }}</span></span
+                >
                 <button type="button" class="shrink-0 font-semibold text-ink-900 underline" @click="remove(index)">
                     {{ t('Remove') }}<span class="sr-only"> {{ file.name }}</span>
                 </button>

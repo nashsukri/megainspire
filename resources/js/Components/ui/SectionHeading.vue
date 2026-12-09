@@ -16,17 +16,11 @@ defineProps({
         </p>
         <component
             :is="as"
-            :class="[
-                'text-3xl leading-tight font-bold sm:text-4xl lg:text-[2.75rem]',
-                theme === 'dark' ? 'text-white' : 'text-ink-900',
-            ]"
+            :class="['text-3xl leading-tight font-bold sm:text-4xl lg:text-[2.75rem]', theme === 'dark' ? 'text-white' : 'text-ink-900']"
         >
             {{ title }}
         </component>
-        <p
-            v-if="intro"
-            :class="['mt-5 text-lg leading-relaxed', theme === 'dark' ? 'text-ink-200' : 'text-slate-text']"
-        >
+        <p v-if="intro" :class="['mt-5 text-lg leading-relaxed', theme === 'dark' ? 'text-ink-200' : 'text-slate-text']">
             {{ intro }}
         </p>
         <slot />

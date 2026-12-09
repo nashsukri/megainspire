@@ -50,11 +50,15 @@ const { t } = useTrans();
                 <AppButton :href="event.href" variant="outline" size="sm" icon="arrow-right">{{ t('View details') }}</AppButton>
             </template>
             <template v-else>
-                <AppButton v-if="event.registration_url" :href="event.registration_url" external icon="arrow-up-right">{{ t('Register Now') }}</AppButton>
+                <AppButton v-if="event.registration_url" :href="event.registration_url" external icon="arrow-up-right">{{
+                    t('Register Now')
+                }}</AppButton>
                 <span v-else class="inline-flex items-center justify-center rounded-full bg-mist px-5 py-3 text-sm font-semibold text-ink-900">
                     {{ event.registration_label }}
                 </span>
-                <span v-if="event.registration_url" class="text-center text-xs text-slate-text md:text-right">{{ t('Secure online registration') }}</span>
+                <span v-if="event.registration_url" class="text-center text-xs text-slate-text md:text-right">{{
+                    t('Secure online registration')
+                }}</span>
             </template>
         </div>
     </article>

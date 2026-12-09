@@ -1,0 +1,9 @@
+public/
+vendor/
+node_modules/
+storage/
+bootstrap/cache/
+resources/js/lib/brandMark.js
+*.blade.php
+composer.lock
+package-lock.json

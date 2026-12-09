@@ -13,7 +13,7 @@ const props = defineProps({
 });
 
 const content = computed(() => props.section.content ?? {});
-const lines = computed(() => content.value.headline_lines?.length ? content.value.headline_lines : [props.section.title]);
+const lines = computed(() => (content.value.headline_lines?.length ? content.value.headline_lines : [props.section.title]));
 const tiles = computed(() => props.divisions.slice(0, 3));
 </script>
 
@@ -23,7 +23,14 @@ const tiles = computed(() => props.divisions.slice(0, 3));
         <div class="absolute inset-0 -z-10" aria-hidden="true">
             <picture v-if="heroImage">
                 <source v-if="heroImageMobile" media="(max-width: 767px)" :srcset="heroImageMobile" />
-                <img :src="heroImage" :srcset="heroImageSrcset || undefined" sizes="100vw" alt="" class="h-full w-full object-cover opacity-35" fetchpriority="high" />
+                <img
+                    :src="heroImage"
+                    :srcset="heroImageSrcset || undefined"
+                    sizes="100vw"
+                    alt=""
+                    class="h-full w-full object-cover opacity-35"
+                    fetchpriority="high"
+                />
             </picture>
             <svg v-else class="h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
                 <defs>
@@ -55,16 +62,8 @@ const tiles = computed(() => props.divisions.slice(0, 3));
         <div class="container-site grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-12 lg:gap-10 lg:py-28">
             <div class="lg:col-span-7">
                 <p v-if="content.eyebrow" class="eyebrow text-pink-400">{{ content.eyebrow }}</p>
-                <h1
-                    id="hero-heading"
-                    class="mt-6 text-[2.6rem] leading-[1.05] font-extrabold text-white sm:text-6xl lg:text-[4.25rem]"
-                >
-                    <span
-                        v-for="(line, i) in lines"
-                        :key="i"
-                        :class="['block', i === lines.length - 1 ? 'text-pink-400' : '']"
-                        >{{ line }}</span
-                    >
+                <h1 id="hero-heading" class="mt-6 text-[2.6rem] leading-[1.05] font-extrabold text-white sm:text-6xl lg:text-[4.25rem]">
+                    <span v-for="(line, i) in lines" :key="i" :class="['block', i === lines.length - 1 ? 'text-pink-400' : '']">{{ line }}</span>
                 </h1>
                 <p v-if="section.subtitle" class="mt-8 max-w-xl text-xl font-medium text-white sm:text-2xl">
                     {{ section.subtitle }}

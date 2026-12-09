@@ -18,7 +18,7 @@ const ctas = computed(() =>
 
 <template>
     <section class="px-5 pb-20 sm:px-8 sm:pb-28 lg:px-10">
-        <div class="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink-950 px-6 py-16 text-center sm:px-12 sm:py-24" v-reveal>
+        <div v-reveal class="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink-950 px-6 py-16 text-center sm:px-12 sm:py-24">
             <BrandStripes variant="corner" class="pointer-events-none absolute right-0 bottom-0 h-48 w-80 sm:h-64 sm:w-[30rem]" />
             <svg class="pointer-events-none absolute top-0 left-0 h-24 w-48 sm:h-32 sm:w-64" viewBox="0 0 200 100" aria-hidden="true">
                 <path d="M0 0h120L40 100H0z" fill="#FFFFFF" fill-opacity="0.05" />

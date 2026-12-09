@@ -111,19 +111,19 @@ const submit = () =>
                     <ErrorSummary ref="summary" :errors="form.errors" />
                     <Honeypot v-model="form.company_website" />
                     <div class="grid gap-6 sm:grid-cols-2">
-                        <FormField id="name" :label="t('Full Name')" :error="form.errors.name" required v-slot="f">
+                        <FormField id="name" v-slot="f" :label="t('Full Name')" :error="form.errors.name" required>
                             <input :id="f.id" v-model="form.name" type="text" class="form-control" autocomplete="name" maxlength="150" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="email" :label="t('Email Address')" :error="form.errors.email" required v-slot="f">
+                        <FormField id="email" v-slot="f" :label="t('Email Address')" :error="form.errors.email" required>
                             <input :id="f.id" v-model="form.email" type="email" class="form-control" autocomplete="email" maxlength="190" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="phone" :label="t('Phone Number')" :error="form.errors.phone" v-slot="f">
+                        <FormField id="phone" v-slot="f" :label="t('Phone Number')" :error="form.errors.phone">
                             <input :id="f.id" v-model="form.phone" type="tel" class="form-control" autocomplete="tel" maxlength="20" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="subject" :label="t('Subject')" :error="form.errors.subject" v-slot="f">
+                        <FormField id="subject" v-slot="f" :label="t('Subject')" :error="form.errors.subject">
                             <input :id="f.id" v-model="form.subject" type="text" class="form-control" maxlength="200" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="message" :label="t('Message')" :error="form.errors.message" required v-slot="f" class="sm:col-span-2">
+                        <FormField id="message" v-slot="f" :label="t('Message')" :error="form.errors.message" required class="sm:col-span-2">
                             <textarea :id="f.id" v-model="form.message" rows="6" maxlength="5000" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
                     </div>

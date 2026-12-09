@@ -8,16 +8,10 @@ defineProps({ section: { type: Object, required: true } });
 <template>
     <section class="py-20 sm:py-28">
         <div class="container-site grid gap-14 lg:grid-cols-12 lg:gap-16">
-            <div class="lg:col-span-5" v-reveal>
+            <div v-reveal class="lg:col-span-5">
                 <SectionHeading :eyebrow="section.subtitle" :title="section.title" />
                 <p v-if="section.body" class="mt-6 text-lg leading-relaxed text-slate-text">{{ section.body }}</p>
-                <AppButton
-                    v-if="section.content?.cta"
-                    :href="section.content.cta.href"
-                    variant="ghost"
-                    icon="arrow-right"
-                    class="mt-8"
-                >
+                <AppButton v-if="section.content?.cta" :href="section.content.cta.href" variant="ghost" icon="arrow-right" class="mt-8">
                     {{ section.content.cta.label }}
                 </AppButton>
             </div>
@@ -27,17 +21,9 @@ defineProps({ section: { type: Object, required: true } });
                     v-for="(step, i) in section.content?.steps ?? []"
                     :key="step.title"
                     v-reveal="i * 90"
-                    :class="[
-                        'relative rounded-2xl p-8 transition',
-                        i === 3 ? 'bg-ink-900 text-white' : 'bg-mist text-ink-900',
-                    ]"
+                    :class="['relative rounded-2xl p-8 transition', i === 3 ? 'bg-ink-900 text-white' : 'bg-mist text-ink-900']"
                 >
-                    <span
-                        :class="[
-                            'font-display text-sm font-bold tracking-[0.2em]',
-                            i === 3 ? 'text-pink-400' : 'text-pink-800',
-                        ]"
-                        aria-hidden="true"
+                    <span :class="['font-display text-sm font-bold tracking-[0.2em]', i === 3 ? 'text-pink-400' : 'text-pink-800']" aria-hidden="true"
                         >0{{ i + 1 }}</span
                     >
                     <h3 class="mt-4 text-2xl font-bold">{{ step.title }}</h3>

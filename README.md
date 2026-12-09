@@ -86,10 +86,23 @@ CREATE DATABASE megainspire_test OWNER megainspire;
 ```bash
 php artisan test         # PHP feature/unit tests (PostgreSQL)
 npm test                 # JavaScript unit tests (node:test)
-vendor/bin/pint --test   # code style
+vendor/bin/pint --test   # PHP code style
+npm run lint             # ESLint (JavaScript + Vue rules)
+npm run format:check     # Prettier (`npm run format` fixes; also sorts Tailwind classes)
 ```
 
-**CI:** `.github/workflows/ci.yml` runs on every push and pull request: PostgreSQL 16 service, Pint, `npm test`,
+**Audits** (need the site running, e.g. `php artisan serve`; `AUDIT_BASE_URL` changes the host, extra arguments
+limit the paths, e.g. `npm run audit:a11y -- /contact-us`):
+
+```bash
+npm run audit:a11y        # axe-core WCAG 2.1 A/AA on every public page, EN + BM, desktop + mobile
+npm run audit:lighthouse  # Lighthouse performance/accessibility/best practices/SEO; HTML reports in storage/app/lighthouse/
+```
+
+Both use Playwright's Chromium (`CHROME_PATH` overrides the browser for Lighthouse). Outside production, robots.txt
+blocks crawling by design, so Lighthouse's crawlability check is skipped there.
+
+**CI:** `.github/workflows/ci.yml` runs on every push and pull request: PostgreSQL 16 service, Pint, ESLint, Prettier, `npm test`,
 `npm run build`, `php artisan test`, then `composer audit` and `npm audit`. Dependabot proposes weekly updates for
 Composer, npm and GitHub Actions.
 

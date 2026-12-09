@@ -129,15 +129,16 @@ const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, '')}`;
         <div class="border-t border-white/10">
             <div class="container-site flex flex-col gap-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <p>
-                    © {{ year }} {{ company.legal_name || 'Mega Inspire Enterprise' }}<template v-if="company.registration_no">
-                        ({{ company.registration_no }})</template
-                    >. {{ t('All rights reserved.') }}
+                    © {{ year }} {{ company.legal_name || 'Mega Inspire Enterprise'
+                    }}<template v-if="company.registration_no"> ({{ company.registration_no }})</template>. {{ t('All rights reserved.') }}
                 </p>
                 <p class="font-display text-xs font-semibold tracking-[0.3em] text-white uppercase italic">
                     {{ t('Inspiring People, Creating Impact.') }}
                 </p>
                 <ul class="flex gap-6">
-                    <li><Link href="/privacy-policy" class="transition hover:text-pink-400">{{ t('Privacy Policy') }}</Link></li>
+                    <li>
+                        <Link href="/privacy-policy" class="transition hover:text-pink-400">{{ t('Privacy Policy') }}</Link>
+                    </li>
                     <li>
                         <Link href="/terms-and-conditions" class="transition hover:text-pink-400">{{ t('Terms & Conditions') }}</Link>
                     </li>

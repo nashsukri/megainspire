@@ -20,7 +20,9 @@ const { t } = useTrans();
         <div class="container-site relative">
             <nav v-if="breadcrumbs.length" :aria-label="t('Breadcrumb')" class="mb-8">
                 <ol class="flex flex-wrap items-center gap-2 text-sm text-ink-200">
-                    <li><Link href="/" class="hover:text-white">{{ t('Home') }}</Link></li>
+                    <li>
+                        <Link href="/" class="hover:text-white">{{ t('Home') }}</Link>
+                    </li>
                     <li v-for="(crumb, i) in breadcrumbs" :key="i" class="flex items-center gap-2">
                         <Icon name="chevron-right" class="size-3.5 text-ink-600" />
                         <Link v-if="crumb.href" :href="crumb.href" class="hover:text-white">{{ crumb.label }}</Link>

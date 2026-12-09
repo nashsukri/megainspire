@@ -16,7 +16,7 @@ const { t } = useTrans();
 <template>
     <section v-if="divisions.length" class="bg-mist py-20 sm:py-28">
         <div class="container-site">
-            <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" align="center" v-reveal />
+            <SectionHeading v-reveal :eyebrow="section.subtitle" :title="section.title" :intro="section.body" align="center" />
 
             <ul class="mt-14 grid gap-6 lg:grid-cols-3">
                 <li v-for="(division, i) in divisions" :key="division.slug" v-reveal="i * 100">
@@ -25,7 +25,13 @@ const { t } = useTrans();
                         class="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
                         <div class="relative">
-                            <MediaImage :src="division.image" :srcset="division.image_srcset" :alt="division.name" :icon="division.icon" class="aspect-[16/10]" />
+                            <MediaImage
+                                :src="division.image"
+                                :srcset="division.image_srcset"
+                                :alt="division.name"
+                                :icon="division.icon"
+                                class="aspect-[16/10]"
+                            />
                             <span
                                 class="absolute bottom-0 left-8 flex size-14 translate-y-1/2 items-center justify-center rounded-2xl bg-pink-400 text-ink-950 shadow-lg"
                                 aria-hidden="true"
@@ -43,9 +49,7 @@ const { t } = useTrans();
                                     {{ service.name }}
                                 </li>
                             </ul>
-                            <span
-                                class="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-ink-900 transition group-hover:text-pink-700"
-                            >
+                            <span class="mt-auto inline-flex items-center gap-2 pt-8 font-semibold text-ink-900 transition group-hover:text-pink-700">
                                 {{ t('Explore :name', { name: division.name }) }}
                                 <Icon name="arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
                             </span>

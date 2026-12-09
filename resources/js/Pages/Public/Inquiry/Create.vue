@@ -119,16 +119,16 @@ const steps = computed(() => [
                 <fieldset>
                     <legend class="font-display text-2xl font-bold text-ink-900">1. {{ t('Your details') }}</legend>
                     <div class="mt-6 grid gap-6 sm:grid-cols-2">
-                        <FormField id="full_name" :label="t('Full Name')" :error="form.errors.full_name" required v-slot="f">
+                        <FormField id="full_name" v-slot="f" :label="t('Full Name')" :error="form.errors.full_name" required>
                             <input :id="f.id" v-model="form.full_name" type="text" class="form-control" autocomplete="name" required maxlength="150" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="company_name" :label="t('Company / Organisation')" :error="form.errors.company_name" v-slot="f">
+                        <FormField id="company_name" v-slot="f" :label="t('Company / Organisation')" :error="form.errors.company_name">
                             <input :id="f.id" v-model="form.company_name" type="text" class="form-control" autocomplete="organization" maxlength="200" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="email" :label="t('Email Address')" :error="form.errors.email" required v-slot="f">
+                        <FormField id="email" v-slot="f" :label="t('Email Address')" :error="form.errors.email" required>
                             <input :id="f.id" v-model="form.email" type="email" class="form-control" autocomplete="email" required maxlength="190" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="phone" :label="t('Phone Number')" :error="form.errors.phone" :hint="t('e.g. +60 12-345 6789')" required v-slot="f">
+                        <FormField id="phone" v-slot="f" :label="t('Phone Number')" :error="form.errors.phone" :hint="t('e.g. +60 12-345 6789')" required>
                             <input :id="f.id" v-model="form.phone" type="tel" class="form-control" autocomplete="tel" inputmode="tel" required maxlength="20" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
                     </div>
@@ -165,7 +165,7 @@ const steps = computed(() => [
                     </fieldset>
 
                     <div class="mt-6 grid gap-6 sm:grid-cols-2">
-                        <FormField id="service_id" :label="t('Service Required')" :error="form.errors.service_id" v-slot="f" class="sm:col-span-2">
+                        <FormField id="service_id" v-slot="f" :label="t('Service Required')" :error="form.errors.service_id" class="sm:col-span-2">
                             <select :id="f.id" v-model="form.service_id" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby">
                                 <option value="">{{ selectedDivision ? t('Select a service') : t('Select a division first, or choose a digital service') }}</option>
                                 <optgroup v-if="selectedDivision" :label="selectedDivision.name">
@@ -185,34 +185,34 @@ const steps = computed(() => [
                             </span>
                         </label>
 
-                        <FormField id="event_name" :label="t('Event / Programme Name')" :error="form.errors.event_name" v-slot="f" class="sm:col-span-2">
+                        <FormField id="event_name" v-slot="f" :label="t('Event / Programme Name')" :error="form.errors.event_name" class="sm:col-span-2">
                             <input :id="f.id" v-model="form.event_name" type="text" class="form-control" maxlength="200" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="proposed_date" :label="t('Proposed Event Date')" :error="form.errors.proposed_date" v-slot="f">
+                        <FormField id="proposed_date" v-slot="f" :label="t('Proposed Event Date')" :error="form.errors.proposed_date">
                             <input :id="f.id" v-model="form.proposed_date" type="date" :min="today" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="proposed_location" :label="t('Proposed Location')" :error="form.errors.proposed_location" :hint="t('City, state or venue')" v-slot="f">
+                        <FormField id="proposed_location" v-slot="f" :label="t('Proposed Location')" :error="form.errors.proposed_location" :hint="t('City, state or venue')">
                             <input :id="f.id" v-model="form.proposed_location" type="text" class="form-control" maxlength="200" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="estimated_participants" :label="t('Estimated Participants')" :error="form.errors.estimated_participants" v-slot="f">
+                        <FormField id="estimated_participants" v-slot="f" :label="t('Estimated Participants')" :error="form.errors.estimated_participants">
                             <input :id="f.id" v-model="form.estimated_participants" type="number" min="1" step="1" inputmode="numeric" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="budget_range" :label="t('Estimated Budget')" :error="form.errors.budget_range" v-slot="f">
+                        <FormField id="budget_range" v-slot="f" :label="t('Estimated Budget')" :error="form.errors.budget_range">
                             <select :id="f.id" v-model="form.budget_range" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby">
                                 <option value="">{{ t('Select a range') }}</option>
                                 <option v-for="range in budgetRanges" :key="range.value" :value="range.value">{{ range.label }}</option>
                             </select>
                         </FormField>
-                        <FormField id="additional_requirements" :label="t('Additional Requirements')" :error="form.errors.additional_requirements" :hint="t('Objectives, audience, programme ideas, special requirements…')" v-slot="f" class="sm:col-span-2">
+                        <FormField id="additional_requirements" v-slot="f" :label="t('Additional Requirements')" :error="form.errors.additional_requirements" :hint="t('Objectives, audience, programme ideas, special requirements…')" class="sm:col-span-2">
                             <textarea :id="f.id" v-model="form.additional_requirements" rows="6" maxlength="5000" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
 
                         <FormField
                             id="attachment"
+                            v-slot="f"
                             :label="t('File Attachment')"
                             :error="form.errors.attachment || fileError"
                             :hint="t('Brief, RFQ or reference document. :types — max :size MB.', { types: allowedTypes.join(', ').toUpperCase(), size: maxUploadMb })"
-                            v-slot="f"
                             class="sm:col-span-2"
                         >
                             <div class="flex flex-wrap items-center gap-3">

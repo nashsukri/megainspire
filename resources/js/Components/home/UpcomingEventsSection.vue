@@ -12,7 +12,7 @@ defineProps({
 <template>
     <section v-if="events.length" class="py-20 sm:py-28">
         <div class="container-site">
-            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" v-reveal>
+            <div v-reveal class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                 <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" />
                 <AppButton v-if="section.content?.cta" :href="section.content.cta.href" variant="outline" icon="arrow-right" class="shrink-0">
                     {{ section.content.cta.label }}

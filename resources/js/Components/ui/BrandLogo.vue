@@ -17,7 +17,7 @@ const props = defineProps({
 // "dark" theme sits on black backgrounds, so it uses the logo made for dark backgrounds.
 const uploaded = computed(() => {
     const branding = page.props.branding ?? {};
-    return props.theme === 'dark' ? branding.logo_dark ?? branding.logo : branding.logo ?? branding.logo_dark;
+    return props.theme === 'dark' ? (branding.logo_dark ?? branding.logo) : (branding.logo ?? branding.logo_dark);
 });
 </script>
 
@@ -28,8 +28,8 @@ const uploaded = computed(() => {
         <!-- Original lettering: letter-spaced MEGA INSPIRE on one line (Montserrat SemiBold). -->
         <span v-if="!compact" class="inline-flex flex-col leading-none" aria-hidden="true">
             <span :class="[size === 'lg' ? 'text-[1.45rem]' : 'text-[1.05rem]', 'font-display font-semibold tracking-[0.1em] whitespace-nowrap']">
-                <span :class="theme === 'dark' ? 'text-white' : 'text-ink-950'">MEGA</span>
-                <span class="ml-[0.4em] text-pink-400">INSPIRE</span>
+                <!-- A real space (≈0.36em with tracking) keeps the text "MEGA INSPIRE" for accessible-name matching. -->
+                <span :class="theme === 'dark' ? 'text-white' : 'text-ink-950'">MEGA</span>{{ ' ' }}<span class="text-pink-400">INSPIRE</span>
             </span>
             <span
                 v-if="pillars"

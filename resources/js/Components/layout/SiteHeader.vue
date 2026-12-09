@@ -101,7 +101,10 @@ onBeforeUnmount(() => {
             <div class="container-header flex h-10 items-center justify-between">
                 <p class="tracking-wide">{{ t('Your Integrated Event Solutions Partner') }}</p>
                 <div class="flex items-center gap-6">
-                    <Link href="/become-a-partner" class="hidden items-center gap-2 font-semibold text-pink-400 transition hover:text-pink-300 nav:inline-flex">
+                    <Link
+                        href="/become-a-partner"
+                        class="hidden items-center gap-2 font-semibold text-pink-400 transition hover:text-pink-300 nav:inline-flex"
+                    >
                         <Icon name="users" class="size-4" />
                         {{ t('Become a Partner') }}
                     </Link>
@@ -125,12 +128,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Main bar -->
-        <div
-            :class="[
-                'border-b border-white/10 bg-ink-950 transition-shadow duration-300',
-                scrolled ? 'shadow-lg shadow-ink-950/30' : '',
-            ]"
-        >
+        <div :class="['border-b border-white/10 bg-ink-950 transition-shadow duration-300', scrolled ? 'shadow-lg shadow-ink-950/30' : '']">
             <div class="container-header flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
                 <Link href="/" class="shrink-0 rounded-lg" :aria-label="t('Mega Inspire home')">
                     <BrandLogo :pillars="false" />
@@ -158,10 +156,7 @@ onBeforeUnmount(() => {
                                     @click="toggleSolutions"
                                 >
                                     {{ link.label }}
-                                    <Icon
-                                        name="chevron-down"
-                                        :class="['size-4 transition-transform', solutionsOpen ? 'rotate-180' : '']"
-                                    />
+                                    <Icon name="chevron-down" :class="['size-4 transition-transform', solutionsOpen ? 'rotate-180' : '']" />
                                 </button>
                                 <Transition
                                     enter-active-class="transition duration-200 ease-out"
@@ -177,10 +172,7 @@ onBeforeUnmount(() => {
                                         <div class="overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink-900/5">
                                             <ul class="grid grid-cols-2 gap-1 p-3">
                                                 <li v-for="item in link.children" :key="item.slug">
-                                                    <Link
-                                                        :href="item.href"
-                                                        class="group flex gap-3 rounded-xl p-3 transition hover:bg-mist"
-                                                    >
+                                                    <Link :href="item.href" class="group flex gap-3 rounded-xl p-3 transition hover:bg-mist">
                                                         <span
                                                             class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-pink-400"
                                                         >
@@ -256,7 +248,7 @@ onBeforeUnmount(() => {
             <div
                 v-if="mobileOpen"
                 id="mobile-menu"
-                class="fixed inset-x-0 top-[4.5rem] bottom-0 overflow-y-auto bg-ink-950 nav:hidden lg:top-[7.5rem]"
+                class="fixed inset-x-0 top-[4.5rem] bottom-0 overflow-y-auto bg-ink-950 lg:top-[7.5rem] nav:hidden"
             >
                 <nav class="container-site py-6" :aria-label="t('Mobile navigation')">
                     <ul class="divide-y divide-white/10">
@@ -277,10 +269,7 @@ onBeforeUnmount(() => {
                                 </button>
                                 <ul v-show="mobileSolutionsOpen" id="mobile-solutions" class="space-y-1 pb-4 pl-1">
                                     <li v-for="item in link.children" :key="item.slug">
-                                        <Link
-                                            :href="item.href"
-                                            class="flex items-center gap-3 rounded-lg px-2 py-2.5 text-ink-200 hover:text-white"
-                                        >
+                                        <Link :href="item.href" class="flex items-center gap-3 rounded-lg px-2 py-2.5 text-ink-200 hover:text-white">
                                             <Icon :name="item.icon" class="size-5 text-pink-400" />
                                             {{ item.name }}
                                         </Link>

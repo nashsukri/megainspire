@@ -16,7 +16,9 @@ const props = defineProps({
 });
 
 const { t } = useTrans();
-const describedby = computed(() => [props.hint ? `${props.id}-hint` : null, props.error ? `${props.id}-error` : null].filter(Boolean).join(' ') || undefined);
+const describedby = computed(
+    () => [props.hint ? `${props.id}-hint` : null, props.error ? `${props.id}-error` : null].filter(Boolean).join(' ') || undefined,
+);
 </script>
 
 <template>

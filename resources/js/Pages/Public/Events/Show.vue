@@ -39,46 +39,41 @@ const secondary = props.event.bcl_actions.slice(1);
                 <div class="space-y-6 lg:sticky lg:top-36">
                     <div class="rounded-3xl bg-ink-900 p-8 text-white">
                         <dl class="space-y-5">
-                        <div class="flex gap-3">
-                            <Icon name="calendar" class="mt-0.5 size-5 shrink-0 text-pink-400" />
-                            <div>
-                                <dt class="sr-only">{{ t('Date') }}</dt>
-                                <dd>
-                                    <time :datetime="event.starts_at" class="font-semibold">{{ event.date_label }}<template v-if="event.end_label"> – {{ event.end_label }}</template></time>
-                                    <span v-if="event.time_label" class="block text-sm text-ink-200">{{ event.time_label }}</span>
-                                </dd>
-                            </div>
+                        <div class="relative pl-8">
+                            <dt>
+                                <Icon name="calendar" class="absolute top-0.5 left-0 size-5 text-pink-400" /><span class="sr-only">{{ t('Date') }}</span>
+                            </dt>
+                            <dd>
+                                <time :datetime="event.starts_at" class="font-semibold">{{ event.date_label }}<template v-if="event.end_label"> – {{ event.end_label }}</template></time>
+                                <span v-if="event.time_label" class="block text-sm text-ink-200">{{ event.time_label }}</span>
+                            </dd>
                         </div>
-                        <div v-if="event.venue || event.city" class="flex gap-3">
-                            <Icon name="map-pin" class="mt-0.5 size-5 shrink-0 text-pink-400" />
-                            <div>
-                                <dt class="sr-only">{{ t('Venue') }}</dt>
-                                <dd>
-                                    <span class="font-semibold">{{ event.venue || event.city }}</span>
-                                    <span v-if="event.venue && (event.city || event.state)" class="block text-sm text-ink-200">{{ [event.city, event.state].filter(Boolean).join(', ') }}</span>
-                                </dd>
-                            </div>
+                        <div v-if="event.venue || event.city" class="relative pl-8">
+                            <dt>
+                                <Icon name="map-pin" class="absolute top-0.5 left-0 size-5 text-pink-400" /><span class="sr-only">{{ t('Venue') }}</span>
+                            </dt>
+                            <dd>
+                                <span class="font-semibold">{{ event.venue || event.city }}</span>
+                                <span v-if="event.venue && (event.city || event.state)" class="block text-sm text-ink-200">{{ [event.city, event.state].filter(Boolean).join(', ') }}</span>
+                            </dd>
                         </div>
-                        <div v-if="event.organiser" class="flex gap-3">
-                            <Icon name="users" class="mt-0.5 size-5 shrink-0 text-pink-400" />
-                            <div>
-                                <dt class="text-sm text-ink-200">{{ t('Organiser') }}</dt>
-                                <dd class="font-semibold">{{ event.organiser }}</dd>
-                            </div>
+                        <div v-if="event.organiser" class="relative pl-8">
+                            <dt class="text-sm text-ink-200">
+                                <Icon name="users" class="absolute top-0.5 left-0 size-5 text-pink-400" />{{ t('Organiser') }}
+                            </dt>
+                            <dd class="font-semibold">{{ event.organiser }}</dd>
                         </div>
-                        <div v-if="event.price && !event.is_past" class="flex gap-3">
-                            <Icon name="ticket" class="mt-0.5 size-5 shrink-0 text-pink-400" />
-                            <div>
-                                <dt class="text-sm text-ink-200">{{ t('Ticket') }}</dt>
-                                <dd class="font-semibold">{{ event.price }}</dd>
-                            </div>
+                        <div v-if="event.price && !event.is_past" class="relative pl-8">
+                            <dt class="text-sm text-ink-200">
+                                <Icon name="ticket" class="absolute top-0.5 left-0 size-5 text-pink-400" />{{ t('Ticket') }}
+                            </dt>
+                            <dd class="font-semibold">{{ event.price }}</dd>
                         </div>
-                        <div v-if="event.division" class="flex gap-3">
-                            <Icon name="layers" class="mt-0.5 size-5 shrink-0 text-pink-400" />
-                            <div>
-                                <dt class="text-sm text-ink-200">{{ t('Division') }}</dt>
-                                <dd><Link :href="event.division_href" class="font-semibold underline decoration-pink-400/60">{{ event.division }}</Link></dd>
-                            </div>
+                        <div v-if="event.division" class="relative pl-8">
+                            <dt class="text-sm text-ink-200">
+                                <Icon name="layers" class="absolute top-0.5 left-0 size-5 text-pink-400" />{{ t('Division') }}
+                            </dt>
+                            <dd><Link :href="event.division_href" class="font-semibold underline decoration-pink-400/60">{{ event.division }}</Link></dd>
                         </div>
 
                         </dl>

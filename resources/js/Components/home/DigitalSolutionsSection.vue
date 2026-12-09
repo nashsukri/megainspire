@@ -10,14 +10,9 @@ defineProps({ section: { type: Object, required: true } });
     <section class="relative overflow-hidden bg-ink-900 py-20 sm:py-28">
         <div class="pointer-events-none absolute -top-40 -right-40 size-[32rem] rounded-full bg-pink-400/10 blur-3xl" aria-hidden="true" />
         <div class="container-site relative grid gap-14 lg:grid-cols-12 lg:items-center">
-            <div class="lg:col-span-5" v-reveal>
+            <div v-reveal class="lg:col-span-5">
                 <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" theme="dark" />
-                <AppButton
-                    v-if="section.content?.cta"
-                    :href="section.content.cta.href"
-                    icon="arrow-right"
-                    class="mt-10"
-                >
+                <AppButton v-if="section.content?.cta" :href="section.content.cta.href" icon="arrow-right" class="mt-10">
                     {{ section.content.cta.label }}
                 </AppButton>
             </div>

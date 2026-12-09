@@ -9,7 +9,7 @@ defineProps({ section: { type: Object, required: true } });
 <template>
     <section class="bg-mist py-20 sm:py-28">
         <div class="container-site grid gap-14 lg:grid-cols-12 lg:items-center">
-            <div class="lg:col-span-5" v-reveal>
+            <div v-reveal class="lg:col-span-5">
                 <SectionHeading :eyebrow="section.subtitle" :title="section.title" :intro="section.body" />
                 <AppButton v-if="section.content?.cta" :href="section.content.cta.href" variant="dark" icon="arrow-right" class="mt-10">
                     {{ section.content.cta.label }}

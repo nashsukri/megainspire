@@ -56,7 +56,7 @@ const supporting = computed(() => props.divisions.filter((d) => d.type !== 'core
                 </li>
             </ul>
 
-            <div v-for="division in supporting" :key="division.slug" class="mt-16 rounded-3xl bg-ink-900 p-8 text-white sm:p-12" v-reveal>
+            <div v-for="division in supporting" :key="division.slug" v-reveal class="mt-16 rounded-3xl bg-ink-900 p-8 text-white sm:p-12">
                 <p class="eyebrow text-pink-400">{{ t('Supporting all divisions') }}</p>
                 <h2 class="mt-4 text-3xl font-bold">{{ division.name }}</h2>
                 <p class="mt-4 max-w-3xl leading-relaxed text-ink-200">{{ division.summary }}</p>

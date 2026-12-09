@@ -36,10 +36,7 @@ defineProps({
         <div
             v-else
             aria-hidden="true"
-            :class="[
-                'flex h-full w-full items-center justify-center',
-                tone === 'dark' ? 'bg-ink-900 text-pink-400/70' : 'bg-mist text-ink-200',
-            ]"
+            :class="['flex h-full w-full items-center justify-center', tone === 'dark' ? 'bg-ink-900 text-pink-400/70' : 'bg-mist text-ink-200']"
         >
             <svg class="absolute inset-0 h-full w-full opacity-[0.14]" preserveAspectRatio="none">
                 <defs>

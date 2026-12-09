@@ -59,7 +59,6 @@
     --color-slate-text: #55555c;
 
     --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
 }
 
 @layer base {
@@ -68,7 +67,10 @@
         -webkit-tap-highlight-color: transparent;
     }
 
-    h1, h2, h3, h4 {
+    h1,
+    h2,
+    h3,
+    h4 {
         @apply font-display tracking-tight text-balance;
     }
 

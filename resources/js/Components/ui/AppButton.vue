@@ -58,11 +58,7 @@ const attrs = computed(() => {
     <component :is="component" v-bind="attrs" :class="classes">
         <Icon v-if="iconLeft" :name="iconLeft" class="size-5 shrink-0" />
         <span><slot /></span>
-        <Icon
-            v-if="icon"
-            :name="icon"
-            class="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-        />
+        <Icon v-if="icon" :name="icon" class="size-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
         <span v-if="isExternal && href" class="sr-only">({{ t('opens in a new tab') }})</span>
     </component>
 </template>

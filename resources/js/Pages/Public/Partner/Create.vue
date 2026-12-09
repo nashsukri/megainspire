@@ -142,29 +142,29 @@ const steps = computed(() => [
                     </fieldset>
 
                     <div class="mt-6 grid gap-6 sm:grid-cols-2">
-                        <FormField id="name" :label="isCompany ? t('Company Name') : t('Full Name')" :error="form.errors.name" required v-slot="f">
+                        <FormField id="name" v-slot="f" :label="isCompany ? t('Company Name') : t('Full Name')" :error="form.errors.name" required>
                             <input :id="f.id" v-model="form.name" type="text" class="form-control" :autocomplete="isCompany ? 'organization' : 'name'" maxlength="200" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
                         <FormField
                             id="ssm_registration_no"
+                            v-slot="f"
                             :label="t('SSM Registration Number')"
                             :error="form.errors.ssm_registration_no"
                             :hint="isCompany ? t('As shown on your SSM certificate.') : t('If you are registered with SSM.')"
                             :required="isCompany"
-                            v-slot="f"
                         >
                             <input :id="f.id" v-model="form.ssm_registration_no" type="text" class="form-control uppercase" maxlength="40" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="contact_person" :label="t('Contact Person')" :error="form.errors.contact_person" required v-slot="f">
+                        <FormField id="contact_person" v-slot="f" :label="t('Contact Person')" :error="form.errors.contact_person" required>
                             <input :id="f.id" v-model="form.contact_person" type="text" class="form-control" autocomplete="name" maxlength="150" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="email" :label="t('Email Address')" :error="form.errors.email" required v-slot="f">
+                        <FormField id="email" v-slot="f" :label="t('Email Address')" :error="form.errors.email" required>
                             <input :id="f.id" v-model="form.email" type="email" class="form-control" autocomplete="email" maxlength="190" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="phone" :label="t('Phone Number')" :error="form.errors.phone" :hint="t('e.g. +60 12-345 6789')" required v-slot="f">
+                        <FormField id="phone" v-slot="f" :label="t('Phone Number')" :error="form.errors.phone" :hint="t('e.g. +60 12-345 6789')" required>
                             <input :id="f.id" v-model="form.phone" type="tel" class="form-control" autocomplete="tel" inputmode="tel" maxlength="20" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="website" :label="t('Website or social media page')" :error="form.errors.website" v-slot="f">
+                        <FormField id="website" v-slot="f" :label="t('Website or social media page')" :error="form.errors.website">
                             <input :id="f.id" v-model="form.website" type="url" class="form-control" autocomplete="url" maxlength="255" placeholder="https://" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
                     </div>
@@ -174,19 +174,19 @@ const steps = computed(() => [
                 <fieldset>
                     <legend class="font-display text-2xl font-bold text-ink-900">2. {{ t('Business address') }}</legend>
                     <div class="mt-6 grid gap-6 sm:grid-cols-6">
-                        <FormField id="address" :label="t('Business Address')" :error="form.errors.address" required v-slot="f" class="sm:col-span-6">
+                        <FormField id="address" v-slot="f" :label="t('Business Address')" :error="form.errors.address" required class="sm:col-span-6">
                             <textarea :id="f.id" v-model="form.address" rows="3" class="form-control" autocomplete="street-address" maxlength="500" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="state" :label="t('State')" :error="form.errors.state" required v-slot="f" class="sm:col-span-2">
+                        <FormField id="state" v-slot="f" :label="t('State')" :error="form.errors.state" required class="sm:col-span-2">
                             <select :id="f.id" v-model="form.state" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby">
                                 <option value="">{{ t('Select a state') }}</option>
                                 <option v-for="state in states" :key="state.value" :value="state.value">{{ state.label }}</option>
                             </select>
                         </FormField>
-                        <FormField id="district" :label="t('District')" :error="form.errors.district" required v-slot="f" class="sm:col-span-2">
+                        <FormField id="district" v-slot="f" :label="t('District')" :error="form.errors.district" required class="sm:col-span-2">
                             <input :id="f.id" v-model="form.district" type="text" class="form-control" autocomplete="address-level2" maxlength="100" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
-                        <FormField id="postcode" :label="t('Postcode')" :error="form.errors.postcode" v-slot="f" class="sm:col-span-2">
+                        <FormField id="postcode" v-slot="f" :label="t('Postcode')" :error="form.errors.postcode" class="sm:col-span-2">
                             <input :id="f.id" v-model="form.postcode" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" class="form-control" autocomplete="postal-code" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
                         </FormField>
                     </div>
@@ -239,10 +239,10 @@ const steps = computed(() => [
 
                     <FormField
                         id="company_profile"
+                        v-slot="f"
                         :label="t('About your services')"
                         :error="form.errors.company_profile"
                         :hint="t('Briefly describe what you offer, your experience and capacity.')"
-                        v-slot="f"
                         class="mt-8"
                     >
                         <textarea :id="f.id" v-model="form.company_profile" rows="5" maxlength="5000" class="form-control" :aria-invalid="f.invalid" :aria-describedby="f.describedby" />
@@ -260,10 +260,10 @@ const steps = computed(() => [
                             v-for="doc in documentFields"
                             :id="doc.key"
                             :key="doc.key"
+                            v-slot="f"
                             :label="doc.label"
                             :hint="doc.hint"
                             :error="fileErrors[doc.key] || firstError(doc.key)"
-                            v-slot="f"
                         >
                             <FileListInput
                                 :id="f.id"
