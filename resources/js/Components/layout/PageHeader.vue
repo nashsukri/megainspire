@@ -2,6 +2,7 @@
 import Link from '@/Components/ui/LocaleLink.vue';
 import { useTrans } from '@/composables/useTrans';
 import BrandStripes from '../ui/BrandStripes.vue';
+import WaveText from '@/Components/ui/WaveText.vue';
 import Icon from '../ui/Icon.vue';
 
 defineProps({
@@ -30,8 +31,10 @@ const { t } = useTrans();
                     </li>
                 </ol>
             </nav>
-            <p v-if="eyebrow" class="eyebrow text-pink-400">{{ eyebrow }}</p>
-            <h1 class="mt-4 max-w-4xl text-4xl leading-tight font-extrabold text-white sm:text-5xl">{{ title }}</h1>
+            <p v-if="eyebrow" class="eyebrow text-pink-400"><WaveText :text="eyebrow" :step="18" /></p>
+            <h1 class="mt-4 max-w-4xl text-4xl leading-tight font-extrabold text-white sm:text-5xl">
+                <WaveText :text="title" :delay="eyebrow ? 220 : 0" />
+            </h1>
             <p v-if="intro" class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-200">{{ intro }}</p>
             <slot />
         </div>

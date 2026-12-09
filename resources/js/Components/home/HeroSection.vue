@@ -9,6 +9,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import Link from '@/Components/ui/LocaleLink.vue';
 import { useTrans } from '@/composables/useTrans';
 import { nextIndex, prevIndex, swipeDirection } from '@/lib/carousel';
+import WaveText from '../ui/WaveText.vue';
 import AppButton from '../ui/AppButton.vue';
 import Icon from '../ui/Icon.vue';
 
@@ -154,11 +155,15 @@ const controlClass =
             class="container-site grid min-h-[40rem] items-end gap-12 py-16 sm:py-20 lg:min-h-[min(calc(100svh-7.5rem),52rem)] lg:grid-cols-12 lg:gap-10 lg:py-16"
         >
             <div class="max-w-3xl self-center lg:col-span-7">
-                <p v-if="content.eyebrow" class="eyebrow text-pink-400">{{ content.eyebrow }}</p>
+                <p v-if="content.eyebrow" class="eyebrow text-pink-400"><WaveText :text="content.eyebrow" :step="18" /></p>
                 <h1 id="hero-heading" class="mt-6 text-[2.6rem] leading-[1.05] font-extrabold text-white sm:text-6xl lg:text-[4.25rem]">
-                    <span v-for="(line, i) in lines" :key="i" :class="['block', i === lines.length - 1 ? 'text-pink-400' : '']">{{ line }}</span>
+                    <span v-for="(line, i) in lines" :key="i" :class="['block', i === lines.length - 1 ? 'text-pink-400' : '']"
+                        ><WaveText :text="line" :delay="300 + i * 380"
+                    /></span>
                 </h1>
-                <p v-if="section.subtitle" class="mt-8 max-w-xl text-xl font-medium text-white sm:text-2xl">{{ section.subtitle }}</p>
+                <p v-if="section.subtitle" class="mt-8 max-w-xl text-xl font-medium text-white sm:text-2xl">
+                    <WaveText :text="section.subtitle" by="word" :delay="300 + lines.length * 380 + 250" />
+                </p>
                 <p v-if="section.body" class="mt-4 max-w-xl text-lg leading-relaxed text-ink-100">{{ section.body }}</p>
 
                 <div v-if="content.ctas?.length" class="mt-10 flex flex-col gap-4 sm:flex-row">

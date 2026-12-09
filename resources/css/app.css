@@ -167,3 +167,60 @@
         width: 100%;
     }
 }
+
+/* WaveText: letters/words rise in a wave on first view, and bob once on hover. */
+.wave-unit {
+    display: inline-block;
+    will-change: transform;
+}
+
+.wave-ready .wave-unit {
+    opacity: 0;
+    transform: translateY(0.55em);
+}
+
+.wave-ready.is-waving .wave-unit {
+    animation: wave-in 0.75s cubic-bezier(0.2, 0.7, 0.25, 1.25) both;
+    animation-delay: calc(var(--wave-delay, 0ms) + var(--wave-i) * var(--wave-step, 28ms));
+}
+
+.wave-ready.is-waving.wave-bob .wave-unit {
+    animation: wave-bob 0.6s ease-in-out both;
+    animation-delay: calc(var(--wave-i) * 22ms);
+}
+
+@keyframes wave-in {
+    0% {
+        opacity: 0;
+        transform: translateY(0.55em);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(-0.08em);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes wave-bob {
+    0%,
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+    40% {
+        opacity: 1;
+        transform: translateY(-0.16em);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wave-ready .wave-unit,
+    .wave-ready.is-waving .wave-unit {
+        opacity: 1;
+        transform: none;
+        animation: none;
+    }
+}
