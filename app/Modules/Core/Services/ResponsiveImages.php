@@ -58,7 +58,7 @@ class ResponsiveImages
                 if ($target >= $width) {
                     continue;
                 }
-                $resized = imagescale($source, $target, (int) round($height * $target / $width), IMG_BICUBIC);
+                $resized = $this->resize($source, $width, $height, $target);
                 if (! $resized) {
                     continue;
                 }
@@ -110,6 +110,31 @@ class ResponsiveImages
 
             return implode(', ', $candidates);
         }) ?: null;
+    }
+
+    /**
+     * High-quality downscale that works with every GD build. (imagescale() with IMG_BICUBIC returns false
+     * with the system libgd that e.g. Homebrew's PHP uses; imagecopyresampled() is supported everywhere.)
+     */
+    protected function resize(GdImage $source, int $width, int $height, int $target): ?GdImage
+    {
+        $resized = imagecreatetruecolor($target, max(1, (int) round($height * $target / $width)));
+        if (! $resized) {
+            return null;
+        }
+
+        // Keep transparency from PNG/WebP sources.
+        imagealphablending($resized, false);
+        imagesavealpha($resized, true);
+        imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
+
+        if (! imagecopyresampled($resized, $source, 0, 0, 0, 0, imagesx($resized), imagesy($resized), $width, $height)) {
+            imagedestroy($resized);
+
+            return null;
+        }
+
+        return $resized;
     }
 
     protected function cacheKey(string $path): string

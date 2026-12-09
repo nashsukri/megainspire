@@ -47,6 +47,24 @@ class ResponsiveImagesTest extends TestCase
         $this->assertStringEndsWith('banner.jpg 1200w', $srcset);
     }
 
+    public function test_transparent_png_keeps_its_transparency(): void
+    {
+        $png = imagecreatetruecolor(1000, 500);
+        imagealphablending($png, false);
+        imagesavealpha($png, true);
+        imagefill($png, 0, 0, imagecolorallocatealpha($png, 0, 0, 0, 127));
+        imagefilledrectangle($png, 400, 200, 600, 300, imagecolorallocate($png, 255, 43, 131));
+        ob_start();
+        imagepng($png);
+        Storage::disk('public')->put('logos/mark.png', (string) ob_get_clean());
+
+        $this->assertSame([480, 960], app(ResponsiveImages::class)->generate('logos/mark.png'));
+
+        $variant = imagecreatefromwebp(Storage::disk('public')->path('logos/variants/mark-480w.webp'));
+        $this->assertSame(127, (imagecolorat($variant, 5, 5) >> 24) & 0x7F, 'corner stays fully transparent');
+        $this->assertSame(0, (imagecolorat($variant, 240, 120) >> 24) & 0x7F, 'centre stays opaque');
+    }
+
     public function test_saving_a_model_generates_variants_and_replacing_removes_old_ones(): void
     {
         $this->seed([SettingsSeeder::class, BusinessDivisionSeeder::class, HomepageSectionSeeder::class]);
