@@ -29,7 +29,8 @@ class ContactDetailsTest extends TestCase
                 ->where('contact.email', 'hello@megainspire.com.my')
                 ->where('contact.phone', '016-702 2245')
                 ->where('contact.address', '395-B (Level 1), Jalan Tok Guru, 15400 Kota Bharu, Kelantan, MALAYSIA')
-                ->where('contact.business_hours', 'Sun – Thu | 9:00am – 6:00pm'));
+                ->where('contact.business_hours', 'Sun – Thu | 9:00am – 6:00pm')
+                ->where('contact.whatsapp_url', fn (string $url) => str_starts_with($url, 'https://wa.me/60167022245?text=')));
         }
     }
 

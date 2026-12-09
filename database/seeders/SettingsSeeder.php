@@ -16,6 +16,7 @@ class SettingsSeeder extends Seeder
     public const CONTACT = [
         'email' => 'hello@megainspire.com.my',
         'phone' => '016-702 2245',
+        'whatsapp' => '+60167022245',
         'address' => '395-B (Level 1), Jalan Tok Guru, 15400 Kota Bharu, Kelantan, MALAYSIA',
         'business_hours' => 'Sun – Thu | 9:00am – 6:00pm',
     ];
@@ -37,7 +38,7 @@ class SettingsSeeder extends Seeder
             'contact' => [
                 'email' => self::CONTACT['email'],
                 'phone' => self::CONTACT['phone'],
-                'whatsapp' => null,
+                'whatsapp' => self::CONTACT['whatsapp'],
                 'whatsapp_message' => 'Hello Mega Inspire, I would like to enquire about your event solutions.',
                 'address' => self::CONTACT['address'],
                 'business_hours' => self::CONTACT['business_hours'],
