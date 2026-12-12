@@ -137,6 +137,8 @@ class Seo
             '@type' => 'Organization',
             'name' => $settings->get('company.legal_name', 'Mega Inspire Enterprise'),
             'alternateName' => $settings->get('company.brand_name', 'MEGA INSPIRE'),
+            // SSM business registration number (shown in the footer too).
+            'identifier' => $settings->get('company.registration_no'),
             'url' => config('app.url'),
             'logo' => asset('images/brand/logo-mark-512.png'),
             'slogan' => $settings->get('company.tagline'),

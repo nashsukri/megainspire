@@ -60,4 +60,10 @@ class ContactDetailsTest extends TestCase
 
         $this->assertSame('09-000 0000', app(SettingsRepository::class)->get('contact.phone'));
     }
+
+    public function test_ssm_registration_number_is_shared_and_in_structured_data(): void
+    {
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('company.registration_no', '201503331299 (002491691-K)'));
+        $this->assertStringContainsString('"identifier":"201503331299 (002491691-K)"', $this->get('/ms')->getContent());
+    }
 }

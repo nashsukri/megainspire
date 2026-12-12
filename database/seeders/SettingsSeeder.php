@@ -30,7 +30,7 @@ class SettingsSeeder extends Seeder
                 'tagline' => 'Your Integrated Event Solutions Partner',
                 'philosophy' => 'Consult. Connect. Coordinate.',
                 'pillars' => 'Events, Entertainment & Education',
-                'registration_no' => null,
+                'registration_no' => '201503331299 (002491691-K)',
                 'description' => 'Mega Inspire Enterprise is an integrated event consultancy and management agency in Malaysia, connecting clients with professional service providers across Events, Entertainment and Education.',
                 'domain' => 'https://megainspire.com.my',
                 'country' => 'Malaysia',
