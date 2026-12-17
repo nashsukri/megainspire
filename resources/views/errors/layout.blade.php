@@ -3,6 +3,22 @@
     $ms = request()->is('ms') || request()->is('ms/*');
     $home = $ms ? url('/ms') : url('/');
     $contact = $ms ? url('/ms/contact-us') : url('/contact-us');
+
+    // Technical reason for server errors, shown ONLY to a signed-in Super Admin (visitors never see it),
+    // so problems on hosting without log access can be diagnosed from the browser.
+    $diagnostic = null;
+    if (($code ?? null) === '500' && isset($exception)) {
+        try {
+            $viewer = auth()->user();
+            if ($viewer && method_exists($viewer, 'isSuperAdmin') && $viewer->isSuperAdmin()) {
+                $cause = $exception->getPrevious() ?? $exception;
+                $diagnostic = class_basename($cause).': '.\Illuminate\Support\Str::limit($cause->getMessage(), 600)
+                    ."\n".\Illuminate\Support\Str::after($cause->getFile(), base_path().DIRECTORY_SEPARATOR).':'.$cause->getLine();
+            }
+        } catch (\Throwable) {
+            $diagnostic = null;
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $ms ? 'ms' : 'en' }}">
@@ -26,6 +42,8 @@
         a.btn{display:inline-block;margin:.35rem;padding:.8rem 1.6rem;border-radius:999px;font-weight:600;text-decoration:none}
         .primary{background:#E0006F;color:#fff}.primary:hover{background:#C8005F}.ghost{border:1px solid rgba(255,255,255,.3);color:#fff}
         .ghost:hover{border-color:#FF2B83;color:#FF7FB3}a:focus-visible{outline:2px solid #FF2B83;outline-offset:3px}
+        .diag{margin:2rem 0 0;padding:1rem 1.1rem;border:1px dashed #FF2B83;border-radius:.75rem;text-align:left;font:.8rem/1.5 ui-monospace,Menlo,monospace;color:#fff;white-space:pre-wrap;word-break:break-word}
+        .diag b{display:block;font-family:Montserrat,sans-serif;color:#FF7FB3;margin-bottom:.35rem}
     </style>
 </head>
 <body>
@@ -36,6 +54,9 @@
     <p>{{ $ms ? $messageMs : $message }}</p>
     <a class="btn primary" href="{{ $home }}">{{ $ms ? 'Kembali ke Laman Utama' : 'Back to Home' }}</a>
     <a class="btn ghost" href="{{ $contact }}">{{ $ms ? 'Hubungi Kami' : 'Contact Us' }}</a>
+    @if ($diagnostic)
+        <div class="diag"><b>Super Admin only — technical reason (send this to your developer):</b>{{ $diagnostic }}</div>
+    @endif
 </main>
 </body>
 </html>
