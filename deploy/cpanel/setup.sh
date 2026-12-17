@@ -41,7 +41,7 @@ fi
 echo "PHP: $PHP_BIN ($("$PHP_BIN" -r 'echo PHP_VERSION;'))"
 
 missing=()
-for ext in pdo_mysql mbstring intl gd zip bcmath exif fileinfo openssl tokenizer xml ctype dom curl; do
+for ext in pdo_mysql mbstring intl gd zip bcmath exif fileinfo openssl tokenizer xml ctype dom curl filter libxml; do
     "$PHP_BIN" -r "exit(extension_loaded('$ext') ? 0 : 1);" || missing+=("$ext")
 done
 if ((${#missing[@]})); then

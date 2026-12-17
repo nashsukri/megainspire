@@ -14,6 +14,7 @@
 #      and makes a daily backup.
 # Progress and errors: ~/megainspire/incoming/STATUS.txt (open it in File Manager) and the *-log.txt files.
 # Roll back: create an empty file named ROLLBACK in ~/megainspire/incoming/.
+# Errors: the latest application errors are copied to ~/megainspire/incoming/last-errors.txt.
 set -uo pipefail
 
 APP_DIR="${APP_DIR:-$HOME/megainspire}"
@@ -116,6 +117,12 @@ if [[ -d "$APP_DIR/current" ]]; then
 
     "$PHP_BIN" artisan schedule:run > /dev/null 2>&1
     "$PHP_BIN" artisan queue:work --stop-when-empty --max-time=40 --tries=3 > /dev/null 2>&1
+
+    # Latest application errors, readable without digging through logs (File Manager → incoming/last-errors.txt).
+    log="$(ls -t "$APP_DIR"/shared/storage/logs/laravel*.log 2>/dev/null | head -n 1)"
+    if [[ -n "$log" && "$log" -nt "$INCOMING/last-errors.txt" ]]; then
+        { echo "Latest errors from $(basename "$log") (newest at the bottom):"; grep -A 12 '\.ERROR:' "$log" | tail -n 80; } > "$INCOMING/last-errors.txt" 2>/dev/null
+    fi
 
     stamp="$APP_DIR/shared/backups/.last-backup"
     if [[ ! -f "$stamp" || -n "$(find "$stamp" -mmin +1440 2>/dev/null)" ]] && [[ "$(date +%H)" -ge 2 ]]; then

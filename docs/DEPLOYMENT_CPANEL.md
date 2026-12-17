@@ -19,7 +19,7 @@ test suite also runs on MariaDB in CI.
 | Needed | Where in cPanel | Notes |
 |---|---|---|
 | **PHP 8.3** (or newer) | *MultiPHP Manager* or *Select PHP Version* | Set it for the domain |
-| PHP extensions: `pdo_mysql`, `mbstring`, `intl`, `gd`, `zip`, `bcmath`, `exif`, `fileinfo`, `openssl`, `curl`, `xml`, `dom`, `tokenizer`, `ctype` | *Select PHP Version → Extensions* (CloudLinux) or ask your host | The set-up checks them and tells you what is missing |
+| PHP extensions: `pdo_mysql`, `mbstring`, `intl`, `gd`, `zip`, `bcmath`, `exif`, `fileinfo`, `openssl`, `curl`, `xml`, `dom`, `tokenizer`, `ctype`, `filter` | *Select PHP Version → Extensions* (CloudLinux) or ask your host | The set-up checks them and tells you what is missing |
 | **Cron Jobs** | *Advanced → Cron Jobs* | Required — it does the work Terminal would |
 | **MySQL / MariaDB** (MySQL 8+ / MariaDB 10.6+) | *MySQL® Databases* | |
 | **SSL certificate** | *SSL/TLS Status* (AutoSSL) | Free; issued once DNS points to the host |
@@ -196,7 +196,7 @@ plus variables `DEPLOY_PATH=/home/<account>/megainspire`, `PHP_BIN=` (from `shar
 | "Set-up FAILED" | `setup-log.txt` names the missing PHP version/extension (*Select PHP Version*) |
 | "Waiting: … empty DB_DATABASE" | Fill in `megainspire/shared/.env` (A3) |
 | "FAILED: … NOT deployed" | End of `deploy-log.txt` (also saved as `failed/<file>.log.txt`); fix, then move the file back into `incoming` |
-| "500 Server Error" on the site | Newest file in `megainspire/shared/storage/logs/`; usually a `DB_*` or mail value in `.env` |
+| "500 Server Error" on the site | Open `megainspire/incoming/last-errors.txt` (the cron job copies the latest errors there every minute); usually a `DB_*` or mail value in `.env`, or a missing PHP extension |
 | "419 Page Expired" on forms | The site is opened over `http://`: enable SSL + **Force HTTPS Redirect** |
 | The old site still shows | The first deploy has not finished (`STATUS.txt`), or your host serves the domain from another folder: set *Domains → Document Root* to `megainspire/current/public` |
 | "Forbidden" on every page | Your host does not follow links for `public_html`: set the document root as above |
