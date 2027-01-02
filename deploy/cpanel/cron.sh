@@ -7,13 +7,15 @@
 # Each run:
 #   1. First time: runs setup.sh (folders, settings file, PHP 8.3 check). The current website stays
 #      online; public_html is switched only after the first successful deploy.
-#   2. Installs a release placed in ~/megainspire/incoming/ (*.tar.gz, from GitHub "Package release"):
+#   2. Fetches a newly published version from GitHub (fetch.sh), then installs a release that is in
+#      ~/megainspire/incoming/ (*.tar.gz, fetched or uploaded by hand):
 #      the release's own deploy.sh — backup, migrations, readiness check, instant switch. The first
 #      deploy also seeds the starting data. Failed deploys leave the live site unchanged.
 #   3. Applies .env edits (refreshes the settings cache), sends queued emails, runs scheduled tasks,
 #      and makes a daily backup.
 # Progress and errors: ~/megainspire/incoming/STATUS.txt (open it in File Manager) and the *-log.txt files.
 # Roll back: create an empty file named ROLLBACK in ~/megainspire/incoming/.
+# Stop fetching from GitHub: create an empty file named NO-AUTO-UPDATE there.
 # Lost phone: create a file named RESET-TWO-STEP there, containing the account's email address.
 # Errors: the latest application errors are copied to ~/megainspire/incoming/last-errors.txt.
 set -uo pipefail
@@ -78,7 +80,8 @@ if [[ -f "$INCOMING/RESET-TWO-STEP" ]]; then
     exit 0
 fi
 
-# 2. Deploy a waiting release (fully uploaded: unchanged for 1 minute; *.part files are ignored).
+# 2. Fetch a newly published version, then deploy a waiting release (fully uploaded: unchanged for 1 minute; *.part files are ignored).
+[[ -f "$KIT/deploy/cpanel/fetch.sh" ]] && bash "$KIT/deploy/cpanel/fetch.sh" > /dev/null 2>&1
 release="$(find "$INCOMING" -maxdepth 1 -type f -name '*.tar.gz' -mmin +1 -print 2>/dev/null | sort | head -n 1)"
 if [[ -n "$release" ]]; then
     name="$(basename "$release")"

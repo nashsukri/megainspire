@@ -231,7 +231,8 @@ Production `.env` template: `deploy/env.production.example` (never commit real v
 **cPanel / shared hosting:** see **[docs/DEPLOYMENT_CPANEL.md](docs/DEPLOYMENT_CPANEL.md)**. GitHub Actions
 **Package release** builds a ready-to-upload archive (no Node.js or Composer needed on the host);
 `deploy/cpanel/setup.sh` prepares the account once and `deploy/cpanel/update.sh` installs each release with
-the same zero-downtime steps. Works with MySQL/MariaDB (tested in CI) as well as PostgreSQL.
+the same zero-downtime steps. Run **Package release** with *go_live* ticked and the server fetches and installs the
+version by itself (`deploy/cpanel/fetch.sh`). Works with MySQL/MariaDB (tested in CI) as well as PostgreSQL.
 
 ## Security & PDPA notes
 

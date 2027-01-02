@@ -131,17 +131,25 @@ renamed to `public_html.before-megainspire-<date>` (kept, not deleted).
 
 ### Updating later (Part A)
 
+**From GitHub, without cPanel:** GitHub → Actions → **Package release** → Run workflow (branch `main`) with
+*go_live* ticked. It runs the tests, builds the release and publishes it under the repository's *Releases*. The cron
+job looks there every 5 minutes, downloads a new version, compares its checksum and installs it: live about 10 minutes
+after the workflow finishes. The database is backed up first; the last 5 versions are kept.
+
+- `megainspire/incoming/fetch-log.txt` says what the last look at GitHub found; `STATUS.txt` says **LIVE: …** when
+  the version is installed.
+- **To stop it**, create an empty file named `NO-AUTO-UPDATE` in `megainspire/incoming`; delete it to start again.
+- Each version is fetched once, so a rollback stays rolled back until a newer version is published.
+- It needs no password while the repository is public. If it becomes private, the server finds nothing and the site
+  stays as it is: upload by hand, or extend `fetch.sh` with a read-only GitHub token.
+- Whoever can run the workflow can change the live site: keep two-factor authentication on for every GitHub account
+  with write access.
+
+**By hand (always works):**
+
 1. GitHub → Actions → **Package release** → Run workflow → download + unzip.
 2. *File Manager* → **Upload** the new `.tar.gz` directly into `megainspire/incoming`.
-3. Watch `STATUS.txt`: **LIVE: …** within a few minutes. The database is backed up first; the last 5
-   versions are kept.
-
-**One-click updates from GitHub (optional):** create an FTP account (*cPanel → FTP Accounts*) whose
-**Directory** is `megainspire/incoming`. In GitHub → *Settings → Environments → production* add the
-secrets `CPANEL_FTP_HOST` (your server's host name — the one in your hosting welcome email, which the FTP
-certificate matches), `CPANEL_FTP_USER` (e.g. `deploy@megainspire.com.my`) and `CPANEL_FTP_PASSWORD`,
-and add yourself as a required reviewer. Then **Package release → Run workflow** with
-*upload_to_cpanel* ticked builds, waits for your approval, uploads, and the cron job installs it.
+3. Watch `STATUS.txt`: **LIVE: …** within a few minutes.
 
 **Rolling back:** *File Manager* → `megainspire/incoming` → **+ File** → name it `ROLLBACK` (empty). The
 next minute the previous version is live again (`STATUS.txt` confirms; allow up to 2 minutes for every

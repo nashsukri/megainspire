@@ -5,16 +5,16 @@ name: Package release
 # "megainspire-release" from the run's Artifacts. Install/update it with deploy/cpanel/update.sh
 # (see docs/DEPLOYMENT_CPANEL.md).
 #
-# Optional upload (hosting without Terminal): tick "upload_to_cpanel". Needs, in Settings → Environments →
-# production (add required reviewers there so uploads need approval): secrets CPANEL_FTP_HOST (your
-# server's host name, which its FTPS certificate matches), CPANEL_FTP_USER and CPANEL_FTP_PASSWORD of an
-# FTP account whose directory is megainspire/incoming.
+# Going live without uploading: tick "go_live" (branch main only). The release is then published under the
+# repository's Releases, where the server's cron job finds it (deploy/cpanel/fetch.sh), checks its
+# checksum and installs it. Anyone who can run this workflow can update the live site. Add a required
+# reviewer in Settings → Environments → production if each one should wait for approval.
 
 on:
   workflow_dispatch:
     inputs:
-      upload_to_cpanel:
-        description: 'Also upload it to cPanel over FTPS (megainspire/incoming; the cron job installs it within minutes)'
+      go_live:
+        description: 'Publish it, so the live site installs it within about 10 minutes (branch main only)'
         type: boolean
         default: false
   push:
@@ -72,25 +72,26 @@ jobs:
           retention-days: 30
 
 
-  upload:
+  publish:
     needs: build
-    if: ${{ inputs.upload_to_cpanel }}
+    if: ${{ inputs.go_live && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment:
       name: production
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: megainspire-release
 
-      - name: Upload to cPanel (FTPS)
+      - name: Publish the release for the server to fetch
         env:
-          FTP_HOST: ${{ secrets.CPANEL_FTP_HOST }}
-          FTP_USER: ${{ secrets.CPANEL_FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           file=$(ls megainspire-release-*.tar.gz)
-          # Upload as .part, then rename: the cron job never picks up a half-uploaded file.
-          curl --fail --show-error --silent --ssl-reqd --netrc-file <(printf 'machine %s login %s password %s\n' "$FTP_HOST" "$FTP_USER" "$FTP_PASSWORD") \
-            -T "$file" "ftp://$FTP_HOST/$file.part" -Q "-RNFR $file.part" -Q "-RNTO $file"
-          echo "Uploaded $file — it goes live within a few minutes; check megainspire/incoming/STATUS.txt."
+          sha256sum "$file" > release.txt
+          # The release becomes visible only once both files are uploaded.
+          gh release create "live-$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}" "$file" release.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Live version ${GITHUB_SHA::7}" --notes "Installed by the live site's cron job (deploy/cpanel/fetch.sh)."
