@@ -23,9 +23,7 @@ class ListExpenses extends ListRecords
     {
         return [
             CreateAction::make()->label('Add expense')->icon(Heroicon::OutlinedPlus)
-                ->url(fn () => $this->addUrl())
-                // Phones get the floating button instead (filament.expenses.add-button).
-                ->extraAttributes(['class' => 'mi-expense-add-desktop']),
+                ->url(fn () => $this->addUrl()),
             Action::make('export')->label('Download CSV')->icon(Heroicon::OutlinedArrowDownTray)->color('gray')
                 ->action(function () {
                     $query = $this->getFilteredSortedTableQuery();

@@ -1,0 +1,569 @@
+/*
+ * InspireONE on phones: bottom bar, "add" sheet, card lists and compact pages.
+ * Plain CSS on top of Filament's stylesheet (its rules sit in cascade layers, so these win).
+ * --mi-* follow the brand guideline; the light/dark switch is Filament's `.dark` class.
+ */
+:root {
+    --mi-bar: 4rem;
+    --mi-safe: env(safe-area-inset-bottom, 0px);
+    --mi-surface: #fff;
+    --mi-line: #e4e4e7;
+    --mi-text: #18181b;
+    --mi-muted: #52525b;
+    --mi-accent: #c8005f;
+    --mi-tint: #fff1f6;
+}
+
+.dark {
+    --mi-surface: #18181b;
+    --mi-line: #3f3f46;
+    --mi-text: #fafafa;
+    --mi-muted: #a1a1aa;
+    --mi-accent: #ff7fb3;
+    --mi-tint: #2a1520;
+}
+
+/* Filament's palest text and dark-mode pink are below the 4.5:1 contrast of WCAG AA. */
+.fi-ta-placeholder,
+.fi-in-placeholder {
+    color: var(--mi-muted);
+}
+
+.dark .fi-ta-table-stacked-header-cell .fi-input-wrp-label {
+    color: var(--mi-text);
+}
+
+.dark :is(.fi-tabs-item.fi-active .fi-tabs-item-label, .filepond--label-action) {
+    color: var(--mi-accent);
+}
+
+/* Home: what is waiting, and shortcuts ------------------------------------------------ */
+.mi-start {
+    display: grid;
+    gap: 1rem;
+}
+
+.mi-card {
+    padding: 1.25rem;
+    border: 1px solid var(--mi-line);
+    border-radius: 1rem;
+    background: var(--mi-surface);
+    color: var(--mi-text);
+}
+
+.mi-card h2,
+.mi-sheet h2 {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.mi-waiting {
+    margin-top: 0.5rem;
+}
+
+.mi-waiting li + li {
+    border-top: 1px solid var(--mi-line);
+}
+
+.mi-waiting a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    font-size: 0.9375rem;
+}
+
+.mi-waiting a span {
+    flex: 1;
+}
+
+.mi-waiting strong {
+    min-width: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: #e0006f;
+    color: #fff;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.mi-waiting svg,
+.mi-done svg {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    color: var(--mi-muted);
+}
+
+.mi-done {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+    color: var(--mi-muted);
+    font-size: 0.9375rem;
+}
+
+.mi-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+}
+
+.mi-actions a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 0.5rem 0.25rem;
+    border-radius: 0.75rem;
+    color: var(--mi-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.mi-actions-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background: var(--mi-tint);
+    color: var(--mi-accent);
+}
+
+.mi-actions-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+@media (hover: hover) {
+    .mi-actions a:hover,
+    .mi-waiting a:hover span {
+        color: var(--mi-accent);
+    }
+}
+
+@media (min-width: 64rem) {
+    .mi-start {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .mi-bar,
+    .mi-sheet {
+        display: none;
+    }
+}
+
+:is(.mi-bar, .mi-sheet, .mi-start) :is(a, button):focus-visible {
+    outline: 3px solid var(--mi-accent);
+    outline-offset: -3px;
+    border-radius: 0.75rem;
+}
+
+/* Bottom bar and "add" sheet (until the side menu appears at 64rem) -------------------- */
+@media (max-width: 63.99rem) {
+    .mi-bar {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 20;
+        display: flex;
+        height: calc(var(--mi-bar) + var(--mi-safe));
+        padding-bottom: var(--mi-safe);
+        border-top: 1px solid var(--mi-line);
+        background: var(--mi-surface);
+    }
+
+    .mi-bar-item {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        min-width: 0;
+        color: var(--mi-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .mi-bar-item svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .mi-bar-item[aria-current] {
+        color: var(--mi-accent);
+        font-weight: 700;
+    }
+
+    .mi-bar-item[aria-current]::before {
+        position: absolute;
+        top: -1px;
+        width: 2rem;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background: var(--mi-accent);
+        content: '';
+    }
+
+    .mi-bar-badge {
+        position: absolute;
+        top: 0.3rem;
+        left: calc(50% + 0.35rem);
+        min-width: 1.125rem;
+        padding: 0 0.25rem;
+        border-radius: 999px;
+        background: #e0006f;
+        color: #fff;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        line-height: 1.125rem;
+        text-align: center;
+    }
+
+    .mi-bar-plus {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 1.75rem;
+        margin-block: -0.125rem;
+        border-radius: 999px;
+        background: #e0006f;
+        color: #fff;
+    }
+
+    .mi-sheet {
+        width: 100%;
+        max-width: 34rem;
+        margin: auto auto 0;
+        border: 0;
+        border-radius: 1.25rem 1.25rem 0 0;
+        background: var(--mi-surface);
+        color: var(--mi-text);
+    }
+
+    .mi-sheet::backdrop {
+        background: rgb(0 0 0 / 0.5);
+    }
+
+    .mi-sheet-body {
+        padding: 1.25rem 1.25rem calc(1.5rem + var(--mi-safe));
+    }
+
+    .mi-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .mi-sheet-close {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin: -0.5rem -0.75rem -0.5rem 0;
+    }
+
+    .mi-sheet-close svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    /* The bar has its own Menu button; pages without the bar (forms) keep the one at the top. */
+    body:has(.mi-bar) .fi-topbar-open-sidebar-btn {
+        display: none;
+    }
+
+    body:has(.mi-bar) .fi-main {
+        padding-bottom: calc(var(--mi-bar) + var(--mi-safe) + 1rem);
+    }
+
+    .fi-sc-actions.fi-sticky .fi-ac {
+        padding-bottom: calc(1rem + var(--mi-safe));
+    }
+
+    .fi-topbar,
+    .fi-main {
+        padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+    }
+
+    .fi-sidebar-item-btn,
+    .fi-sidebar-group-btn {
+        min-height: 2.75rem;
+    }
+
+    .fi-sidebar-nav-groups {
+        gap: 0.25rem;
+    }
+
+    .fi-sidebar-group-label {
+        color: var(--mi-text);
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+}
+
+/* Phones ------------------------------------------------------------------------------ */
+@media (max-width: 39.99rem) {
+    /* iPhones zoom into the page when a focused field's text is smaller than 16px. */
+    .fi-body :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+        font-size: 16px !important;
+    }
+
+    .fi-page-content,
+    .fi-page-header-main-ctn {
+        gap: 1rem;
+    }
+
+    .fi-page-header-main-ctn {
+        padding-block: 1rem;
+    }
+
+    .fi-header {
+        gap: 0.75rem;
+    }
+
+    .fi-header-heading {
+        font-size: 1.375rem;
+        line-height: 1.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .fi-header-subheading {
+        margin-top: 0.125rem;
+        font-size: 0.9375rem;
+        line-height: 1.375rem;
+    }
+
+    /* Page buttons share rows evenly instead of ending raggedly. */
+    .fi-header-actions-ctn,
+    .fi-header-actions-ctn > .fi-ac {
+        width: 100%;
+    }
+
+    .fi-header-actions-ctn > .fi-ac {
+        gap: 0.5rem;
+    }
+
+    .fi-header-actions-ctn > .fi-ac > .fi-btn {
+        flex: 1 1 40%;
+        min-height: 2.75rem;
+    }
+
+    .mi-contact .fi-ac > .fi-btn {
+        flex: 1;
+        min-height: 2.75rem;
+        padding-inline: 0.5rem;
+    }
+
+    /* Figures: two per row, small enough for six-figure totals. */
+    .fi-wi-stats-overview-stat {
+        padding: 0.875rem 1rem;
+    }
+
+    .fi-wi-stats-overview-stat-value {
+        font-size: 1.125rem;
+        line-height: 1.625rem;
+    }
+
+    .fi-wi-stats-overview-stat-label {
+        line-height: 1.25rem;
+    }
+
+    .fi-wi-stats-overview-stat-label-ctn > svg {
+        display: none;
+    }
+
+    .fi-wi-stats-overview .fi-grid {
+        gap: 0.75rem;
+    }
+
+    /* Lists: the search box uses the full width. */
+    .fi-ta-header-toolbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .fi-ta-header-toolbar > .fi-ta-actions:not(:has(*)) {
+        display: none;
+    }
+
+    .fi-ta-header-toolbar > div:has(> .fi-ta-search-field) {
+        flex: 1 1 14rem;
+        margin: 0;
+    }
+
+    .fi-ta-search-field {
+        flex: 1;
+    }
+
+    /* Each record is a card: its name as the heading, then "label  value" lines. */
+    .fi-ta-table-stacked-on-mobile > thead .fi-ta-table-stacked-header-cell {
+        padding-block: 0.5rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.875rem 1rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell:has(> .fi-ta-cell-label) {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        align-items: baseline;
+        gap: 0.75rem;
+        padding: 0;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell:has(> .fi-ta-cell-content .fi-ta-icon),
+    .fi-in-entry:has(> .fi-in-entry-label-col .fi-in-entry-label):has(.fi-in-icon) {
+        align-items: center;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell-label {
+        padding: 0;
+        color: var(--mi-muted);
+        font-size: 0.8125rem;
+        font-weight: 400;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell-content {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell:is(.fi-ta-cell-full-name, .fi-ta-cell-name, .fi-ta-cell-title, .fi-ta-cell-subject):has(> .fi-ta-cell-label) {
+        display: block;
+        order: -1;
+        margin-bottom: 0.25rem;
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell:is(.fi-ta-cell-full-name, .fi-ta-cell-name, .fi-ta-cell-title, .fi-ta-cell-subject) {
+        > .fi-ta-cell-label {
+            display: none;
+        }
+
+        .fi-ta-text-item {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+    }
+
+    .fi-ta-table-stacked-on-mobile .fi-ta-cell:has(> .fi-ta-actions) {
+        padding: 0.25rem 0 0;
+    }
+
+    .fi-ta-row .fi-ta-actions .fi-link,
+    .fi-ta-record .fi-ta-actions .fi-link {
+        min-height: 2.5rem;
+        padding-inline-end: 0.5rem;
+
+        > * {
+            align-self: center;
+        }
+    }
+
+    /* Detail pages: "label  value" on one line; long texts keep the full width. */
+    .fi-section:not(.fi-section-not-contained):not(.fi-aside) {
+        > .fi-section-header {
+            padding: 0.875rem 1rem;
+        }
+
+        > .fi-section-content-ctn > .fi-section-content {
+            padding: 1rem;
+        }
+    }
+
+    .fi-section-content:is(.fi-sc, :has(> .fi-sc)):has(.fi-in-entry),
+    .fi-section-content .fi-sc:has(.fi-in-entry) {
+        row-gap: 0.625rem;
+    }
+
+    .fi-in-entry:has(> .fi-in-entry-label-col .fi-in-entry-label):not(:has(.fi-prose, .whitespace-pre-line)) {
+        grid-template-columns: 8rem minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .fi-in-entry-label {
+        line-height: 1.5rem;
+        color: var(--mi-muted);
+        font-weight: 400;
+    }
+
+    .fi-in-entry-content {
+        overflow-wrap: anywhere;
+    }
+
+    /* Three page buttons: the first on its own row, the other two side by side. */
+    .fi-header-actions-ctn > .fi-ac > .fi-btn:first-child:nth-last-child(3) {
+        flex-basis: 100%;
+    }
+
+    /* Forms: one row with Save as the wide button. */
+    .fi-sc-actions .fi-ac:has(> .fi-btn[type='submit']) {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+
+        > .fi-btn {
+            min-height: 2.75rem;
+        }
+
+        > .fi-btn[type='submit'] {
+            flex: 1;
+        }
+
+/* Three buttons don't fit: "… & add another" stays, Cancel gives way to the phone's Back. */
+        &:has(> .fi-btn[wire\:click*='createAnother']) > .fi-btn[x-on\:click*='history.back'] {
+            display: none;
+        }
+    }
+}
+
+/* Text typed with line breaks (inquiry requirements, messages) keeps them. */
+.whitespace-pre-line {
+    white-space: pre-line;
+}
+
+/* Bills & Commitments: what is due next among the bills that are not monthly. */
+.mi-upcoming a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.mi-upcoming li + li {
+    border-top: 1px solid var(--mi-line);
+}
+
+.mi-upcoming a:is(:hover, :focus-visible) strong:first-child {
+    text-decoration: underline;
+}
+
+.mi-upcoming strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.mi-upcoming a > strong {
+    white-space: nowrap;
+}
+
+.mi-upcoming small {
+    display: block;
+    color: var(--mi-muted);
+    font-size: 0.8125rem;
+}

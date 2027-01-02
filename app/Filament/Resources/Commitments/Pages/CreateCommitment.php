@@ -14,7 +14,7 @@ class CreateCommitment extends CreateRecord
 {
     protected static string $resource = CommitmentResource::class;
 
-    protected static ?string $title = 'Add monthly commitment';
+    protected static ?string $title = 'Add bill';
 
     public static bool $formActionsAreSticky = true;
 
@@ -49,11 +49,11 @@ class CreateCommitment extends CreateRecord
 
     protected function getRedirectUrl(): string
     {
-        return CommitmentResource::getUrl('index');
+        return CommitmentResource::savedUrl($this->getRecord());
     }
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return 'Commitment saved';
+        return 'Bill saved';
     }
 }

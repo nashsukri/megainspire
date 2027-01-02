@@ -23,9 +23,9 @@ class BusinessOverview extends StatsOverviewWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected function getColumns(): int
+    protected function getColumns(): array
     {
-        return 4;
+        return ['default' => 2, 'lg' => 4];
     }
 
     protected function getStats(): array

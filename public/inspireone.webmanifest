@@ -1,8 +1,8 @@
 {
-    "name": "InspireONE Expenses",
-    "short_name": "Expenses",
-    "id": "/admin/expenses",
-    "start_url": "/admin/expenses",
+    "name": "InspireONE",
+    "short_name": "InspireONE",
+    "id": "/admin",
+    "start_url": "/admin",
     "scope": "/admin",
     "display": "standalone",
     "background_color": "#ffffff",
@@ -11,5 +11,9 @@
         { "src": "/images/brand/logo-mark-512.png", "sizes": "512x512", "type": "image/png" },
         { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
     ],
-    "shortcuts": [{ "name": "Add expense", "url": "/admin/expenses/create" }]
+    "shortcuts": [
+        { "name": "Add expense", "url": "/admin/expenses/create" },
+        { "name": "Bills", "url": "/admin/commitments" },
+        { "name": "Inquiries", "url": "/admin/inquiries" }
+    ]
 }

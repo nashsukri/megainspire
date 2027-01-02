@@ -4,6 +4,7 @@ namespace App\Modules\Expenses\Models;
 
 use App\Models\User;
 use App\Modules\Expenses\Concerns\PersonalOrCompany;
+use App\Modules\Expenses\Enums\BillFrequency;
 use App\Modules\Expenses\Enums\CommitmentStatus;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
@@ -34,12 +35,12 @@ class Commitment extends Model
     public const PERSONAL = 0;
 
     protected $fillable = [
-        'name', 'category', 'merchant', 'amount', 'due_day', 'payment_method', 'paid_personally', 'starts_on', 'ends_on', 'notes',
+        'name', 'category', 'merchant', 'amount', 'every_months', 'due_day', 'payment_method', 'paid_personally', 'starts_on', 'ends_on', 'notes',
     ];
 
     protected $attributes = [
         'currency' => 'MYR', 'company_id' => null, 'split_company_id' => null, 'split_type' => null,
-        'paid_personally' => false, 'ends_on' => null,
+        'paid_personally' => false, 'ends_on' => null, 'every_months' => 1,
     ];
 
     protected function casts(): array
@@ -50,6 +51,7 @@ class Commitment extends Model
             'split_type' => SplitType::class,
             'paid_personally' => 'boolean',
             'amount' => 'decimal:2',
+            'every_months' => BillFrequency::class,
             'due_day' => 'integer',
             'starts_on' => 'date',
             'ends_on' => 'date',
@@ -85,8 +87,23 @@ class Commitment extends Model
 
         $query->whereDate('starts_on', '<=', $month->endOfMonth())
             ->where(fn (Builder $q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', $month->startOfMonth()))
+            ->where(fn (Builder $q) => $q->where('every_months', BillFrequency::Monthly)
+                ->orWhere(fn (Builder $rare) => self::whereFallsIn($rare, $month->month)))
             ->where(fn (Builder $q) => $q->whereNull('commitments.company_id')
                 ->orWhereHas('company', $active)->orWhereHas('splitCompany', $active));
+    }
+
+    /** Every frequency divides a year, so the calendar month of the first payment decides. */
+    private static function whereFallsIn(Builder $query, int $month): void
+    {
+        foreach ([BillFrequency::Quarterly, BillFrequency::HalfYearly, BillFrequency::Yearly] as $frequency) {
+            $query->orWhere(fn (Builder $q) => $q->where('every_months', $frequency)
+                ->where(function (Builder $starts) use ($frequency, $month): void {
+                    for ($start = ($month - 1) % $frequency->value + 1; $start <= 12; $start += $frequency->value) {
+                        $starts->orWhereMonth('starts_on', $start);
+                    }
+                }));
+        }
     }
 
     public function isManagedBy(User $user): bool
@@ -99,7 +116,8 @@ class Commitment extends Model
     public function isActiveIn(CarbonImmutable $month): bool
     {
         return $this->starts_on->lte($month->endOfMonth())
-            && ($this->ends_on === null || $this->ends_on->gte($month->startOfMonth()));
+            && ($this->ends_on === null || $this->ends_on->gte($month->startOfMonth()))
+            && $this->monthsSinceStart($month) % $this->every_months->value === 0;
     }
 
     /** Day 31 falls on the last day of a shorter month. */
@@ -108,10 +126,15 @@ class Commitment extends Model
         return $month->startOfMonth()->setDay(min($this->due_day, $month->daysInMonth));
     }
 
-    /** 1 for the first month, 2 for the next one … */
+    /** 1 for the first payment, 2 for the next one … */
     public function numberIn(CarbonImmutable $month): int
     {
-        return ($month->year - $this->starts_on->year) * 12 + $month->month - $this->starts_on->month + 1;
+        return intdiv($this->monthsSinceStart($month), $this->every_months->value) + 1;
+    }
+
+    private function monthsSinceStart(CarbonImmutable $month): int
+    {
+        return ($month->year - $this->starts_on->year) * 12 + $month->month - $this->starts_on->month;
     }
 
     /** How many payments there are in all, when the commitment has an end (instalments, contracts). */
@@ -192,6 +215,21 @@ class Commitment extends Model
             $this->dueIn($month)->isBefore(today()) => CommitmentStatus::Overdue,
             default => CommitmentStatus::Due,
         };
+    }
+
+    /** The first month from now on that still has to be paid (by this payer). */
+    public function nextUnpaidMonth(?int $payer = null): ?CarbonImmutable
+    {
+        $month = CarbonImmutable::today()->startOfMonth()->max($this->starts_on->toImmutable()->startOfMonth());
+        // Three rounds: two for companies taking turns, and one for a payment made in advance.
+        for ($i = 0; $i < 3 * $this->every_months->value; $i++, $month = $month->addMonth()) {
+            $unpaid = $this->isActiveIn($month) ? $this->unpaidIn($month) : [];
+            if ($payer === null ? $unpaid !== [] : isset($unpaid[$payer])) {
+                return $month;
+            }
+        }
+
+        return null;
     }
 
     /** @return list<CarbonImmutable> months before this one that were not paid (by this payer), oldest first */

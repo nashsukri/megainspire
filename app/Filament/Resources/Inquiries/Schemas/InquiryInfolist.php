@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Inquiries\Schemas;
 
+use App\Filament\Support\ContactButtons;
 use App\Modules\Core\Models\Document;
 use App\Modules\Crm\Models\Inquiry;
 use Filament\Infolists\Components\IconEntry;
@@ -18,6 +19,7 @@ final class InquiryInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
+            ContactButtons::make(),
             Group::make()->columnSpan(2)->schema([
                 Section::make('Requirement')->columns(2)->schema([
                     TextEntry::make('division.name')->label('Division')->placeholder('—'),

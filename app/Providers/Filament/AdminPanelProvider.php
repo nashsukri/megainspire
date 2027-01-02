@@ -5,21 +5,16 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\Login;
 use App\Filament\Resources\CmsPages\CmsPageResource;
 use App\Filament\Resources\CmsPages\Pages\EditCmsPage;
-use App\Filament\Resources\Commitments\Pages\CreateCommitment;
-use App\Filament\Resources\Commitments\Pages\EditCommitment;
-use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Expenses\Pages\CreateExpense;
-use App\Filament\Resources\Expenses\Pages\EditExpense;
-use App\Filament\Resources\Expenses\Pages\ListExpenses;
-use App\Filament\Resources\Expenses\Pages\ViewExpense;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Partners\Pages\ListPartners;
 use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Filament\Support\PhoneMenu;
 use App\Http\Middleware\RequireTwoStepLogin;
 use App\Modules\Cms\Models\CmsPage;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -30,11 +25,12 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
+use Filament\Pages\BasePage;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -77,6 +73,12 @@ class AdminPanelProvider extends PanelProvider
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->favicon(asset('favicon.svg'))
             ->sidebarCollapsibleOnDesktop()
+            ->bootUsing(function (): void {
+                // Phones: a list shows one card per record instead of a table that scrolls sideways.
+                Table::configureUsing(fn (Table $table) => $table->stackedOnMobile());
+                // Long forms: Save stays on screen.
+                BasePage::stickyFormActions();
+            })
             ->databaseNotifications()
             // Every model shown in InspireONE must have a policy; missing ones fail closed.
             ->strictAuthorization()
@@ -112,20 +114,11 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            // Lets phones add the expense tracker to the home screen, opening straight on the expense list.
-            ->renderHook(
-                PanelsRenderHook::HEAD_END,
-                fn () => view('filament.expenses.head'),
-                scopes: [
-                    ListExpenses::class, CreateExpense::class, EditExpense::class, ViewExpense::class,
-                    ListCommitments::class, CreateCommitment::class, EditCommitment::class,
-                ],
-            )
-            ->renderHook(PanelsRenderHook::PAGE_END, fn () => view('filament.expenses.add-button'), scopes: [ListExpenses::class, ListCommitments::class])
+            // Phones: bottom bar, home-screen app and phone layout (resources/views/filament/phone, public/css/inspireone.css).
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.phone.head'))
+            ->renderHook(PanelsRenderHook::LAYOUT_END, fn (array $scopes) => PhoneMenu::isShownOn($scopes) ? view('filament.phone.bar') : '')
+            ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.phone.menu-groups'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

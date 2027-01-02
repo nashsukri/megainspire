@@ -393,20 +393,6 @@ class ExpensesTest extends TestCase
         $this->actingAs($this->staff)->get('/admin/companies')->assertForbidden();
     }
 
-    public function test_phone_home_screen_manifest_and_add_button_are_on_the_expense_list(): void
-    {
-        $this->actingAs($this->owner);
-        $this->get('/admin/expenses')->assertOk()->assertSee('expenses.webmanifest')->assertSee('mi-expense-add');
-        $this->get('/admin')->assertOk()->assertDontSee('expenses.webmanifest');
-
-        $manifest = json_decode((string) file_get_contents(public_path('expenses.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
-        $this->get($manifest['start_url'])->assertOk();
-        $this->get($manifest['shortcuts'][0]['url'])->assertOk();
-        foreach ($manifest['icons'] as $icon) {
-            $this->assertFileExists(public_path($icon['src']));
-        }
-    }
-
     public function test_migration_gives_a_live_site_the_new_permissions_without_touching_custom_roles(): void
     {
         $migration = require database_path('migrations/2027_01_02_100000_create_expense_tables.php');

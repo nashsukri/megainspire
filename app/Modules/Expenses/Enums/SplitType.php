@@ -4,7 +4,7 @@ namespace App\Modules\Expenses\Enums;
 
 use Filament\Support\Contracts\HasLabel;
 
-/** How two companies share a monthly commitment. */
+/** How two companies share a commitment. */
 enum SplitType: string implements HasLabel
 {
     case Half = 'half';
@@ -13,8 +13,8 @@ enum SplitType: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Half => 'Half each, every month',
-            self::Turns => 'Take turns, month by month',
+            self::Half => 'Half each, every time',
+            self::Turns => 'Take turns',
         };
     }
 }

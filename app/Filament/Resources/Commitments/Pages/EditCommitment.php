@@ -17,7 +17,7 @@ class EditCommitment extends EditRecord
 
     public function getTitle(): string
     {
-        return 'Edit monthly commitment';
+        return 'Edit bill';
     }
 
     protected function getHeaderActions(): array
@@ -39,6 +39,6 @@ class EditCommitment extends EditRecord
 
     protected function getRedirectUrl(): string
     {
-        return CommitmentResource::getUrl('index');
+        return CommitmentResource::savedUrl($this->getRecord());
     }
 }

@@ -128,6 +128,17 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 
 - [x] Instalments (number of payments, "payment 2 of 6") and commitments shared by two companies, half each or in turns (`SplitType`, `Commitment::payersIn/unpaidIn`); own-money default; Stock & materials category
 
+- [x] Bill reminders (`inspireone:bill-reminders`, scheduled from 8 am; `SendBillReminders`, `UnpaidBill`, `BillsToPay`): email and bell, own setting under *Bills & Commitments → Reminders*; bill names stay out of the queue, subjects and alerts; `BillRemindersTest`
+
+- [x] Bills every 3 months, 6 months or year (`BillFrequency`, `commitments.every_months`), *Coming up* list (`UpcomingBills`), extra reminder 30 days before half-yearly and yearly bills; section renamed *Bills & Commitments*; `BillFrequencyTest`
+
+## InspireONE on phones (client request, Jan 2027)
+- [x] Bottom bar, *Add* sheet and menu with one unfolded group (`PhoneMenu`, `resources/views/filament/phone`), home screen with *Waiting for you* and *Shortcuts* (`StartHere`, `Dashboard`)
+- [x] Every list as cards on phones, compact detail pages, fixed Save bar, two figures per row (`public/css/inspireone.css`)
+- [x] Call, WhatsApp and Email on inquiries, partners, customers and contact messages (`ContactButtons`)
+- [x] Home-screen app for all of InspireONE (`public/inspireone.webmanifest`) replaces the expenses-only one and its floating button
+- [x] `PhoneLayoutTest`; browser check at 390 px and 320 px, tablet, desktop and dark mode; axe (WCAG 2.1 AA) on home, inquiries, an inquiry, expenses and add expense
+
 ## Status summary (end of Step 12)
 - Steps 0–12 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
 - 167 PHP tests and 4 JavaScript tests passing locally on PostgreSQL. CI is defined and its steps pass from a clean clone, but it has not run on GitHub yet (no Git remote configured).
@@ -193,4 +204,4 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Security (2027-01-02):** updated every dependency with a published advisory, within the existing version ranges and for PHP 8.3; most important: Livewire 4.4.11 → 4.4.14 (critical remote code execution, GHSA-cj62-77f8-5j8p), Laravel 13.50, Symfony 7.4.28. `composer audit` and the CI npm audit are clean; the full suite passes on PostgreSQL and MariaDB. Only the lock files changed, so the update can also go live without the expense tracker.
 - **Added (security):** two-step login with an authenticator app and recovery codes (Filament's own, no outside service). Compulsory for Super Admins through `RequireTwoStepLogin`, also on `admin/files/*`; optional for other staff. Reset by another Super Admin (`ResetTwoStepLogin`), with `inspireone:reset-two-step`, or with a `RESET-TWO-STEP` file on cPanel. Switching it on or off is audited; `App\Filament\Auth\Login` clears a wrong code (`tests/Feature/Auth/TwoStepLoginTest.php`).
 - **Fixed (live site, cPanel):** `/sitemap.xml` returned 500 where PHP's `short_open_tag` is on, because `<?xml` in the Blade view was read as PHP. The controller now adds that line; a test keeps `<?` out of the views.
-- **Known gap (expenses):** MYR only; no offline entry, budgets or income. Commitments are monthly only (no quarterly/yearly bills), are shared by two companies at most, in equal halves, and send no reminder messages.
+- **Known gap (expenses):** MYR only; no offline entry, budgets or income. Bills are shared by two companies at most, in equal halves. Reminders go by email and the bell only (no WhatsApp, SMS or phone alerts).

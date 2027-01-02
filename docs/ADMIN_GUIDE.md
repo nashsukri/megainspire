@@ -21,7 +21,18 @@ action itself.
   **Reset two-step login**. If there is nobody else, see *Locked out* in `docs/DEPLOYMENT_CPANEL.md`.
 - You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
 
+## On your phone
+- **Bottom bar:** Home, your two main lists, **Add** (new expense, pay a bill, new customer …) and **Menu**. In the menu,
+  tap a group to unfold it. You only see what your role may open.
+- **Forms** show **Save** at the bottom of the screen instead of the bar.
+- **Lists** show one card per record. Inquiries, partners, customers and contact messages have **Call**, **WhatsApp** and
+  **Email** buttons when you open them.
+- **Keep it on your home screen:** open InspireONE in the phone's browser and choose **Add to Home Screen** (iPhone:
+  Share menu; Android: browser menu). It needs an internet connection.
+
 ## Dashboard
+**Waiting for you** lists work that needs attention; tap a line to open it. **Shortcuts** start the most common tasks.
+
 
 This shows new inquiries, pending partner applications, upcoming events and recent activity. Each card only
 includes records you're allowed to see.
@@ -84,10 +95,9 @@ Partner applications arrive as **Pending Review**.
 Only Super Admins see this section. To let somebody else use it, a Super Admin adds the expense permissions to that
 person's role under *Settings → Roles*, then adds the person to a company.
 
-Made for phones. To keep it on your home screen, open **Expenses** in the phone's browser and choose **Add to Home
-Screen** (iPhone: Share menu; Android: browser menu). It needs an internet connection.
+Made for phones: see *On your phone* above for the bottom bar and the home-screen shortcut.
 
-- **Add an expense:** tap the pink **+**, enter the amount, choose **Personal** or a company, pick a category and take
+- **Add an expense:** tap **Add** in the bottom bar, then **Add expense**; enter the amount, choose **Personal** or a company, pick a category and take
   a photo of the receipt. *Save & add another* keeps the date and company, for a pile of receipts.
 - **Who sees what:** personal expenses are visible only to you, not even to Super Admins. Company expenses are visible
   to you and that company's managers.
@@ -98,12 +108,19 @@ Screen** (iPhone: Share menu; Android: browser menu). It needs an internet conne
 - **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
   by category and company is under the list.
 - **Download CSV** saves the expenses currently listed, for Excel or your accountant.
-- **Monthly commitments:** add each bill that returns every month (premises rental, electricity, telephone, loans) once
+- **Bills & Commitments:** add each bill that returns (premises rental, electricity, telephone, loans, insurance) once
   per company, with its usual amount and due day. The list shows every month as *Paid*, *Due* or *Overdue*. Tap **Pay**,
   enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
   month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
   bills that are overdue or due within three days. When a contract finishes, set its end date.
-  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of monthly payments**. The list shows
+  - *How often:* choose every month, 3 months, 6 months or year. For road tax, insurance, SSM or domain renewals, enter
+    the next due date; the bill then shows only in the months it is due. **Coming up**, under the list, shows the next
+    date of every bill that isn't monthly.
+  - *Reminders:* InspireONE emails you 3 days before a bill is due, on the day, the day after, and then every Monday
+    until you mark it as paid. It is one email a day at most, sent around 8 am, with the same alert under the bell. Tap
+    **Reminders** above the list to choose 7, 3 or 1 days before, or to switch them off. Each person sets their own. Bills
+    that come every 6 months or every year also get a reminder 30 days before.
+  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of payments**. The list shows
     "Payment 2 of 6" and stops after the last one. Don't also enter the full purchase price as an expense, or it counts
     twice. If it is your own SPayLater account, switch on **I pay this with my own money**: the company then owes you
     each payment.

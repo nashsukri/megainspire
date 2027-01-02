@@ -3,6 +3,7 @@
 namespace App\Modules\Expenses\Actions;
 
 use App\Models\User;
+use App\Modules\Expenses\Enums\BillFrequency;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Enums\SplitType;
@@ -12,7 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** Creates or changes a monthly commitment, personal or for a company the user manages. */
+/** Creates or changes a commitment, personal or for a company the user manages. */
 final class SaveCommitment
 {
     /** @param array<string, mixed> $data */
@@ -30,6 +31,9 @@ final class SaveCommitment
         $this->share($commitment, $data, $by);
 
         $commitment->fill(Arr::only($data, $commitment->getFillable()));
+        if ($commitment->every_months !== BillFrequency::Monthly) {
+            $commitment->due_day = $commitment->starts_on->day; // the form asks for one date, not a day and a month
+        }
         if (! in_array($commitment->category, ExpenseCategory::for(company: ! $commitment->isPersonal()), true)) {
             throw ValidationException::withMessages(['category' => 'Choose a category from the list.']);
         }

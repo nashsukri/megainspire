@@ -46,7 +46,7 @@ class Expense extends Model
         ];
     }
 
-    /** The monthly commitment this expense paid, if any. */
+    /** The commitment this expense paid, if any. */
     public function commitment(): BelongsTo
     {
         return $this->belongsTo(Commitment::class);

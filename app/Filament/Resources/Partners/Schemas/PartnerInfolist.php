@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Partners\Schemas;
 
+use App\Filament\Support\ContactButtons;
 use App\Modules\Core\Enums\MalaysianState;
 use App\Modules\Partners\Models\Partner;
 use Filament\Infolists\Components\IconEntry;
@@ -15,6 +16,7 @@ class PartnerInfolist
     {
         return $schema->columns(3)->components([
             Section::make('Application')->columnSpan(2)->columns(2)->schema([
+                ContactButtons::make(),
                 TextEntry::make('reference_no')->label('Reference')->copyable()->weight('bold'),
                 TextEntry::make('status')->badge(),
                 TextEntry::make('applicant_type'),
