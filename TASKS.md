@@ -216,3 +216,9 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] `postcss-selector-parser` (build tool) updated through an npm override; remove the override when `@tailwindcss/typography` no longer pins the old version
 - [x] InspireONE logo (the Mi mark with the name, the owner's choice of seven ideas): login page, menu, browser tab and phone home-screen icon
 - [ ] Owner's decision: make the GitHub repository private (it is public; no secrets in it)
+
+## Updates without cPanel (2 January 2027)
+- [x] The server fetches new versions from GitHub Releases by itself (`deploy/cpanel/fetch.sh`, called by the existing cron job): checksum, each version once, off with a `NO-AUTO-UPDATE` file; uploads by hand still work
+- [x] Package release: *go_live* publishes the version (main only); it replaces the FTP upload, which the hosting server refused (login failed from two networks)
+- [ ] One last upload by hand on the live site, so that the server has `fetch.sh`
+- [ ] Owner: remove the FTP accounts `deploy` (it opens the whole hosting account; delete the account only, never its files) and `updates`, and the three `CPANEL_FTP_*` secrets
