@@ -13,6 +13,7 @@ use Database\Seeders\HomepageSectionSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class SeoTest extends TestCase
@@ -100,5 +101,15 @@ class SeoTest extends TestCase
         $this->assertStringContainsString("Disallow: /ms/get-a-proposal/thank-you\n", $body);
         $this->assertStringContainsString('Sitemap: '.url('/sitemap.xml'), $body);
         $this->assertStringNotContainsString("Disallow: /\n", $body);
+    }
+
+    /** cPanel servers often switch short_open_tag on; PHP then runs "<?xml" in a view as code. */
+    public function test_views_work_when_php_short_tags_are_on(): void
+    {
+        foreach (File::allFiles(resource_path('views')) as $view) {
+            $this->assertDoesNotMatchRegularExpression('/<\?(?!php|=)/', $view->getContents(), $view->getRelativePathname());
+        }
+
+        $this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8"?>', $this->get('/sitemap.xml')->assertOk()->getContent());
     }
 }

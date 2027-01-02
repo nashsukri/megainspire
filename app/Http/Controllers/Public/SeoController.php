@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 /** sitemap.xml (every public page in English and Bahasa Melayu, with hreflang) and robots.txt. */
 class SeoController extends Controller
 {
-    public const CACHE_KEY = 'seo.sitemap';
+    public const CACHE_KEY = 'seo.sitemap.body';
 
     /** Indexable pages that exist independently of content records. */
     public const STATIC_PATHS = [
@@ -30,6 +30,9 @@ class SeoController extends Controller
             'entries' => $this->entries(),
             'locales' => LocaleUrl::locales(),
         ])->render());
+
+        // Added here, not in the view: servers with PHP's short_open_tag switched on read "<?" in a view as PHP.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".$xml;
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
