@@ -195,7 +195,8 @@ usage rules in code.
   `hreflang` alternates; `/sitemap.xml` lists both languages. Leave a Bahasa Melayu field empty in InspireONE to
   show the English text.
 - `/robots.txt` blocks all crawling unless `APP_ENV=production`.
-- Public pages send a strict Content-Security-Policy (no third-party hosts). If public images are served from
+- Every page sends a Content-Security-Policy without third-party hosts; InspireONE's also allows inline scripts, which
+  Filament needs. If public images are served from
   another host, set `filesystems.disks.public.url` and that host is allowed for images automatically.
 - Uploaded website images get WebP copies at 480/960/1600 px in a `variants/` folder next to the original.
 

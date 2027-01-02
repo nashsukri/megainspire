@@ -187,7 +187,12 @@ class HomepageTest extends TestCase
         $this->assertStringNotContainsString('unsafe-eval', $csp);
 
         // InspireONE (Livewire/Alpine) keeps the baseline headers only.
-        $this->get('/admin/login')->assertOk()->assertHeaderMissing('Content-Security-Policy')->assertHeader('X-Frame-Options');
+        $admin = $this->get('/admin/login')->assertOk()->assertHeader('X-Frame-Options')->headers->get('Content-Security-Policy');
+        // InspireONE needs inline scripts, but nothing from another site.
+        $this->assertStringContainsString("script-src 'self' 'unsafe-inline' 'unsafe-eval';", $admin);
+        $this->assertStringContainsString("form-action 'self'", $admin);
+        $this->assertStringNotContainsString('http', str_replace('upgrade-insecure-requests', '', $admin));
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
     }
 
     public function test_missing_pages_show_a_branded_page_in_the_visitor_language(): void

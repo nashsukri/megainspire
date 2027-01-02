@@ -8,14 +8,20 @@ use App\Modules\Cms\Models\CmsPage;
 use App\Modules\Core\Enums\PublishStatus;
 use App\Modules\Core\Services\SettingsRepository;
 use App\Modules\Core\Support\RichText;
+use App\Modules\Identity\Support\AccountLoginLimit;
 use App\Modules\Identity\Support\RoleName;
 use App\Modules\Integrations\Bcl\BclLinkService;
 use Database\Seeders\BusinessDivisionSeeder;
 use Database\Seeders\HomepageSectionSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
+use Filament\Auth\Pages\EditProfile;
+use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -119,6 +125,54 @@ class SecurityRegressionTest extends TestCase
             ->assertNotified();
 
         $this->assertGuest();
+    }
+
+    public function test_one_account_cannot_be_guessed_from_many_addresses(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        Filament::setCurrentPanel('admin');
+        $user = User::factory()->withRole(RoleName::Administrator->value)->create(['email' => 'staff@example.test', 'password' => 'Right-Password-1']);
+        $login = function (string $email, string $password, string $ip) {
+            $this->app->rebinding('request', fn ($app, $request) => $request->server->set('REMOTE_ADDR', $ip));
+
+            return Livewire::test(Login::class)->fillForm(['email' => $email, 'password' => $password])->call('authenticate');
+        };
+
+        // The owner has signed in from this address before.
+        $login('staff@example.test', 'Right-Password-1', '10.0.0.1');
+        $this->assertAuthenticatedAs($user);
+        auth()->logout();
+
+        foreach (range(1, AccountLoginLimit::MAX_FAILURES) as $i) {
+            $login('Staff@example.test', 'wrong-password', "10.0.1.$i")->assertHasFormErrors(['email']);
+        }
+        $login('staff@example.test', 'Right-Password-1', '10.0.2.1')->assertNotified();
+        $this->assertGuest();
+
+        // Strangers cannot lock the owner out, and other accounts are not affected.
+        $login('other@example.test', 'wrong-password', '10.0.2.2')->assertHasFormErrors(['email']);
+        $login('staff@example.test', 'Right-Password-1', '10.0.0.1');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_weak_passwords_are_refused_wherever_one_is_chosen(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        Filament::setCurrentPanel('admin');
+        $user = User::factory()->withRole(RoleName::Administrator->value)->create(['password' => 'Right-Password-1']);
+
+        foreach (['aaaaaaaa', 'alllowercase1', 'NoNumbersInHere'] as $weak) {
+            Livewire::test(ResetPassword::class, ['email' => $user->email, 'token' => PasswordBroker::createToken($user)])
+                ->fillForm(['password' => $weak, 'passwordConfirmation' => $weak])->call('resetPassword')->assertHasFormErrors(['password']);
+            Cache::flush(); // the limit on tries is not what is tested here
+        }
+
+        $this->actingAs($user);
+        $profile = fn (string $password) => Livewire::test(EditProfile::class)
+            ->fillForm(['password' => $password, 'passwordConfirmation' => $password, 'currentPassword' => 'Right-Password-1'])->call('save');
+        $profile('password')->assertHasFormErrors(['password']);
+        $profile('Better-Password-2')->assertHasNoFormErrors();
+        $this->assertTrue(Hash::check('Better-Password-2', $user->refresh()->password));
     }
 
     public function test_public_pages_never_expose_settings_meant_for_staff(): void

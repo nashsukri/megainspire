@@ -11,8 +11,12 @@ action itself.
 ## Signing in
 
 - Sign in with your work email. Use **Forgot password?** on the login page to reset your password.
-- After five failed attempts, sign-in is blocked for a short time.
-- Change your name or password under your avatar (top right), then **Profile**. Passwords need at least 12 characters.
+- After five tries in a minute, sign-in is blocked for a short time. After ten wrong passwords for one account within
+  15 minutes, that account can only be opened from an internet connection it was used from in the last 60 days; wait up
+  to 15 minutes, or use your usual connection.
+- Change your name or password under your avatar (top right), then **Profile**. Passwords need at least 12
+  characters, with capital letters, small letters and numbers. This applies to **Forgot password?** too; a password you
+  already have keeps working.
 - **Two-step login:** Super Admins need a code from their phone as well as their password; other staff can switch it on
   under **Profile**. Set-up: install an authenticator app (Google Authenticator, Microsoft Authenticator …), scan the
   picture or, on the same phone, copy the code into the app, then type the 6 digits it shows. **Save the 8 recovery

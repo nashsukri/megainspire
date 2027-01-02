@@ -29,6 +29,11 @@ class BrandIdentityTest extends TestCase
             'images/brand/logo-mark.svg',
             'images/brand/logo-mark-reverse.svg',
             'favicon.svg',
+            'images/brand/inspireone.svg',
+            'images/brand/inspireone-reverse.svg',
+            'images/brand/inspireone-mark.svg',
+            'images/brand/inspireone-favicon.svg',
+            'images/brand/inspireone-icon.svg',
         ]);
     }
 
@@ -82,10 +87,24 @@ class BrandIdentityTest extends TestCase
 
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee(asset('images/brand/logo-horizontal.svg'), false)
+            ->assertSee(asset('images/brand/inspireone.svg'), false)
+            ->assertSee(asset('images/brand/inspireone-reverse.svg'), false)
+            ->assertSee(asset('images/brand/inspireone-favicon.svg'), false)
+            ->assertSee(asset('images/brand/inspireone-icon-180.png'), false)
             ->assertSee(asset('fonts/montserrat/montserrat.css'), false)
             ->assertDontSee('fonts.googleapis.com')
             ->assertDontSee('fonts.bunny.net');
+    }
+
+    public function test_the_inspireone_app_icons_exist_in_the_sizes_it_names(): void
+    {
+        $manifest = json_decode(file_get_contents(public_path('inspireone.webmanifest')), true);
+
+        foreach ($manifest['icons'] as $icon) {
+            [$width, $height] = getimagesize(public_path($icon['src']));
+            $this->assertSame($icon['sizes'], "{$width}x{$height}");
+        }
+        $this->assertSame(180, getimagesize(public_path('images/brand/inspireone-icon-180.png'))[0]);
     }
 
     public function test_notification_emails_use_the_brand_mail_theme(): void

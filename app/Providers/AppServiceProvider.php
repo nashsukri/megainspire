@@ -54,6 +54,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -71,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        // Everywhere a password is chosen: user form, own profile and "forgot password".
+        Password::defaults(fn () => Password::min(12)->letters()->mixedCase()->numbers());
 
         // Numeric keys only: malformed IDs give 404 instead of a PostgreSQL type error (500).
         // (Filament resources do the same in App\Filament\Resources\BaseResource.)

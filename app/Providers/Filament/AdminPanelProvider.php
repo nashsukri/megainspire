@@ -58,10 +58,10 @@ class AdminPanelProvider extends PanelProvider
             // Two-step login: everyone may use it, RequireTwoStepLogin makes it compulsory for Super Admins.
             ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
             ->multiFactorAuthenticationRequiredMiddlewareName(RequireTwoStepLogin::class)
-            // Brand Identity Guideline v1.0: Mega Pink #FF2B83 on Primary Black; same shades as the website.
-            ->brandLogo(asset('images/brand/logo-horizontal.svg'))
-            ->darkModeBrandLogo(asset('images/brand/logo-horizontal-reverse.svg'))
+            ->brandLogo(asset('images/brand/inspireone.svg'))
+            ->darkModeBrandLogo(asset('images/brand/inspireone-reverse.svg'))
             ->brandLogoHeight('2.5rem')
+            // Brand Identity Guideline v1.0: Mega Pink #FF2B83 on Primary Black; same shades as the website.
             ->font('Montserrat', url: asset('fonts/montserrat/montserrat.css'), provider: LocalFontProvider::class)
             ->colors([
                 'primary' => array_map(Color::convertToOklch(...), [
@@ -71,7 +71,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Zinc,
             ])
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
-            ->favicon(asset('favicon.svg'))
+            ->favicon(asset('images/brand/inspireone-favicon.svg'))
             ->sidebarCollapsibleOnDesktop()
             ->bootUsing(function (): void {
                 // Phones: a list shows one card per record instead of a table that scrolls sideways.
