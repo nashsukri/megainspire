@@ -71,7 +71,7 @@ class CommitmentsTest extends TestCase
     {
         return app(PayCommitment::class)->handle($commitment->fresh(), $month, $data + [
             'amount' => '100', 'spent_on' => today(), 'payment_method' => 'bank_transfer',
-        ], $this->owner);
+        ], $this->owner)->first();
     }
 
     public function test_commitment_is_added_for_a_company(): void
@@ -119,12 +119,12 @@ class CommitmentsTest extends TestCase
     {
         $commitment = $this->commitment($this->company);
         $this->pay($commitment, $this->march)->delete();
-        $this->assertNull($commitment->fresh()->paymentFor($this->march));
+        $this->assertCount(0, $commitment->fresh()->paymentsIn($this->march));
 
         $expense = $this->pay($commitment, $this->march);
         app(SaveExpense::class)->handle(['ledger' => 'personal', 'category' => 'utilities'], $this->owner, $expense->fresh());
         $this->assertNull($expense->fresh()->commitment_id);
-        $this->assertNull($commitment->fresh()->paymentFor($this->march));
+        $this->assertCount(0, $commitment->fresh()->paymentsIn($this->march));
     }
 
     public function test_status_and_due_day_follow_the_month(): void
@@ -213,5 +213,110 @@ class CommitmentsTest extends TestCase
         $other = $this->commitment($this->company);
         $this->company->update(['is_active' => false]);
         Livewire::test(ListCommitments::class)->assertCanNotSeeTableRecords([$other]);
+    }
+
+    private function secondCompany(): Company
+    {
+        return Company::factory()->withMember($this->owner, CompanyRole::Manager)->create(['name' => 'Beta Enterprise']);
+    }
+
+    public function test_instalments_stop_after_the_last_payment(): void
+    {
+        Livewire::test(CreateCommitment::class)
+            ->fillForm(['ledger' => (string) $this->company->id])
+            ->fillForm(['name' => 'SPayLater laptop', 'category' => 'equipment', 'amount' => '250', 'paid_personally' => true])
+            ->set('data.months', '6')->assertFormSet(['ends_on' => '2027-08-31'])
+            ->set('data.starts_on', '2027-02-15')->assertFormSet(['ends_on' => '2027-07-31'])
+            ->set('data.ends_on', '2027-04-30')->assertFormSet(['months' => 3])
+            ->call('create')->assertHasNoFormErrors();
+        $plan = Commitment::sole();
+        $this->assertSame([3, 2], [$plan->numberOfPayments(), $plan->numberIn($this->march)]);
+
+        Livewire::test(EditCommitment::class, ['record' => $plan->id])->assertFormSet(['months' => 3]);
+        Livewire::test(ListCommitments::class)->assertSee('Payment 2 of 3')
+            ->mountTableAction('pay', $plan)->assertTableActionDataSet(['paid_personally' => true])
+            ->callMountedTableAction()->assertHasNoTableActionErrors();
+        $this->assertSame('SPayLater laptop, March 2027, payment 2 of 3', Expense::sole()->notes);
+        $this->assertTrue(Expense::sole()->isAwaitingReimbursement());
+        Livewire::withQueryParams(['month' => '2027-05'])->test(ListCommitments::class)->assertCanNotSeeTableRecords([$plan]);
+    }
+
+    public function test_bill_split_in_half_is_saved_for_both_companies(): void
+    {
+        $beta = $this->secondCompany();
+        Livewire::test(CreateCommitment::class)
+            ->fillForm(['ledger' => (string) $this->company->id])
+            ->fillForm(['split_company_id' => $beta->id])
+            ->fillForm(['name' => 'Telephone', 'category' => 'phone_internet', 'amount' => '100', 'split_type' => 'half'])
+            ->call('create')->assertHasNoFormErrors();
+        $bill = Commitment::sole();
+        $alphaTab = ['activeTab' => "company-{$this->company->id}"];
+        $betaTab = ['activeTab' => "company-{$beta->id}"];
+
+        Livewire::test(ListCommitments::class)->assertSee('Alpha Sdn Bhd + Beta Enterprise (half each)')->assertSee('RM 100.00');
+        Livewire::test(CommitmentTotals::class, $betaTab)->assertSee('RM 50.00');
+
+        Storage::disk('local')->put('expenses/receipts/bill.jpg', 'x');
+        app(PayCommitment::class)->handle($bill, $this->march, [
+            'amount' => '90.01', 'spent_on' => today(), 'payment_method' => 'cash', 'receipt_path' => 'expenses/receipts/bill.jpg', 'receipt_name' => 'bill.jpg',
+        ], $this->owner);
+
+        [$first, $second] = Expense::query()->orderBy('id')->get()->all();
+        $this->assertSame([[$this->company->id, '45.01'], [$beta->id, '45.00']], [[$first->company_id, $first->amount], [$second->company_id, $second->amount]]);
+        $this->assertSame('Telephone, March 2027, half of RM 90.01', $second->notes);
+        $this->assertNotSame($first->receipt_path, $second->receipt_path);
+        Storage::disk('local')->assertExists([$first->receipt_path, $second->receipt_path]);
+
+        Livewire::test(ListCommitments::class)->assertSee('RM 90.01')->assertSee('View Alpha Sdn Bhd')->assertSee('View Beta Enterprise');
+        Livewire::test(CommitmentTotals::class, $alphaTab)->assertSee('RM 45.01 paid')->assertSee('RM 0.00');
+
+        // One half removed: only that half is open again.
+        $second->delete();
+        $this->assertSame([$beta->id => 50.0], $bill->fresh()->unpaidIn($this->march));
+        $this->pay($bill, $this->march, ['amount' => '45']);
+        $this->assertSame([], $bill->fresh()->unpaidIn($this->march));
+        $this->assertSame(2, Expense::count());
+    }
+
+    public function test_two_companies_take_turns(): void
+    {
+        $beta = $this->secondCompany();
+        $bill = app(SaveCommitment::class)->handle([
+            'ledger' => $this->company->id, 'split_company_id' => $beta->id, 'split_type' => 'turns', 'name' => 'Rent', 'category' => 'rent',
+            'amount' => 1000, 'due_day' => 20, 'payment_method' => 'cash', 'starts_on' => '2027-03-01',
+        ], $this->owner);
+
+        foreach (['2027-03' => $this->company, '2027-04' => $beta, '2027-05' => $this->company, '2028-04' => $beta] as $month => $payer) {
+            $this->assertSame([$payer->id => 1000.0], $bill->unpaidIn(CarbonImmutable::parse("$month-01")), $month);
+            foreach ([$this->company, $beta] as $company) {
+                $list = Livewire::withQueryParams(['month' => $month, 'tab' => "company-{$company->id}"])->test(ListCommitments::class);
+                $company->is($payer) ? $list->assertCanSeeTableRecords([$bill]) : $list->assertCanNotSeeTableRecords([$bill]);
+            }
+        }
+        $this->assertSame($beta->id, $this->pay($bill, $this->march->addMonth())->company_id);
+
+        // An archived company drops out and the other one pays.
+        $beta->update(['is_active' => false]);
+        $this->assertSame([$this->company->id], $bill->fresh()->payersIn(CarbonImmutable::parse('2027-06-01')));
+    }
+
+    public function test_sharing_later_keeps_paid_months_paid_and_needs_both_companies(): void
+    {
+        $bill = $this->commitment($this->company);
+        $this->pay($bill, $this->march);
+        $beta = $this->secondCompany();
+        $data = ['ledger' => $this->company->id, 'split_company_id' => $beta->id, 'split_type' => 'half'];
+        app(SaveCommitment::class)->handle($data, $this->owner, $bill->fresh());
+        $this->assertSame([], $bill->fresh()->unpaidIn($this->march));
+        $this->assertSame([$this->company->id => 50.0, $beta->id => 50.0], $bill->fresh()->unpaidIn($this->march->addMonth()));
+        $this->assertFalse($this->owner->can('delete', $beta));
+
+        $alphaOnly = User::factory()->withRole(RoleName::SuperAdmin->value)->create();
+        $this->company->members()->attach($alphaOnly, ['role' => 'manager']);
+        $this->assertFalse($alphaOnly->can('view', $bill->fresh()));
+        $this->assertSame(0, Commitment::query()->visibleTo($alphaOnly)->count());
+
+        $this->expectException(ValidationException::class);
+        app(SaveCommitment::class)->handle(['split_company_id' => $this->company->id] + $data, $this->owner, $bill->fresh());
     }
 }

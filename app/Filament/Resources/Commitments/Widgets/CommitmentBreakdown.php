@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Commitments\Widgets;
 
 use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Modules\Expenses\Models\Commitment;
+use App\Modules\Expenses\Models\Company;
 use Filament\Widgets\Concerns\InteractsWithPageTable;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Collection;
@@ -36,14 +37,22 @@ class CommitmentBreakdown extends Widget
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $month = $this->getTablePageInstance()->selectedMonth();
+        $page = $this->getTablePageInstance();
+        $month = $page->selectedMonth();
         $listed = $this->getPageTableQuery()->get();
-        $totals = fn (callable $label): Collection => $listed->groupBy($label)
-            ->map(fn (Collection $group) => $group->sum(fn (Commitment $c) => $c->amountIn($month)))->sortDesc();
+
+        $perCompany = [];
+        foreach ($page->selectedPayer() === null ? $listed : [] as $commitment) {
+            foreach ($commitment->amountsIn($month) as $payer => $amount) {
+                $perCompany[$payer] = ($perCompany[$payer] ?? 0) + $amount;
+            }
+        }
+        $names = Company::query()->whereKey(array_keys($perCompany))->pluck('name', 'id');
 
         return ['groups' => array_filter([
-            'Per company' => in_array($this->activeTab, [null, 'all'], true) ? $totals(fn (Commitment $c) => $c->ledgerName()) : collect(),
-            'By category' => $totals(fn (Commitment $c) => $c->category->getLabel()),
+            'Per company' => collect($perCompany)->sortDesc()->mapWithKeys(fn (float $total, int $id) => [$names[$id] ?? 'Personal' => $total]),
+            'By category' => $listed->groupBy(fn (Commitment $c) => $c->category->getLabel())
+                ->map(fn (Collection $group) => $group->sum(fn (Commitment $c) => $c->amountIn($month, $page->selectedPayer())))->sortDesc(),
         ], fn (Collection $group) => $group->isNotEmpty())];
     }
 }

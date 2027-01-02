@@ -13,6 +13,7 @@ use App\Modules\Expenses\Enums\CommitmentStatus;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Enums\PaymentMethod;
+use App\Modules\Expenses\Enums\SplitType;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Models\Expense;
 use App\Modules\Expenses\Support\Ledgers;
@@ -77,7 +78,7 @@ class CommitmentResource extends BaseResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->visibleTo(auth()->user())->with('company.members');
+        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['company.members', 'splitCompany.members']);
     }
 
     public static function form(Schema $schema): Schema
@@ -92,9 +93,22 @@ class CommitmentResource extends BaseResource
                         if (! array_key_exists((string) $get('category'), ExpenseCategory::options($isCompany($get)))) {
                             $set('category', null);
                         }
+                        if ($get('split_company_id') === $get('ledger')) {
+                            $set('split_company_id', null);
+                        }
                     }),
+                Select::make('split_company_id')->label('Share with another company')->placeholder('Not shared')->live()
+                    ->options(fn (Get $get, ?Commitment $record) => array_diff_key(
+                        Ledgers::options(auth()->user(), CompanyRole::Manager, $record?->split_company_id),
+                        [Ledgers::PERSONAL => true, (string) $get('ledger') => true],
+                    ))
+                    ->visible($isCompany),
+                ToggleButtons::make('split_type')->label('How do they share it?')->inline()->required()
+                    ->options(SplitType::class)->default(SplitType::Half)
+                    ->helperText('Taking turns starts with the company chosen at the top.')
+                    ->visible(fn (Get $get) => $isCompany($get) && filled($get('split_company_id'))),
                 TextInput::make('name')->required()->maxLength(120)->placeholder('Electricity')
-                    ->datalist(['Electricity', 'Water', 'Premises rental', 'Telephone', 'Internet', 'Insurance', 'Salaries', 'Vehicle loan', 'Software subscription']),
+                    ->datalist(['Electricity', 'Water', 'Premises rental', 'Telephone', 'Internet', 'Insurance', 'SPayLater', 'Salaries', 'Vehicle loan', 'Software subscription']),
                 Select::make('category')->required()->options(fn (Get $get) => ExpenseCategory::options($isCompany($get))),
                 ExpenseForm::amount()->label('Usual amount per month')
                     ->helperText('If the bill changes every month, enter a typical amount. You enter the real one when you pay.'),
@@ -104,12 +118,40 @@ class CommitmentResource extends BaseResource
                 TextInput::make('merchant')->label('Paid to')->maxLength(160)->placeholder('Landlord, utility or telephone company'),
                 Select::make('payment_method')->label('Usually paid with')->required()
                     ->options(PaymentMethod::class)->default(PaymentMethod::BankTransfer),
-                DatePicker::make('starts_on')->label('Starts')->required()->default(fn () => today()->startOfMonth()),
-                DatePicker::make('ends_on')->label('Ends')->afterOrEqual('starts_on')
+                Toggle::make('paid_personally')->label('I pay this with my own money')->inline(false)
+                    ->helperText('For example your own SPayLater account. The company then owes you every payment.')
+                    ->visible($isCompany),
+                DatePicker::make('starts_on')->label('First payment')->required()->default(fn () => today()->startOfMonth())
+                    ->live(onBlur: true)->afterStateUpdated(self::setEnd(...)),
+                TextInput::make('months')->label('Number of monthly payments')->integer()->minValue(1)->maxValue(600)
+                    ->inputMode('numeric')->placeholder('No end')->dehydrated(false)
+                    ->formatStateUsing(fn (?Commitment $record) => $record?->numberOfPayments())
+                    ->live(onBlur: true)->afterStateUpdated(self::setEnd(...))
+                    ->helperText('For instalments such as SPayLater: 3, 6, 12 … Leave empty for bills without an end.'),
+                DatePicker::make('ends_on')->label('Ends')->live(onBlur: true)
+                    ->afterStateUpdated(fn (Get $get, Set $set) => $set('months', self::monthsBetween($get('starts_on'), $get('ends_on'))))
+                    ->afterOrEqual('starts_on')
                     ->helperText('Leave empty if there is no end date. Set it when a contract or loan finishes.'),
                 Textarea::make('notes')->rows(2)->maxLength(2000)->columnSpanFull()->placeholder('Account or contract number'),
             ]),
         ]);
+    }
+
+    /** The last payment follows from the first one and the number of payments. */
+    private static function setEnd(Get $get, Set $set): void
+    {
+        $months = (int) $get('months');
+        if (filled($get('starts_on'))) {
+            $set('ends_on', $months >= 1 && $months <= 600
+                ? CarbonImmutable::parse($get('starts_on'))->startOfMonth()->addMonths($months - 1)->endOfMonth()->toDateString()
+                : null);
+        }
+    }
+
+    private static function monthsBetween(?string $start, ?string $end): ?int
+    {
+        return blank($start) || blank($end) || $end < $start ? null
+            : (new Commitment)->forceFill(['starts_on' => $start, 'ends_on' => $end])->numberOfPayments();
     }
 
     public static function table(Table $table): Table
@@ -128,11 +170,7 @@ class CommitmentResource extends BaseResource
                     Stack::make([
                         TextColumn::make('name')->weight(FontWeight::SemiBold)->searchable(['name', 'merchant']),
                         TextColumn::make('summary')->color('gray')->wrap()
-                            ->state(fn (Commitment $record, ListCommitments $livewire) => collect([
-                                'Due '.$record->dueIn($livewire->selectedMonth())->format('j M'),
-                                $record->ledgerName(),
-                                $record->merchant,
-                            ])->filter()->implode(' · ')),
+                            ->state(fn (Commitment $record, ListCommitments $livewire) => self::summary($record, $livewire->selectedMonth())),
                         TextColumn::make('status')->badge()
                             ->state(fn (Commitment $record, ListCommitments $livewire) => self::statusLabel($record, $livewire->selectedMonth()))
                             ->color(fn (Commitment $record, ListCommitments $livewire) => match ($record->statusIn($livewire->selectedMonth())) {
@@ -142,16 +180,31 @@ class CommitmentResource extends BaseResource
                             }),
                     ])->space(1),
                     TextColumn::make('amount')->alignment(Alignment::End)->weight(FontWeight::Bold)->grow(false)
-                        ->state(fn (Commitment $record, ListCommitments $livewire) => Expense::money($record->amountIn($livewire->selectedMonth()))),
+                        ->state(fn (Commitment $record, ListCommitments $livewire) => Expense::money($record->amountIn($livewire->selectedMonth(), $livewire->selectedPayer()))),
                 ]),
             ])
-            ->recordActions([self::payAction(), self::paymentAction()]);
+            ->recordActions([self::payAction(), self::paymentAction(0), self::paymentAction(1)]);
+    }
+
+    private static function summary(Commitment $record, CarbonImmutable $month): string
+    {
+        $names = [Commitment::PERSONAL => 'Personal', $record->company_id => $record->company?->name, $record->split_company_id => $record->splitCompany?->name];
+        $payers = array_keys($record->amountsIn($month));
+        $total = $record->numberOfPayments();
+
+        return collect([
+            'Due '.$record->dueIn($month)->format('j M'),
+            $total ? "Payment {$record->numberIn($month)} of $total" : null,
+            implode(' + ', array_map(fn (int $id) => $names[$id] ?? 'Other company', $payers))
+                .(count($payers) > 1 ? ' (half each)' : ($record->split_type === SplitType::Turns ? ' (its turn)' : '')),
+            $record->merchant,
+        ])->filter()->implode(' · ');
     }
 
     private static function statusLabel(Commitment $record, CarbonImmutable $month): string
     {
         return match ($record->statusIn($month)) {
-            CommitmentStatus::Paid => 'Paid '.$record->paymentFor($month)->spent_on->format('j M'),
+            CommitmentStatus::Paid => 'Paid '.$record->paymentsIn($month)->last()?->spent_on->format('j M'),
             CommitmentStatus::Overdue => 'Overdue',
             CommitmentStatus::Due => match ($days = (int) today()->diffInDays($record->dueIn($month))) {
                 0 => 'Due today',
@@ -164,13 +217,16 @@ class CommitmentResource extends BaseResource
     private static function payAction(): Action
     {
         return Action::make('pay')->label('Pay')->button()->icon(Heroicon::OutlinedBanknotes)
-            ->visible(fn (Commitment $record, ListCommitments $livewire) => $record->paymentFor($livewire->selectedMonth()) === null
+            ->visible(fn (Commitment $record, ListCommitments $livewire) => $record->statusIn($livewire->selectedMonth()) !== CommitmentStatus::Paid
                 && auth()->user()->can('pay', $record))
             ->modalHeading(fn (Commitment $record, ListCommitments $livewire) => $record->name.', '.$livewire->selectedMonth()->format('F Y'))
-            ->modalDescription('Saves the payment in your expenses.')
+            ->modalDescription(fn (Commitment $record, ListCommitments $livewire) => count($record->unpaidIn($livewire->selectedMonth())) > 1
+                ? "Enter the full amount. Half is saved for {$record->company->name} and half for {$record->splitCompany->name}."
+                : 'Saves the payment in your expenses.')
             ->modalSubmitActionLabel('Save payment')
-            ->fillForm(fn (Commitment $record) => [
-                'amount' => $record->amount, 'spent_on' => today()->toDateString(), 'payment_method' => $record->payment_method->value,
+            ->fillForm(fn (Commitment $record, ListCommitments $livewire) => [
+                'amount' => number_format(array_sum($record->unpaidIn($livewire->selectedMonth())), 2, '.', ''),
+                'paid_personally' => $record->paid_personally, 'spent_on' => today()->toDateString(), 'payment_method' => $record->payment_method->value,
             ])
             ->schema([
                 ExpenseForm::amount()->label('Amount paid'),
@@ -186,13 +242,19 @@ class CommitmentResource extends BaseResource
             ->successNotificationTitle('Payment saved');
     }
 
-    private static function paymentAction(): Action
+    /** Links to the expense; a bill split in half has two, and a company's tab shows only its own. */
+    private static function paymentAction(int $index): Action
     {
-        return Action::make('payment')->label('View payment')->icon(Heroicon::OutlinedEye)->color('gray')
-            ->visible(fn (Commitment $record, ListCommitments $livewire) => $record->paymentFor($livewire->selectedMonth()) !== null)
-            ->url(fn (Commitment $record, ListCommitments $livewire) => ExpenseResource::getUrl('view', [
-                'record' => $record->paymentFor($livewire->selectedMonth()),
-            ]));
+        $payment = fn (Commitment $record, ListCommitments $livewire): ?Expense => $record->paymentsIn($livewire->selectedMonth())
+            ->filter(fn (Expense $expense) => in_array($livewire->selectedPayer(), [null, $expense->company_id ?? Commitment::PERSONAL], true))
+            ->values()->get($index);
+
+        return Action::make($index === 0 ? 'payment' : 'secondPayment')->icon(Heroicon::OutlinedEye)->color('gray')
+            ->label(fn (Commitment $record, ListCommitments $livewire) => $record->paymentsIn($livewire->selectedMonth())->count() > 1
+                ? 'View '.($payment($record, $livewire)?->company_id === $record->split_company_id ? $record->splitCompany?->name : $record->company?->name)
+                : 'View payment')
+            ->visible(fn (Commitment $record, ListCommitments $livewire) => $payment($record, $livewire) !== null)
+            ->url(fn (Commitment $record, ListCommitments $livewire) => ExpenseResource::getUrl('view', ['record' => $payment($record, $livewire)]));
     }
 
     public static function getPages(): array

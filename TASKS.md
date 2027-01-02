@@ -126,6 +126,8 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 
 - [x] Monthly commitments per company and personal (`Commitment`, `SaveCommitment`, `PayCommitment`): month view with paid/due/overdue, totals per company, unpaid earlier months, menu badge; paying creates the linked expense (`tests/Feature/Expenses/CommitmentsTest.php`)
 
+- [x] Instalments (number of payments, "payment 2 of 6") and commitments shared by two companies, half each or in turns (`SplitType`, `Commitment::payersIn/unpaidIn`); own-money default; Stock & materials category
+
 ## Status summary (end of Step 12)
 - Steps 0–12 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
 - 167 PHP tests and 4 JavaScript tests passing locally on PostgreSQL. CI is defined and its steps pass from a clean clone, but it has not run on GitHub yet (no Git remote configured).
@@ -188,4 +190,4 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Decision (expenses):** personal expenses are private even from Super Admins and stay out of the audit log; an expense moved between personal and a company logs only the move. Database administrators can still read them: they are not encrypted.
 - **Decision (client request, expenses):** the tracker is for the owner only, so no role except Super Admin has it. A Super Admin can let another role in under Settings → Roles; company managers/members then decide what those people see. Audit log entries about companies and their expenses are shown to Super Admins only.
 - **Decision (expenses):** the tracker lives inside InspireONE, so it needs a staff login. Categories are a fixed list in code (`ExpenseCategory`).
-- **Known gap (expenses):** MYR only; no offline entry, budgets or income. Commitments are monthly only (no quarterly/yearly bills) and send no reminder messages.
+- **Known gap (expenses):** MYR only; no offline entry, budgets or income. Commitments are monthly only (no quarterly/yearly bills), are shared by two companies at most, in equal halves, and send no reminder messages.

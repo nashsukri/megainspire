@@ -97,6 +97,13 @@ Screen** (iPhone: Share menu; Android: browser menu). It needs an internet conne
   enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
   month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
   bills that are overdue or due within three days. When a contract finishes, set its end date.
+  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of monthly payments**. The list shows
+    "Payment 2 of 6" and stops after the last one. Don't also enter the full purchase price as an expense, or it counts
+    twice. If it is your own SPayLater account, switch on **I pay this with my own money**: the company then owes you
+    each payment.
+  - *Shared by two companies:* choose **Share with another company**, then **Half each** (pay once, enter the full
+    amount, and half is saved for each company) or **Take turns** (the first company pays the first month, the other
+    the next). Each company's tab shows only its own share.
 - **Companies:** add a company and choose its managers and
   members. Setting up a company doesn't show you its expenses unless you are one of its managers. A company that has
   expenses can't be deleted; switch off *Active* to archive it.

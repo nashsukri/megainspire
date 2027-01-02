@@ -21,6 +21,7 @@ enum ExpenseCategory: string implements HasLabel
     case Donations = 'donations';
     case OfficeSupplies = 'office_supplies';
     case Equipment = 'equipment';
+    case Stock = 'stock';
     case Contractors = 'contractors';
     case Staff = 'staff';
     case Marketing = 'marketing';
@@ -50,6 +51,7 @@ enum ExpenseCategory: string implements HasLabel
             self::Donations => 'Zakat & donations',
             self::OfficeSupplies => 'Office supplies',
             self::Equipment => 'Equipment',
+            self::Stock => 'Stock & materials',
             self::Contractors => 'Suppliers & contractors',
             self::Staff => 'Staff costs',
             self::Marketing => 'Marketing',
@@ -68,7 +70,7 @@ enum ExpenseCategory: string implements HasLabel
     {
         return $company
             ? [
-                self::Transport, self::Meals, self::Travel, self::OfficeSupplies, self::Equipment, self::Contractors,
+                self::Transport, self::Meals, self::Travel, self::OfficeSupplies, self::Equipment, self::Stock, self::Contractors,
                 self::Staff, self::Marketing, self::Software, self::Rent, self::Utilities, self::PhoneInternet,
                 self::ProfessionalFees, self::Education, self::TaxLicences, self::BankFees, self::Insurance, self::Loans,
                 self::Donations, self::Other,

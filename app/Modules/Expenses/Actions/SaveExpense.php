@@ -30,7 +30,7 @@ final class SaveExpense
             $expense->company_id = Ledgers::companyId($data['ledger'] ?? null, $by, current: $expense->company_id);
             // Moved elsewhere: it no longer pays that commitment.
             if ($expense->exists && $expense->isDirty('company_id')) {
-                $expense->forceFill(['commitment_id' => null, 'commitment_month' => null]);
+                $expense->forceFill(['commitment_id' => null, 'commitment_month' => null, 'commitment_parts' => null]);
             }
         }
 

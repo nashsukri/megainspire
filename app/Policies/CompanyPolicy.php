@@ -19,7 +19,7 @@ class CompanyPolicy extends PermissionPolicy
     {
         return parent::delete($user, $model)
             && ! Expense::withTrashed()->where('company_id', $model->getKey())->exists()
-            && ! Commitment::query()->where('company_id', $model->getKey())->exists();
+            && ! Commitment::query()->where('company_id', $model->getKey())->orWhere('split_company_id', $model->getKey())->exists();
     }
 
     public function deleteAny(User $user): bool

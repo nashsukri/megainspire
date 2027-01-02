@@ -5,6 +5,7 @@ namespace App\Modules\Expenses\Actions;
 use App\Models\User;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
+use App\Modules\Expenses\Enums\SplitType;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Support\Ledgers;
 use Illuminate\Support\Arr;
@@ -26,13 +27,36 @@ final class SaveCommitment
         if ($commitment->isPersonal()) {
             $commitment->user()->associate($by);
         }
+        $this->share($commitment, $data, $by);
 
         $commitment->fill(Arr::only($data, $commitment->getFillable()));
         if (! in_array($commitment->category, ExpenseCategory::for(company: ! $commitment->isPersonal()), true)) {
             throw ValidationException::withMessages(['category' => 'Choose a category from the list.']);
         }
+        if ($commitment->isPersonal()) {
+            $commitment->paid_personally = false;
+        }
         $commitment->save();
 
-        return $commitment->unsetRelation('company');
+        return $commitment->unsetRelation('company')->unsetRelation('splitCompany');
+    }
+
+    /** @param array<string, mixed> $data */
+    private function share(Commitment $commitment, array $data, User $by): void
+    {
+        if ($commitment->isPersonal() || blank($data['split_company_id'] ?? null)) {
+            $commitment->forceFill(['split_company_id' => null, 'split_type' => null]);
+
+            return;
+        }
+
+        $second = Ledgers::companyId($data['split_company_id'], $by, CompanyRole::Manager, $commitment->split_company_id);
+        $type = $data['split_type'] ?? null;
+        $type = $type instanceof SplitType ? $type : SplitType::tryFrom((string) $type);
+        if ($second === null || $second === $commitment->company_id || $type === null) {
+            throw ValidationException::withMessages(['split_company_id' => 'Choose another company and how to share.']);
+        }
+
+        $commitment->forceFill(['split_company_id' => $second, 'split_type' => $type]);
     }
 }

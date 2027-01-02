@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Modules\Expenses\Models\Commitment;
 
-/** Personal commitments: the owner only. Company commitments: the company's managers only. */
+/** Personal commitments: the owner only. Company commitments: managers only (of both companies, when shared). */
 class CommitmentPolicy
 {
     public function viewAny(User $user): bool
@@ -15,9 +15,7 @@ class CommitmentPolicy
 
     public function view(User $user, Commitment $commitment): bool
     {
-        return $this->viewAny($user) && ($commitment->isPersonal()
-            ? $commitment->user_id === $user->getKey()
-            : $commitment->company->isManagedBy($user));
+        return $this->viewAny($user) && $commitment->isManagedBy($user);
     }
 
     public function create(User $user): bool

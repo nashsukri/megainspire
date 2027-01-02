@@ -7,6 +7,7 @@ use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Modules\Expenses\Enums\CommitmentStatus;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Models\Expense;
+use Carbon\CarbonImmutable;
 use Filament\Widgets\Concerns\InteractsWithPageTable;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -45,23 +46,23 @@ class CommitmentTotals extends StatsOverviewWidget
     {
         $page = $this->getTablePageInstance();
         $month = $page->selectedMonth();
+        $payer = $page->selectedPayer();
         $listed = $this->getPageTableQuery()->get();
-        $unpaid = $listed->filter(fn (Commitment $c) => $c->statusIn($month) !== CommitmentStatus::Paid);
-        $sum = fn ($commitments) => $commitments->sum(fn (Commitment $c) => $c->amountIn($month));
+        $unpaid = $listed->filter(fn (Commitment $c) => self::unpaid($c, $month, $payer) > 0);
+        $total = $listed->sum(fn (Commitment $c) => $c->amountIn($month, $payer));
+        $open = $unpaid->sum(fn (Commitment $c) => self::unpaid($c, $month, $payer));
         $overdue = $unpaid->filter(fn (Commitment $c) => $c->statusIn($month) === CommitmentStatus::Overdue)->count();
 
         $stats = [
-            Stat::make('Total for '.$month->format('F'), Expense::money($sum($listed)))
-                ->description(Expense::money($sum($listed) - $sum($unpaid)).' paid'),
-            Stat::make('Still to pay', Expense::money($sum($unpaid)))
+            Stat::make('Total for '.$month->format('F'), Expense::money($total))
+                ->description(Expense::money($total - $open).' paid'),
+            Stat::make('Still to pay', Expense::money($open))
                 ->description($overdue > 0 ? "$overdue overdue" : trans_choice(':count bill|:count bills', $unpaid->count()))
                 ->color($overdue > 0 ? 'danger' : 'gray'),
         ];
 
-        $missed = $page->getTabs()[$this->activeTab ?? 'all']->modifyQuery(CommitmentResource::getEloquentQuery())
-            ->with('payments')->get()
-            ->filter(fn (Commitment $c) => $c->isPersonal() || $c->company->is_active)
-            ->flatMap(fn (Commitment $c) => $c->missedMonths())->sort();
+        $missed = CommitmentResource::getEloquentQuery()->with('payments')->get()
+            ->flatMap(fn (Commitment $c) => $c->missedMonths($payer))->sort();
         if ($missed->isNotEmpty()) {
             $stats[] = Stat::make('Unpaid from earlier months', trans_choice(':count bill|:count bills', $missed->count()))
                 ->description('Oldest: '.$missed->first()->format('F Y'))->color('danger')
@@ -69,5 +70,12 @@ class CommitmentTotals extends StatsOverviewWidget
         }
 
         return $stats;
+    }
+
+    private static function unpaid(Commitment $commitment, CarbonImmutable $month, ?int $payer): float
+    {
+        $unpaid = $commitment->unpaidIn($month);
+
+        return $payer === null ? array_sum($unpaid) : $unpaid[$payer] ?? 0.0;
     }
 }

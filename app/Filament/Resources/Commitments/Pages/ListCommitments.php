@@ -6,6 +6,8 @@ use App\Filament\Resources\Commitments\CommitmentResource;
 use App\Filament\Resources\Commitments\Widgets\CommitmentBreakdown;
 use App\Filament\Resources\Commitments\Widgets\CommitmentTotals;
 use App\Filament\Resources\Expenses\Concerns\HasLedgerTabs;
+use App\Modules\Expenses\Models\Commitment;
+use App\Modules\Expenses\Support\Ledgers;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -13,6 +15,7 @@ use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Url;
 
 class ListCommitments extends ListRecords
@@ -33,6 +36,26 @@ class ListCommitments extends ListRecords
         return preg_match('/^20\d\d-(0[1-9]|1[0-2])$/', $this->month)
             ? CarbonImmutable::parse($this->month.'-01')
             : CarbonImmutable::today()->startOfMonth();
+    }
+
+    /** Whose share is on screen: a company ID, Commitment::PERSONAL, or null for everybody. */
+    public function selectedPayer(): ?int
+    {
+        return match ($this->activeTab) {
+            null, '', 'all' => null,
+            Ledgers::PERSONAL => Commitment::PERSONAL,
+            default => (int) str_replace('company-', '', $this->activeTab),
+        };
+    }
+
+    /** A company's tab lists what it pays in this month: also shared bills, but not another company's turn. */
+    protected function limitToCompany(Builder $query, int $id): Builder
+    {
+        $month = $this->selectedMonth();
+
+        return $query->whereKey(CommitmentResource::getEloquentQuery()->activeIn($month)->with('payments')->get()
+            ->filter(fn (Commitment $commitment) => array_key_exists($id, $commitment->amountsIn($month)))
+            ->modelKeys());
     }
 
     public function monthUrl(CarbonImmutable $month): string
