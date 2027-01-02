@@ -94,9 +94,9 @@ class AdminAccessSweepTest extends TestCase
         $this->get('/admin')->assertForbidden();
     }
 
-    public function test_administrator_lacks_only_role_management(): void
+    public function test_administrator_lacks_only_role_management_and_the_owners_expense_tracker(): void
     {
-        $this->assertSame(['roles.manage'], array_values(array_diff(
+        $this->assertEqualsCanonicalizing(['roles.manage', ...PermissionCatalogue::OWNER_ONLY], array_values(array_diff(
             array_keys(PermissionCatalogue::permissions()),
             PermissionCatalogue::matrix()[RoleName::Administrator->value],
         )));

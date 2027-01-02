@@ -104,6 +104,7 @@ class UserResource extends BaseResource
                 TextColumn::make('roles.name')->label('Role')->badge()
                     ->formatStateUsing(fn (string $state) => RoleName::tryFrom($state)?->label() ?? $state),
                 IconColumn::make('is_active')->label('Active')->boolean(),
+                IconColumn::make('two_step')->label('Two-step login')->boolean()->state(fn (User $record) => $record->hasTwoStepLogin()),
                 TextColumn::make('last_login_at')->label('Last sign-in')->since()->placeholder('Never')->sortable(),
             ])
             ->filters([

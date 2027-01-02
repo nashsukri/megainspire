@@ -3,6 +3,7 @@
 namespace App\Modules\Core\Models;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -12,6 +13,9 @@ use Illuminate\Support\Str;
 class AuditLog extends Model
 {
     public const UPDATED_AT = null;
+
+    /** Records whose history only Super Admins may read: the owner's company expenses. */
+    public const SUPER_ADMIN_ONLY = ['company', 'expense', 'commitment'];
 
     protected $fillable = [
         'user_id', 'event', 'auditable_type', 'auditable_id',
@@ -31,6 +35,18 @@ class AuditLog extends Model
     public function auditable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return $user->isSuperAdmin() || ! in_array($this->auditable_type, self::SUPER_ADMIN_ONLY, true);
+    }
+
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if (! $user->isSuperAdmin()) {
+            $query->where(fn (Builder $q) => $q->whereNull('auditable_type')->orWhereNotIn('auditable_type', self::SUPER_ADMIN_ONLY));
+        }
     }
 
     /** @param array<string, mixed> $old @param array<string, mixed> $new */

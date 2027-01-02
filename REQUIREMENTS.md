@@ -38,9 +38,20 @@ IDs are referenced from `TASKS.md` and tests.
 - **FR-B4** Integration contract prepared for future API/webhooks; no invented endpoints.
 
 ## Functional — InspireONE admin (Step 10)
-- **FR-A1** `/admin`, branded InspireONE, navigation groups: Dashboard, Website Management, Customer Management, Partner Management, Event Management, Settings (per brief).
+- **FR-A1** `/admin`, branded InspireONE, navigation groups: Dashboard, Website Management, Customer Management, Partner Management, Event Management, Expenses, Settings (per brief; Expenses added Jan 2027).
 - **FR-A2** Dashboard widgets: business overview, new inquiries, pending partner applications, upcoming events, recent activities.
 - **FR-A3** Settings: company profile, contact, social, branding, email configuration (non-secret display), BCL configuration (URLs), users & roles, audit logs, privacy, terms.
+
+## Functional — expense tracker (client request, Jan 2027)
+- **FR-E0** For the owner's own use: only Super Admins have it unless they give another role access.
+- **FR-E1** Record personal expenses and expenses of one's companies, from a phone: amount, date, personal/company, category, paid to, payment method, receipt photo or PDF, notes. MYR only.
+- **FR-E2** Any number of companies. Managers see every expense of their company; members see only their own entries.
+- **FR-E3** Personal expenses are visible to their owner only, Super Admins included, and are not written to the audit log.
+- **FR-E4** Company expenses paid with somebody's own money are tracked until a manager marks them as paid back; after that they are locked.
+- **FR-E5** Totals by period, category and company; CSV export of the filtered list.
+
+- **FR-E6** Monthly commitments (rent, electricity, telephone, loans …) per company and personal: usual amount, due day, start/end. Each month shows paid, due or overdue; paying one records an expense with the real amount and receipt. Company commitments are for the company's managers only.
+- **FR-E7** Instalments (such as SPayLater) have a number of payments and stop after the last one. Two companies can share a commitment: half each every month (one expense per company) or taking turns month by month. A commitment can be marked as paid with one's own money, so that each payment is owed back.
 
 ## Roles (RBAC)
 - **FR-R1** Roles: Super Admin, Management, Administrator, Sales & CRM Officer, Event Consultant, Project Coordinator, Finance Officer, Customer, Partner.

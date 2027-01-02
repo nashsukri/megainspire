@@ -79,7 +79,7 @@ class AuditLogResource extends BaseResource
                 TextColumn::make('ip_address')->label('IP')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('event')->options(fn () => AuditLog::query()->distinct()->orderBy('event')->pluck('event', 'event')->all()),
+                SelectFilter::make('event')->options(fn () => self::getEloquentQuery()->distinct()->orderBy('event')->pluck('event', 'event')->all()),
                 SelectFilter::make('auditable_type')->label('Record type')
                     ->options(fn () => collect(Relation::morphMap())->keys()->mapWithKeys(fn ($k) => [$k => self::subjectLabel($k)])->sort()->all()),
                 SelectFilter::make('user_id')->label('By')->relationship('user', 'name')->searchable(),
@@ -90,6 +90,11 @@ class AuditLogResource extends BaseResource
                     ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('created_at', '<=', $d))),
             ])
             ->recordActions([ViewAction::make()]);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->visibleTo(auth()->user());
     }
 
     public static function getPages(): array

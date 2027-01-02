@@ -9,6 +9,9 @@ namespace App\Modules\Identity\Support;
  */
 final class PermissionCatalogue
 {
+    /** The owner's expense tracker: no other role has it unless a Super Admin grants it under Settings → Roles. */
+    public const OWNER_ONLY = ['expenses.use', 'expenses.manage_companies'];
+
     /** @return array<string, string> permission => description */
     public static function permissions(): array
     {
@@ -33,6 +36,8 @@ final class PermissionCatalogue
             'partner_documents.download' => 'Download confidential partner documents',
             'events.view' => 'View events',
             'events.manage' => 'Create, edit and publish events and BCL links',
+            'expenses.use' => 'Record personal expenses, and expenses of companies I belong to',
+            'expenses.manage_companies' => 'Set up companies and who can use them in the expense tracker',
             'settings.manage' => 'Manage company, contact, branding, BCL and legal settings',
             'users.manage' => 'Manage staff user accounts',
             'roles.manage' => 'Manage roles and permissions',
@@ -47,7 +52,7 @@ final class PermissionCatalogue
 
         return [
             RoleName::SuperAdmin->value => $all,
-            RoleName::Administrator->value => array_values(array_diff($all, ['roles.manage'])),
+            RoleName::Administrator->value => array_values(array_diff($all, ['roles.manage', ...self::OWNER_ONLY])),
             RoleName::Management->value => [
                 'dashboard.view', 'content.view', 'portfolio.view', 'inquiries.view_any', 'inquiries.assign',
                 'customers.view', 'partners.view', 'partners.review', 'partner_documents.download',

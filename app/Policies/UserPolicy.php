@@ -17,6 +17,12 @@ class UserPolicy extends PermissionPolicy
         return parent::update($user, $model) && (! $model->isSuperAdmin() || $user->isSuperAdmin());
     }
 
+    /** Your own is managed under Profile, where the password is asked. */
+    public function resetTwoStepLogin(User $user, User $model): bool
+    {
+        return $this->update($user, $model) && ! $user->is($model);
+    }
+
     public function delete(User $user, Model $model): bool
     {
         return parent::delete($user, $model) && ! $user->is($model) && (! $model->isSuperAdmin() || $user->isSuperAdmin());

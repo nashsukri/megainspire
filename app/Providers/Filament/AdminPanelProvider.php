@@ -2,16 +2,27 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use App\Filament\Resources\CmsPages\CmsPageResource;
 use App\Filament\Resources\CmsPages\Pages\EditCmsPage;
+use App\Filament\Resources\Commitments\Pages\CreateCommitment;
+use App\Filament\Resources\Commitments\Pages\EditCommitment;
+use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Events\Pages\ListEvents;
+use App\Filament\Resources\Expenses\ExpenseResource;
+use App\Filament\Resources\Expenses\Pages\CreateExpense;
+use App\Filament\Resources\Expenses\Pages\EditExpense;
+use App\Filament\Resources\Expenses\Pages\ListExpenses;
+use App\Filament\Resources\Expenses\Pages\ViewExpense;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Partners\Pages\ListPartners;
 use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Http\Middleware\RequireTwoStepLogin;
 use App\Modules\Cms\Models\CmsPage;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -24,6 +35,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -44,9 +56,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('InspireONE')
-            ->login()
+            ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false)
+            // Two-step login: everyone may use it, RequireTwoStepLogin makes it compulsory for Super Admins.
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireTwoStepLogin::class)
             // Brand Identity Guideline v1.0: Mega Pink #FF2B83 on Primary Black; same shades as the website.
             ->brandLogo(asset('images/brand/logo-horizontal.svg'))
             ->darkModeBrandLogo(asset('images/brand/logo-horizontal-reverse.svg'))
@@ -71,6 +86,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Customer Management'),
                 NavigationGroup::make('Partner Management'),
                 NavigationGroup::make('Event Management'),
+                NavigationGroup::make('Expenses'),
                 NavigationGroup::make('Settings')->collapsed(),
             ])
             ->navigationItems([
@@ -83,6 +99,13 @@ class AdminPanelProvider extends PanelProvider
                     ->visible(fn () => (bool) auth()->user()?->can('inquiries.assign')),
                 self::tabLink('Approved Partners', 'Partner Management', Heroicon::OutlinedCheckBadge, 20, PartnerResource::class, ListPartners::class, 'approved'),
                 self::tabLink('Upcoming Events', 'Event Management', Heroicon::OutlinedCalendar, 20, EventResource::class, ListEvents::class, 'upcoming'),
+                NavigationItem::make('Add Expense')
+                    ->group('Expenses')
+                    ->icon(Heroicon::OutlinedPlusCircle)
+                    ->sort(5)
+                    ->url(fn () => ExpenseResource::getUrl('create'))
+                    ->isActiveWhen(fn () => request()->routeIs(CreateExpense::getRouteName()))
+                    ->visible(fn () => ExpenseResource::canCreate()),
                 self::legalPageLink('Privacy Policy', 'privacy-policy', 90),
                 self::legalPageLink('Terms & Conditions', 'terms-and-conditions', 95),
                 self::tabLink('Past Events', 'Event Management', Heroicon::OutlinedArchiveBox, 30, EventResource::class, ListEvents::class, 'past'),
@@ -93,6 +116,16 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            // Lets phones add the expense tracker to the home screen, opening straight on the expense list.
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('filament.expenses.head'),
+                scopes: [
+                    ListExpenses::class, CreateExpense::class, EditExpense::class, ViewExpense::class,
+                    ListCommitments::class, CreateCommitment::class, EditCommitment::class,
+                ],
+            )
+            ->renderHook(PanelsRenderHook::PAGE_END, fn () => view('filament.expenses.add-button'), scopes: [ListExpenses::class, ListCommitments::class])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

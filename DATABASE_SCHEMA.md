@@ -19,6 +19,8 @@ Legend: **PK** primary key · **FK** foreign key · **UQ** unique · **IX** inde
 | phone | varchar(30)? | |
 | email_verified_at | timestamp? | |
 | password | varchar(255) | bcrypt hash |
+| app_authentication_secret | text? | two-step login, encrypted; empty = off |
+| app_authentication_recovery_codes | text? | hashed, then encrypted; each works once |
 | is_active | boolean, default true | inactive users cannot sign in |
 | locale | varchar(5), default `en` | |
 | last_login_at | timestamp? | |
@@ -144,6 +146,25 @@ id PK · event_id FK (cascade) · link_type (`registration`,`ticket`,`payment`,`
 
 ---
 
+## Expenses
+
+### companies
+id PK · name varchar(160) UQ · registration_no? · is_active bool default true (false = archived) · timestamps
+The companies whose expenses are tracked. Clients are `organisations`.
+
+### company_user
+id PK · company_id FK (cascade) · user_id FK (cascade) · role (`manager`,`member`) · timestamps · **UQ(company_id, user_id)**
+
+### expenses
+id PK · user_id FK users (restrict; who recorded it) · company_id FK? (restrict; **empty = personal**) · commitment_id FK? (null on delete) · commitment_month date? (first day of the month paid for) · commitment_parts tinyint? (how many expenses pay that month together) · spent_on date · amount decimal(14,2) · currency char(3) default `MYR` · category varchar(40) · merchant? · payment_method (`cash`,`debit_card`,`credit_card`,`bank_transfer`,`e_wallet`,`other`) · paid_personally bool (company expense paid with the person's own money) · reimbursed_on date? · reimbursed_by FK users? · notes? · receipt_path? (private disk) · receipt_name? · timestamps · deleted_at · IX(user_id, spent_on) · IX(company_id, spent_on)
+Categories: `App\Modules\Expenses\Enums\ExpenseCategory`. Personal rows are readable by `user_id` only and are never written to `audit_logs`.
+
+### commitments
+id PK · user_id FK users (restrict) · company_id FK? (restrict; **empty = personal**) · split_company_id FK? companies (restrict; second company that shares it) · split_type varchar(10)? (half\|turns) · name varchar(120) · category varchar(40) · merchant? · amount decimal(14,2) (usual monthly amount) · currency char(3) default `MYR` · due_day tinyint (1–31, last day in shorter months) · payment_method · paid_personally bool (default for its payments) · starts_on date · ends_on date? · notes? · timestamps
+Bills that return every month. A month is paid when (not deleted) expenses with this commitment_id and commitment_month reach commitment_parts: two when it was split in half, otherwise one. There is no separate payment table. With `turns`, company_id pays the first month, split_company_id the second, and so on.
+
+---
+
 ## Core / platform
 
 ### documents (polymorphic private files, e.g. inquiry attachments)
@@ -176,5 +197,6 @@ Reference numbers are issued inside a DB transaction with `SELECT … FOR UPDATE
 - Organisation 1—* Customer 1—* Inquiry; Inquiry 1—* InquiryActivity, InquiryStatusHistory, Document (morph), ConsentRecord (morph)
 - User 1—* Inquiry (assigned_to)
 - Partner *—* PartnerCategory via partner_services; Partner 1—* PartnerDocument, PartnerStatusHistory, ConsentRecord (morph)
+- Company *—* User via company_user (manager/member); Company 1—* Expense, Commitment; User 1—* Expense, Commitment; Commitment 1—* Expense (one per month)
 - PortfolioProject 1—* PortfolioImage; Event 1—* BclEventMapping
 - Any translatable model 1—* CmsTranslation (morph)

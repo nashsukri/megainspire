@@ -13,6 +13,12 @@ action itself.
 - Sign in with your work email. Use **Forgot password?** on the login page to reset your password.
 - After five failed attempts, sign-in is blocked for a short time.
 - Change your name or password under your avatar (top right), then **Profile**. Passwords need at least 12 characters.
+- **Two-step login:** Super Admins need a code from their phone as well as their password; other staff can switch it on
+  under **Profile**. Set-up: install an authenticator app (Google Authenticator, Microsoft Authenticator …), scan the
+  picture or, on the same phone, copy the code into the app, then type the 6 digits it shows. **Save the 8 recovery
+  codes** somewhere other than your phone: each one signs you in once if you lose it.
+- Lost the phone *and* the recovery codes? Another Super Admin can open **Users & Roles**, edit the account and choose
+  **Reset two-step login**. If there is nobody else, see *Locked out* in `docs/DEPLOYMENT_CPANEL.md`.
 - You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
 
 ## Dashboard
@@ -72,6 +78,41 @@ Partner applications arrive as **Pending Review**.
   access or certificate. Only addresses on `bcl.my` (or a host a Super Admin approved under BCL settings) are
   accepted.
 - The *Upcoming Events* and *Past Events* menu items are shortcuts to filtered lists.
+
+## Expenses
+
+Only Super Admins see this section. To let somebody else use it, a Super Admin adds the expense permissions to that
+person's role under *Settings → Roles*, then adds the person to a company.
+
+Made for phones. To keep it on your home screen, open **Expenses** in the phone's browser and choose **Add to Home
+Screen** (iPhone: Share menu; Android: browser menu). It needs an internet connection.
+
+- **Add an expense:** tap the pink **+**, enter the amount, choose **Personal** or a company, pick a category and take
+  a photo of the receipt. *Save & add another* keeps the date and company, for a pile of receipts.
+- **Who sees what:** personal expenses are visible only to you, not even to Super Admins. Company expenses are visible
+  to you and that company's managers.
+- **I used my own money:** switch this on when you paid for a company yourself. It counts under **To be paid back**
+  until a manager opens it and chooses **Mark as paid back**. After that, nobody can edit or delete it unless a manager
+  undoes the repayment.
+- **Managers:** tap the *To be paid back* total to list everything owed, tick the expenses and mark them together.
+- **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
+  by category and company is under the list.
+- **Download CSV** saves the expenses currently listed, for Excel or your accountant.
+- **Monthly commitments:** add each bill that returns every month (premises rental, electricity, telephone, loans) once
+  per company, with its usual amount and due day. The list shows every month as *Paid*, *Due* or *Overdue*. Tap **Pay**,
+  enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
+  month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
+  bills that are overdue or due within three days. When a contract finishes, set its end date.
+  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of monthly payments**. The list shows
+    "Payment 2 of 6" and stops after the last one. Don't also enter the full purchase price as an expense, or it counts
+    twice. If it is your own SPayLater account, switch on **I pay this with my own money**: the company then owes you
+    each payment.
+  - *Shared by two companies:* choose **Share with another company**, then **Half each** (pay once, enter the full
+    amount, and half is saved for each company) or **Take turns** (the first company pays the first month, the other
+    the next). Each company's tab shows only its own share.
+- **Companies:** add a company and choose its managers and
+  members. Setting up a company doesn't show you its expenses unless you are one of its managers. A company that has
+  expenses can't be deleted; switch off *Active* to archive it.
 
 ## Website Management
 

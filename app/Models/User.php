@@ -3,8 +3,13 @@
 namespace App\Models;
 
 use App\Modules\Core\Concerns\Auditable;
+use App\Modules\Core\Models\AuditLog;
 use App\Modules\Identity\Support\RoleName;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
@@ -18,10 +23,22 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'phone', 'is_active', 'locale', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser, HasName
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasName
 {
     /** @use HasFactory<UserFactory> */
-    use Auditable, HasFactory, HasRoles, Notifiable, SoftDeletes;
+    use Auditable, HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable, SoftDeletes;
+
+    protected $attributes = ['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null];
+
+    protected static function booted(): void
+    {
+        // The secret itself is hidden, so the normal audit entry would not show that it changed.
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('app_authentication_secret')) {
+                AuditLog::record($user->hasTwoStepLogin() ? 'two_step_login_on' : 'two_step_login_off', $user);
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -53,6 +70,17 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function getFilamentName(): string
     {
         return $this->name;
+    }
+
+    public function hasTwoStepLogin(): bool
+    {
+        return filled($this->app_authentication_secret);
+    }
+
+    /** Super Admins can see and change everything, so a password alone is not enough for them. */
+    public function mustSetUpTwoStepLogin(): bool
+    {
+        return ! $this->hasTwoStepLogin() && $this->isSuperAdmin();
     }
 
     public function isSuperAdmin(): bool

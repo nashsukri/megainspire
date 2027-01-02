@@ -16,5 +16,7 @@
 - Filament closures receive arguments by name: use `$query`, `$record`, `$get`, `$set`, `$livewire` (a `$q` typed `Builder` gets a fresh, empty builder).
 - Workflow logic lives in module actions (e.g. `App\Modules\Crm\Actions\AssignInquiry`), which re-check authorisation; Filament actions only call them.
 - Public URLs are bilingual: build links with `LocaleUrl` (PHP) and `lp()` / `LocaleLink` (Vue); never hardcode a redirect or link that drops the `/ms` prefix. New public routes go in `routes/public.php`.
+- Expenses: personal expenses (no `company_id`) are private to their owner, Super Admins included. Query through `Expense::visibleTo($user)`, save through `SaveExpense`/`SaveCommitment`, pay commitments through `PayCommitment`, and never put their details in logs, widgets or exports for others.
+- Two-step login: Super Admins must have it (`RequireTwoStepLogin`; put it on every route outside the panel that serves staff data). `UserFactory::withRole('super_admin')` sets it up; use `withoutTwoStepLogin()` to test without. Never log or show the secret or recovery codes.
 - Model event listeners must not return `false` (it stops later listeners): use block closures for side effects such as `Cache::forget()`.
 - AppButton applies its own display class: control responsive visibility with a wrapper element, not `class="hidden …"`.

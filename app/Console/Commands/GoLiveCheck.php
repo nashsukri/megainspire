@@ -115,6 +115,10 @@ class GoLiveCheck extends Command
         $admins = User::query()->where('is_active', true)->whereHas('roles', fn ($query) => $query->where('name', RoleName::SuperAdmin->value))->count();
         $this->check($admins > 0, 'fail', 'An active Super Admin exists', 'run db:seed --class=SuperAdminSeeder');
 
+        $withoutCode = User::query()->where('is_active', true)->whereNull('app_authentication_secret')
+            ->whereHas('roles', fn ($query) => $query->where('name', RoleName::SuperAdmin->value))->count();
+        $this->check($withoutCode === 0, 'warn', 'Super Admins use two-step login', "{$withoutCode} not set up yet: they are asked at their next sign-in");
+
         $placeholder = User::query()->where('email', 'like', '%.test')->orWhere('email', 'like', '%@example.com')->count();
         $this->check($placeholder === 0, 'warn', 'No placeholder user accounts', "{$placeholder} account(s) on .test/example.com addresses");
 
