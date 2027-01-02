@@ -11,6 +11,6 @@
     }
     @media (min-width: 640px) { .mi-expense-add { display: none } }
 </style>
-<a href="{{ $this->addUrl() }}" class="mi-expense-add" aria-label="Add expense">
+<a href="{{ $this->addUrl() }}" class="mi-expense-add" aria-label="Add {{ static::getResource()::getModelLabel() }}">
     <x-filament::icon icon="heroicon-o-plus" style="width: 1.75rem; height: 1.75rem" />
 </a>

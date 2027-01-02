@@ -181,7 +181,7 @@ or edit Super Admin.
 | Customer Management | Work inquiries: assign (*Lead Assignment*), change status (reasons required for Lost/Cancelled), log calls/emails/meetings and schedule follow-ups (*Follow-up Records*), see the pipeline (*Inquiry Status*); customer and organisation records; Contact Us messages. |
 | Partner Management | Review applications (verify, approve, reject, suspend), list approved partners publicly (only with consent), manage categories, download confidential documents (audited). |
 | Event Management | Create events (an internal ID `MI-EVT-…` is assigned), set registration status and BCL links. |
-| Expenses | Super Admins only, unless they grant it to another role. Record personal and company expenses with receipts from a phone, see totals by category and company, track what companies owe people (*To be paid back*), download CSV; *Companies* sets up companies and their managers/members. Personal expenses are visible to their owner only. |
+| Expenses | Super Admins only, unless they grant it to another role. Record personal and company expenses with receipts from a phone, see totals by category and company, track what companies owe people (*To be paid back*), download CSV; *Monthly Commitments* tracks bills that return every month per company (paid, due, overdue); *Companies* sets up companies and their managers/members. Personal expenses are visible to their owner only. |
 | Settings | Company profile, contact details, social links, branding (PNG/WebP logos), email notifications, BCL configuration, users, roles, audit logs, and shortcuts to the Privacy Policy and Terms pages. |
 
 ## Brand

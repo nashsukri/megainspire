@@ -92,6 +92,11 @@ Screen** (iPhone: Share menu; Android: browser menu). It needs an internet conne
 - **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
   by category and company is under the list.
 - **Download CSV** saves the expenses currently listed, for Excel or your accountant.
+- **Monthly commitments:** add each bill that returns every month (premises rental, electricity, telephone, loans) once
+  per company, with its usual amount and due day. The list shows every month as *Paid*, *Due* or *Overdue*. Tap **Pay**,
+  enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
+  month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
+  bills that are overdue or due within three days. When a contract finishes, set its end date.
 - **Companies:** add a company and choose its managers and
   members. Setting up a company doesn't show you its expenses unless you are one of its managers. A company that has
   expenses can't be deleted; switch off *Active* to archive it.

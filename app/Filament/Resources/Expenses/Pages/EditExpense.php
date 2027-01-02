@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Expenses\Pages;
 
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Modules\Expenses\Actions\SaveExpense;
+use App\Modules\Expenses\Support\Ledgers;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +27,7 @@ class EditExpense extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        return ['ledger' => (string) ($data['company_id'] ?? SaveExpense::PERSONAL)] + $data;
+        return ['ledger' => (string) ($data['company_id'] ?? Ledgers::PERSONAL)] + $data;
     }
 
     protected function handleRecordUpdate(Model $record, array $data): Model

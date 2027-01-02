@@ -15,7 +15,7 @@ class AuditLog extends Model
     public const UPDATED_AT = null;
 
     /** Records whose history only Super Admins may read: the owner's company expenses. */
-    public const SUPER_ADMIN_ONLY = ['company', 'expense'];
+    public const SUPER_ADMIN_ONLY = ['company', 'expense', 'commitment'];
 
     protected $fillable = [
         'user_id', 'event', 'auditable_type', 'auditable_id',

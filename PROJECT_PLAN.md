@@ -46,7 +46,7 @@ app/
     Partners/      partner categories, partners, services, documents, status history
     Portfolio/     portfolio projects + images
     Events/        events, BCL event mappings
-    Expenses/      personal and company expenses, companies and their members, repayments, CSV
+    Expenses/      personal and company expenses, monthly commitments, companies and their members, repayments, CSV
     Integrations/
       Bcl/         BCL.my URL builder (Phase 1) + contracts for future API/webhook client
   Filament/        InspireONE admin panel (resources, pages, widgets) — presentation layer only

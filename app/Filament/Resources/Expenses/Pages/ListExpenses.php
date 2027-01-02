@@ -2,39 +2,22 @@
 
 namespace App\Filament\Resources\Expenses\Pages;
 
+use App\Filament\Resources\Expenses\Concerns\HasLedgerTabs;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Expenses\Widgets\ExpenseBreakdown;
 use App\Filament\Resources\Expenses\Widgets\ExpenseTotals;
-use App\Modules\Expenses\Actions\SaveExpense;
-use App\Modules\Expenses\Models\Company;
 use App\Modules\Expenses\Support\ExpenseCsv;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Database\Eloquent\Builder;
 
 class ListExpenses extends ListRecords
 {
-    use ExposesTableToWidgets;
+    use ExposesTableToWidgets, HasLedgerTabs;
 
     protected static string $resource = ExpenseResource::class;
-
-    /** One tab for personal expenses and one per company the user belongs to. */
-    public function getTabs(): array
-    {
-        $companies = once(fn () => Company::query()->forMember(auth()->user())->orderBy('name')->pluck('name', 'id'));
-
-        return [
-            'all' => Tab::make('All'),
-            SaveExpense::PERSONAL => Tab::make('Personal')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNull('company_id')),
-        ] + $companies->mapWithKeys(fn (string $name, int $id) => [
-            "company-$id" => Tab::make($name)->modifyQueryUsing(fn (Builder $query) => $query->where('company_id', $id)),
-        ])->all();
-    }
 
     protected function getHeaderActions(): array
     {
@@ -54,14 +37,6 @@ class ListExpenses extends ListRecords
                     );
                 }),
         ];
-    }
-
-    /** A new expense starts on the tab it was added from. */
-    public function addUrl(): string
-    {
-        $ledger = str_replace('company-', '', (string) $this->activeTab);
-
-        return ExpenseResource::getUrl('create', $ledger === 'all' || $ledger === '' ? [] : ['ledger' => $ledger]);
     }
 
     protected function getHeaderWidgets(): array

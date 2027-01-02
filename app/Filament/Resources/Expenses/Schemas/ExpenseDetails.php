@@ -31,6 +31,9 @@ final class ExpenseDetails
                     ->visible(fn (Expense $record) => $record->paid_personally)
                     ->state(fn (Expense $record) => $record->reimbursed_on ? 'Paid back '.$record->reimbursed_on->format('j M Y') : 'To be paid back')
                     ->color(fn (Expense $record) => $record->reimbursed_on ? 'success' : 'warning'),
+                TextEntry::make('commitment')->label('Monthly commitment')
+                    ->visible(fn (Expense $record) => $record->commitment_id !== null)
+                    ->state(fn (Expense $record) => $record->commitment?->name.', '.$record->commitment_month?->format('F Y')),
                 TextEntry::make('notes')->placeholder('—')->columnSpanFull(),
             ]),
             Section::make('Receipt')->visible(fn (Expense $record) => $record->receipt_path !== null)->schema([

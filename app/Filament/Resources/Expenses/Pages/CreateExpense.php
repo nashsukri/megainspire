@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Expenses\Pages;
 
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Modules\Expenses\Actions\SaveExpense;
-use App\Modules\Expenses\Models\Company;
 use App\Modules\Expenses\Models\Expense;
+use App\Modules\Expenses\Support\Ledgers;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Url;
@@ -63,9 +63,6 @@ class CreateExpense extends CreateRecord
         $latest = Expense::query()->where('user_id', auth()->id())->latest('id')->first(['company_id'])?->company_id;
         $ledger = $this->ledger !== '' ? $this->ledger : (string) $latest;
 
-        $usable = ctype_digit($ledger)
-            && Company::query()->whereKey((int) $ledger)->where('is_active', true)->forMember(auth()->user())->exists();
-
-        return $usable ? $ledger : SaveExpense::PERSONAL;
+        return array_key_exists($ledger, Ledgers::options(auth()->user())) ? $ledger : Ledgers::PERSONAL;
     }
 }

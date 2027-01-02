@@ -28,6 +28,7 @@ use App\Modules\Crm\Models\InquiryStatusHistory;
 use App\Modules\Crm\Models\Organisation;
 use App\Modules\Events\Models\BclEventMapping;
 use App\Modules\Events\Models\Event;
+use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Models\Company;
 use App\Modules\Expenses\Models\Expense;
 use App\Modules\Identity\Support\RoleName;
@@ -118,6 +119,7 @@ class AppServiceProvider extends ServiceProvider
             'consent_record' => ConsentRecord::class,
             'company' => Company::class,
             'expense' => Expense::class,
+            'commitment' => Commitment::class,
         ]);
 
         $this->registerAuthorization();
@@ -157,6 +159,7 @@ class AppServiceProvider extends ServiceProvider
             Event::class => Policies\EventPolicy::class,
             BclEventMapping::class => Policies\EventPolicy::class,
             Company::class => Policies\CompanyPolicy::class,
+            Commitment::class => Policies\CommitmentPolicy::class,
             Expense::class => Policies\ExpensePolicy::class,
             Setting::class => Policies\SettingPolicy::class,
             User::class => Policies\UserPolicy::class,

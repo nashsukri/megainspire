@@ -50,6 +50,8 @@ IDs are referenced from `TASKS.md` and tests.
 - **FR-E4** Company expenses paid with somebody's own money are tracked until a manager marks them as paid back; after that they are locked.
 - **FR-E5** Totals by period, category and company; CSV export of the filtered list.
 
+- **FR-E6** Monthly commitments (rent, electricity, telephone, loans …) per company and personal: usual amount, due day, start/end. Each month shows paid, due or overdue; paying one records an expense with the real amount and receipt. Company commitments are for the company's managers only.
+
 ## Roles (RBAC)
 - **FR-R1** Roles: Super Admin, Management, Administrator, Sales & CRM Officer, Event Consultant, Project Coordinator, Finance Officer, Customer, Partner.
 - **FR-R2** Only Phase 1 operational permissions. Customer and Partner roles exist without admin access (future portals).

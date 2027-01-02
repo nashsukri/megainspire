@@ -2,11 +2,10 @@
 
 namespace App\Filament\Resources\Expenses\Schemas;
 
-use App\Modules\Expenses\Actions\SaveExpense;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Enums\PaymentMethod;
-use App\Modules\Expenses\Models\Company;
 use App\Modules\Expenses\Models\Expense;
+use App\Modules\Expenses\Support\Ledgers;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -19,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 /** Quickest fields first, with the phone's own number pad, pickers and camera. */
@@ -28,15 +28,11 @@ final class ExpenseForm
     {
         return $schema->columns(1)->components([
             Section::make()->columns(['default' => 1, 'md' => 2])->schema([
-                TextInput::make('amount')->prefix('RM')->required()->autofocus(fn (string $operation) => $operation === 'create')
-                    ->inputMode('decimal')->placeholder('0.00')
-                    ->stripCharacters([',', ' '])
-                    ->rules(['numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'])
-                    ->validationMessages(['gt' => 'Enter an amount above zero.']),
+                self::amount()->autofocus(fn (string $operation) => $operation === 'create'),
                 DatePicker::make('spent_on')->label('Date')->required()->default(today())
                     ->maxDate(fn () => today()->addDay()),
                 ToggleButtons::make('ledger')->label('Whose expense is it?')->inline()->required()->live()->columnSpanFull()
-                    ->options(fn (?Expense $record) => self::ledgers($record))
+                    ->options(fn (?Expense $record) => Ledgers::options(auth()->user(), current: $record?->company_id))
                     // Only the person who recorded it can move an expense somewhere else.
                     ->disabled(fn (?Expense $record) => $record !== null && $record->user_id !== auth()->id())
                     ->afterStateUpdated(function (Get $get, Set $set): void {
@@ -59,7 +55,16 @@ final class ExpenseForm
         ]);
     }
 
-    private static function receipt(): FileUpload
+    public static function amount(): TextInput
+    {
+        return TextInput::make('amount')->prefix('RM')->required()
+            ->inputMode('decimal')->placeholder('0.00')
+            ->stripCharacters([',', ' '])
+            ->rules(['numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'])
+            ->validationMessages(['gt' => 'Enter an amount above zero.']);
+    }
+
+    public static function receipt(): FileUpload
     {
         return FileUpload::make('receipt_path')->label('Receipt')->columnSpanFull()
             ->helperText('Take a photo or choose a file (JPG, PNG, WebP or PDF).')
@@ -73,7 +78,7 @@ final class ExpenseForm
             ->automaticallyUpscaleImagesWhenResizing(false)
             // The browser may not claim somebody else's file as its own receipt.
             ->preventFilePathTampering()
-            ->getUploadedFileUsing(fn (Expense $record, string $file) => $file === $record->receipt_path ? [
+            ->getUploadedFileUsing(fn (?Model $record, string $file) => $record instanceof Expense && $file === $record->receipt_path ? [
                 'name' => $record->receipt_name ?? basename($file),
                 'size' => Storage::disk(Expense::RECEIPT_DISK)->size($file),
                 'type' => Storage::disk(Expense::RECEIPT_DISK)->mimeType($file),
@@ -81,20 +86,8 @@ final class ExpenseForm
             ] : null);
     }
 
-    /** @return array<string, string> */
-    private static function ledgers(?Expense $record): array
+    public static function isCompany(Get $get): bool
     {
-        $companies = Company::query()
-            ->where(fn ($query) => $query->forMember(auth()->user())->where('is_active', true))
-            // Keeps the current choice when the company has been archived since.
-            ->when($record?->company_id, fn ($query, int $id) => $query->orWhere('companies.id', $id))
-            ->orderBy('name')->pluck('name', 'id');
-
-        return collect([SaveExpense::PERSONAL => 'Personal'])->union($companies)->all();
-    }
-
-    private static function isCompany(Get $get): bool
-    {
-        return filled($get('ledger')) && $get('ledger') !== SaveExpense::PERSONAL;
+        return filled($get('ledger')) && $get('ledger') !== Ledgers::PERSONAL;
     }
 }

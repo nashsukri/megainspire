@@ -4,6 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Filament\Resources\CmsPages\CmsPageResource;
 use App\Filament\Resources\CmsPages\Pages\EditCmsPage;
+use App\Filament\Resources\Commitments\Pages\CreateCommitment;
+use App\Filament\Resources\Commitments\Pages\EditCommitment;
+use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Events\Pages\ListEvents;
 use App\Filament\Resources\Expenses\ExpenseResource;
@@ -111,9 +114,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn () => view('filament.expenses.head'),
-                scopes: [ListExpenses::class, CreateExpense::class, EditExpense::class, ViewExpense::class],
+                scopes: [
+                    ListExpenses::class, CreateExpense::class, EditExpense::class, ViewExpense::class,
+                    ListCommitments::class, CreateCommitment::class, EditCommitment::class,
+                ],
             )
-            ->renderHook(PanelsRenderHook::PAGE_END, fn () => view('filament.expenses.add-button'), scopes: ListExpenses::class)
+            ->renderHook(PanelsRenderHook::PAGE_END, fn () => view('filament.expenses.add-button'), scopes: [ListExpenses::class, ListCommitments::class])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

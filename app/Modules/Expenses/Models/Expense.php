@@ -3,8 +3,7 @@
 namespace App\Modules\Expenses\Models;
 
 use App\Models\User;
-use App\Modules\Core\Concerns\Auditable;
-use App\Modules\Core\Models\AuditLog;
+use App\Modules\Expenses\Concerns\PersonalOrCompany;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Enums\PaymentMethod;
@@ -23,10 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(ExpenseFactory::class)]
 class Expense extends Model
 {
-    use Auditable {
-        writeAudit as private writeAuditEntry;
-    }
-    use HasFactory, SoftDeletes;
+    use HasFactory, PersonalOrCompany, SoftDeletes;
 
     public const RECEIPT_DISK = 'local';
 
@@ -35,7 +31,7 @@ class Expense extends Model
         'paid_personally', 'notes', 'receipt_path', 'receipt_name',
     ];
 
-    protected $attributes = ['currency' => 'MYR', 'paid_personally' => false, 'company_id' => null, 'reimbursed_on' => null];
+    protected $attributes = ['currency' => 'MYR', 'paid_personally' => false, 'company_id' => null, 'reimbursed_on' => null, 'commitment_id' => null, 'commitment_month' => null];
 
     protected function casts(): array
     {
@@ -46,17 +42,14 @@ class Expense extends Model
             'payment_method' => PaymentMethod::class,
             'paid_personally' => 'boolean',
             'reimbursed_on' => 'date',
+            'commitment_month' => 'date',
         ];
     }
 
-    public function user(): BelongsTo
+    /** The monthly commitment this expense paid, if any. */
+    public function commitment(): BelongsTo
     {
-        return $this->belongsTo(User::class)->withTrashed();
-    }
-
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
+        return $this->belongsTo(Commitment::class);
     }
 
     /** The user's own expenses, plus all expenses of the companies they manage. */
@@ -73,38 +66,13 @@ class Expense extends Model
         $query->where('paid_personally', true)->whereNull('reimbursed_on');
     }
 
-    public function isPersonal(): bool
-    {
-        return $this->company_id === null;
-    }
-
     public function isAwaitingReimbursement(): bool
     {
         return $this->paid_personally && $this->reimbursed_on === null;
     }
 
-    public function ledgerName(): string
-    {
-        return $this->company?->name ?? 'Personal';
-    }
-
     public static function money(string|float|int|null $amount): string
     {
         return 'RM '.number_format((float) $amount, 2);
-    }
-
-    /** @param array<string, mixed> $old @param array<string, mixed> $new */
-    protected function writeAudit(string $event, array $old, array $new): void
-    {
-        // Moved between personal and company: log the move, not the details of the personal side.
-        if ($event === 'updated' && array_key_exists('company_id', $old) && ($old['company_id'] === null || $this->isPersonal())) {
-            AuditLog::record($event, $this, ['company_id' => $old['company_id']], ['company_id' => $this->company_id]);
-
-            return;
-        }
-
-        if (! $this->isPersonal()) {
-            $this->writeAuditEntry($event, $old, $new);
-        }
     }
 }

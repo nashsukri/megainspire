@@ -29,6 +29,7 @@ enum ExpenseCategory: string implements HasLabel
     case TaxLicences = 'tax_licences';
     case BankFees = 'bank_fees';
     case Insurance = 'insurance';
+    case Loans = 'loans';
     case Other = 'other';
 
     public function getLabel(): string
@@ -57,6 +58,7 @@ enum ExpenseCategory: string implements HasLabel
             self::TaxLicences => 'Tax & licences',
             self::BankFees => 'Bank fees',
             self::Insurance => 'Insurance',
+            self::Loans => 'Loans & instalments',
             self::Other => 'Other',
         };
     }
@@ -68,13 +70,13 @@ enum ExpenseCategory: string implements HasLabel
             ? [
                 self::Transport, self::Meals, self::Travel, self::OfficeSupplies, self::Equipment, self::Contractors,
                 self::Staff, self::Marketing, self::Software, self::Rent, self::Utilities, self::PhoneInternet,
-                self::ProfessionalFees, self::Education, self::TaxLicences, self::BankFees, self::Insurance,
+                self::ProfessionalFees, self::Education, self::TaxLicences, self::BankFees, self::Insurance, self::Loans,
                 self::Donations, self::Other,
             ]
             : [
                 self::Groceries, self::Meals, self::Transport, self::Shopping, self::Rent, self::Utilities,
                 self::PhoneInternet, self::Health, self::Family, self::Education, self::Entertainment, self::Travel,
-                self::Software, self::Insurance, self::TaxLicences, self::Donations, self::Other,
+                self::Software, self::Insurance, self::Loans, self::TaxLicences, self::Donations, self::Other,
             ];
     }
 
