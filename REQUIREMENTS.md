@@ -54,6 +54,7 @@ IDs are referenced from `TASKS.md` and tests.
 - **FR-E6** Monthly commitments (rent, electricity, telephone, loans …) per company and personal: usual amount, due day, start/end. Each month shows paid, due or overdue; paying one records an expense with the real amount and receipt. Company commitments are for the company's managers only.
 - **FR-E7** Instalments (such as SPayLater) have a number of payments and stop after the last one. Two companies can share a commitment: half each every month (one expense per company) or taking turns month by month. A commitment can be marked as paid with one's own money, so that each payment is owed back.
 - **FR-E8** Bill reminders by email and under the bell: 7, 3 or 1 days before (default 3) or from the due day, on the due day, the day after, then Mondays until paid. At most one a day per person, covering only bills that person may see; each person chooses or switches them off. Subjects and alerts show counts only.
+- **FR-E9** Bills return every month, 3 months, 6 months or year, counted from the first payment. They show, count and can be paid only in their own months; *Coming up* lists the next date of those that are not monthly. Half-yearly and yearly bills get an extra reminder 30 days before.
 
 ## Roles (RBAC)
 - **FR-R1** Roles: Super Admin, Management, Administrator, Sales & CRM Officer, Event Consultant, Project Coordinator, Finance Officer, Customer, Partner.

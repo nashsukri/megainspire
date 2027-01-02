@@ -3,6 +3,7 @@
 namespace App\Modules\Expenses\Support;
 
 use App\Models\User;
+use App\Modules\Expenses\Enums\BillFrequency;
 use App\Modules\Expenses\Models\Commitment;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -15,6 +16,7 @@ final readonly class UnpaidBill
         public string $payers,
         public float $amount,
         public CarbonImmutable $due,
+        public bool $earlyNotice = false,
     ) {}
 
     /** 0 on the due day, negative before it, positive when overdue. */
@@ -28,16 +30,16 @@ final readonly class UnpaidBill
         return $this->daysLate() > 0;
     }
 
-    /** Days on which a bill is worth an email: some days ahead, the due day, the day after, then Mondays. */
+    /** Days on which a bill is worth an email: some days ahead (and 30 when it is rare), the due day, the day after, then Mondays. */
     public function needsReminder(int $daysAhead): bool
     {
         $late = $this->daysLate();
 
-        return $late === -$daysAhead || $late === 0 || $late === 1 || ($late > 1 && CarbonImmutable::today()->isMonday());
+        return $late === -$daysAhead || ($this->earlyNotice && $late === -BillFrequency::EARLY_NOTICE) || $late === 0 || $late === 1 || ($late > 1 && CarbonImmutable::today()->isMonday());
     }
 
     /**
-     * The user's own bills and those of companies they manage: overdue, or due within the days they chose.
+     * The user's own bills and those of companies they manage: overdue, or due within the days they chose (30 when they are rare).
      *
      * @return Collection<int, self> oldest first
      */
@@ -48,13 +50,16 @@ final readonly class UnpaidBill
         }
 
         $today = CarbonImmutable::today();
-        $until = $today->addDays($user->bill_reminder_days);
+        $until = fn (Commitment $commitment) => $today->addDays($commitment->every_months->hasEarlyNotice()
+            ? max($user->bill_reminder_days, BillFrequency::EARLY_NOTICE)
+            : $user->bill_reminder_days);
 
         return Commitment::query()->visibleTo($user)->with(['payments', 'company', 'splitCompany'])->get()
             ->flatMap(fn (Commitment $commitment) => collect($commitment->missedMonths())
-                ->push($today->startOfMonth(), $today->startOfMonth()->addMonth())
+                // 30 days after 31 January is in March.
+                ->push(...array_map($today->startOfMonth()->addMonths(...), [0, 1, 2]))
                 ->filter(fn (CarbonImmutable $month) => $commitment->isActiveIn($month)
-                    && $commitment->dueIn($month)->lte($until)
+                    && $commitment->dueIn($month)->lte($until($commitment))
                     && $commitment->unpaidIn($month) !== [])
                 ->map(fn (CarbonImmutable $month) => self::from($commitment, $month)))
             ->sortBy(fn (self $bill) => $bill->due->format('Y-m-d').$bill->name)
@@ -72,6 +77,7 @@ final readonly class UnpaidBill
             collect($unpaid)->keys()->map(fn (int $payer) => $names[$payer])->implode(' and '),
             array_sum($unpaid),
             $commitment->dueIn($month),
+            $commitment->every_months->hasEarlyNotice(),
         );
     }
 }

@@ -13,7 +13,7 @@
     ],
     "shortcuts": [
         { "name": "Add expense", "url": "/admin/expenses/create" },
-        { "name": "Monthly commitments", "url": "/admin/commitments" },
+        { "name": "Bills", "url": "/admin/commitments" },
         { "name": "Inquiries", "url": "/admin/inquiries" }
     ]
 }

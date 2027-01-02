@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Commitments\Pages;
 use App\Filament\Resources\Commitments\CommitmentResource;
 use App\Filament\Resources\Commitments\Widgets\CommitmentBreakdown;
 use App\Filament\Resources\Commitments\Widgets\CommitmentTotals;
+use App\Filament\Resources\Commitments\Widgets\UpcomingBills;
 use App\Filament\Resources\Expenses\Concerns\HasLedgerTabs;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Support\Ledgers;
@@ -98,7 +99,7 @@ class ListCommitments extends ListRecords
             ->schema([
                 Radio::make('days')->label('Remind me')->required()
                     ->options(['7' => '7 days before', '3' => '3 days before', '1' => '1 day before', '0' => 'On the due day', $off => 'Never'])
-                    ->helperText('Until the bill is paid, you also hear on the due day, the day after and then every Monday.'),
+                    ->helperText('Until the bill is paid, you also hear on the due day, the day after and then every Monday. Bills that come every 6 months or every year also get a reminder 30 days before.'),
             ])
             ->action(function (array $data) use ($off): void {
                 auth()->user()->forceFill(['bill_reminder_days' => $data['days'] === $off ? null : (int) $data['days']])->save();
@@ -113,7 +114,7 @@ class ListCommitments extends ListRecords
 
     protected function getFooterWidgets(): array
     {
-        return [CommitmentBreakdown::class];
+        return [UpcomingBills::class, CommitmentBreakdown::class];
     }
 
     public function getFooterWidgetsColumns(): int|array

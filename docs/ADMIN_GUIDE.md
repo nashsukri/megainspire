@@ -108,15 +108,19 @@ Made for phones: see *On your phone* above for the bottom bar and the home-scree
 - **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
   by category and company is under the list.
 - **Download CSV** saves the expenses currently listed, for Excel or your accountant.
-- **Monthly commitments:** add each bill that returns every month (premises rental, electricity, telephone, loans) once
+- **Bills & Commitments:** add each bill that returns (premises rental, electricity, telephone, loans, insurance) once
   per company, with its usual amount and due day. The list shows every month as *Paid*, *Due* or *Overdue*. Tap **Pay**,
   enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
   month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
   bills that are overdue or due within three days. When a contract finishes, set its end date.
+  - *How often:* choose every month, 3 months, 6 months or year. For road tax, insurance, SSM or domain renewals, enter
+    the next due date; the bill then shows only in the months it is due. **Coming up**, under the list, shows the next
+    date of every bill that isn't monthly.
   - *Reminders:* InspireONE emails you 3 days before a bill is due, on the day, the day after, and then every Monday
     until you mark it as paid. It is one email a day at most, sent around 8 am, with the same alert under the bell. Tap
-    **Reminders** above the list to choose 7, 3 or 1 days before, or to switch them off. Each person sets their own.
-  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of monthly payments**. The list shows
+    **Reminders** above the list to choose 7, 3 or 1 days before, or to switch them off. Each person sets their own. Bills
+    that come every 6 months or every year also get a reminder 30 days before.
+  - *Instalments (SPayLater, loans):* enter the amount per month and the **number of payments**. The list shows
     "Payment 2 of 6" and stops after the last one. Don't also enter the full purchase price as an expense, or it counts
     twice. If it is your own SPayLater account, switch on **I pay this with my own money**: the company then owes you
     each payment.

@@ -9,6 +9,7 @@ use App\Filament\Resources\Commitments\Pages\ListCommitments;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Expenses\Schemas\ExpenseForm;
 use App\Modules\Expenses\Actions\PayCommitment;
+use App\Modules\Expenses\Enums\BillFrequency;
 use App\Modules\Expenses\Enums\CommitmentStatus;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
@@ -41,7 +42,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
-/** Bills that return every month, per company and personal, with what is paid, due and overdue. */
+/** Bills that return every month, 3 months, 6 months or year, per company and personal, with what is paid, due and overdue. */
 class CommitmentResource extends BaseResource
 {
     protected static ?string $model = Commitment::class;
@@ -50,7 +51,9 @@ class CommitmentResource extends BaseResource
 
     protected static string|UnitEnum|null $navigationGroup = 'Expenses';
 
-    protected static ?string $modelLabel = 'monthly commitment';
+    protected static ?string $modelLabel = 'bill';
+
+    protected static ?string $pluralModelLabel = 'bills & commitments';
 
     protected static ?int $navigationSort = 15;
 
@@ -87,7 +90,7 @@ class CommitmentResource extends BaseResource
 
         return $schema->columns(1)->components([
             Section::make()->columns(['default' => 1, 'md' => 2])->schema([
-                ToggleButtons::make('ledger')->label('Whose commitment is it?')->inline()->required()->live()->columnSpanFull()
+                ToggleButtons::make('ledger')->label('Whose bill is it?')->inline()->required()->live()->columnSpanFull()
                     ->options(fn (?Commitment $record) => Ledgers::options(auth()->user(), CompanyRole::Manager, $record?->company_id))
                     ->afterStateUpdated(function (Get $get, Set $set) use ($isCompany): void {
                         if (! array_key_exists((string) $get('category'), ExpenseCategory::options($isCompany($get)))) {
@@ -108,11 +111,15 @@ class CommitmentResource extends BaseResource
                     ->helperText('Taking turns starts with the company chosen at the top.')
                     ->visible(fn (Get $get) => $isCompany($get) && filled($get('split_company_id'))),
                 TextInput::make('name')->required()->maxLength(120)->placeholder('Electricity')
-                    ->datalist(['Electricity', 'Water', 'Premises rental', 'Telephone', 'Internet', 'Insurance', 'SPayLater', 'Salaries', 'Vehicle loan', 'Software subscription']),
+                    ->datalist(['Electricity', 'Water', 'Premises rental', 'Telephone', 'Internet', 'Insurance', 'SPayLater', 'Salaries', 'Vehicle loan', 'Software subscription', 'Road tax', 'SSM renewal', 'Domain renewal', 'Business licence']),
                 Select::make('category')->required()->options(fn (Get $get) => ExpenseCategory::options($isCompany($get))),
-                ExpenseForm::amount()->label('Usual amount per month')
-                    ->helperText('If the bill changes every month, enter a typical amount. You enter the real one when you pay.'),
+                ExpenseForm::amount()->label('Usual amount')
+                    ->helperText('If it changes, enter a typical amount. You enter the real one when you pay.'),
+                ToggleButtons::make('every_months')->label('How often?')->inline()->required()->live()
+                    ->options(BillFrequency::class)->default(BillFrequency::Monthly)
+                    ->afterStateUpdated(fn (Get $get, Set $set) => filled($get('months')) ? self::setEnd($get, $set) : null),
                 Select::make('due_day')->label('Due every month on day')->required()->default(1)
+                    ->visible(fn (Get $get) => self::frequency($get) === BillFrequency::Monthly)
                     ->options(array_combine(range(1, 31), range(1, 31)))
                     ->helperText('Day 31 means the last day in shorter months.'),
                 TextInput::make('merchant')->label('Paid to')->maxLength(160)->placeholder('Landlord, utility or telephone company'),
@@ -121,15 +128,18 @@ class CommitmentResource extends BaseResource
                 Toggle::make('paid_personally')->label('I pay this with my own money')->inline(false)
                     ->helperText('For example your own SPayLater account. The company then owes you every payment.')
                     ->visible($isCompany),
-                DatePicker::make('starts_on')->label('First payment')->required()->default(fn () => today()->startOfMonth())
+                DatePicker::make('starts_on')->label('First payment')->required()
+                    ->helperText(fn (Get $get, ?Commitment $record) => self::frequency($get) === BillFrequency::Monthly ? null
+                        : ($record ? 'It' : 'Enter the next due date. It then').' returns '.mb_strtolower(self::frequency($get)->getLabel()).'.')
+                    ->default(fn () => today()->startOfMonth())
                     ->live(onBlur: true)->afterStateUpdated(self::setEnd(...)),
-                TextInput::make('months')->label('Number of monthly payments')->integer()->minValue(1)->maxValue(600)
+                TextInput::make('months')->label('Number of payments')->integer()->minValue(1)->maxValue(600)
                     ->inputMode('numeric')->placeholder('No end')->dehydrated(false)
                     ->formatStateUsing(fn (?Commitment $record) => $record?->numberOfPayments())
                     ->live(onBlur: true)->afterStateUpdated(self::setEnd(...))
                     ->helperText('For instalments such as SPayLater: 3, 6, 12 … Leave empty for bills without an end.'),
                 DatePicker::make('ends_on')->label('Ends')->live(onBlur: true)
-                    ->afterStateUpdated(fn (Get $get, Set $set) => $set('months', self::monthsBetween($get('starts_on'), $get('ends_on'))))
+                    ->afterStateUpdated(fn (Get $get, Set $set) => $set('months', self::paymentsBetween($get('starts_on'), $get('ends_on'), self::frequency($get))))
                     ->afterOrEqual('starts_on')
                     ->helperText('Leave empty if there is no end date. Set it when a contract or loan finishes.'),
                 Textarea::make('notes')->rows(2)->maxLength(2000)->columnSpanFull()->placeholder('Account or contract number'),
@@ -143,15 +153,30 @@ class CommitmentResource extends BaseResource
         $months = (int) $get('months');
         if (filled($get('starts_on'))) {
             $set('ends_on', $months >= 1 && $months <= 600
-                ? CarbonImmutable::parse($get('starts_on'))->startOfMonth()->addMonths($months - 1)->endOfMonth()->toDateString()
+                ? CarbonImmutable::parse($get('starts_on'))->startOfMonth()->addMonths(($months - 1) * self::frequency($get)->value)->endOfMonth()->toDateString()
                 : null);
         }
     }
 
-    private static function monthsBetween(?string $start, ?string $end): ?int
+    private static function frequency(Get $get): BillFrequency
+    {
+        $value = $get('every_months');
+
+        return $value instanceof BillFrequency ? $value : BillFrequency::tryFrom((int) $value) ?? BillFrequency::Monthly;
+    }
+
+    /** The month where a bill just saved can be seen: a yearly one is not in this month's list. */
+    public static function savedUrl(Commitment $commitment): string
+    {
+        $month = $commitment->nextUnpaidMonth();
+
+        return self::getUrl('index', $month === null || $month->isCurrentMonth() ? [] : ['month' => $month->format('Y-m')]);
+    }
+
+    private static function paymentsBetween(?string $start, ?string $end, BillFrequency $frequency): ?int
     {
         return blank($start) || blank($end) || $end < $start ? null
-            : (new Commitment)->forceFill(['starts_on' => $start, 'ends_on' => $end])->numberOfPayments();
+            : (new Commitment)->forceFill(['starts_on' => $start, 'ends_on' => $end, 'every_months' => $frequency])->numberOfPayments();
     }
 
     public static function table(Table $table): Table
@@ -163,8 +188,8 @@ class CommitmentResource extends BaseResource
                 ->with(['payments' => fn ($payments) => $payments->whereDate('commitment_month', $livewire->selectedMonth())]))
             ->defaultSort(fn (Builder $query) => $query->orderBy('due_day')->orderBy('name')->orderBy('id'))
             ->paginated(false)
-            ->emptyStateHeading('No monthly commitments')
-            ->emptyStateDescription('Add rent, electricity, telephone and other bills that return every month.')
+            ->emptyStateHeading('No bills in this month')
+            ->emptyStateDescription('Add rent, electricity, telephone insurance and other bills that return.')
             ->columns([
                 Split::make([
                     Stack::make([
@@ -194,6 +219,7 @@ class CommitmentResource extends BaseResource
 
         return collect([
             'Due '.$record->dueIn($month)->format('j M'),
+            $record->every_months === BillFrequency::Monthly ? null : $record->every_months->getLabel(),
             $total ? "Payment {$record->numberIn($month)} of $total" : null,
             implode(' + ', array_map(fn (int $id) => $names[$id] ?? 'Other company', $payers))
                 .(count($payers) > 1 ? ' (half each)' : ($record->split_type === SplitType::Turns ? ' (its turn)' : '')),

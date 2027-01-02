@@ -162,7 +162,7 @@ id PK · user_id FK users (restrict; who recorded it) · company_id FK? (restric
 Categories: `App\Modules\Expenses\Enums\ExpenseCategory`. Personal rows are readable by `user_id` only and are never written to `audit_logs`.
 
 ### commitments
-id PK · user_id FK users (restrict) · company_id FK? (restrict; **empty = personal**) · split_company_id FK? companies (restrict; second company that shares it) · split_type varchar(10)? (half\|turns) · name varchar(120) · category varchar(40) · merchant? · amount decimal(14,2) (usual monthly amount) · currency char(3) default `MYR` · due_day tinyint (1–31, last day in shorter months) · payment_method · paid_personally bool (default for its payments) · starts_on date · ends_on date? · notes? · timestamps
+id PK · user_id FK users (restrict) · company_id FK? (restrict; **empty = personal**) · split_company_id FK? companies (restrict; second company that shares it) · split_type varchar(10)? (half\|turns) · name varchar(120) · category varchar(40) · merchant? · amount decimal(14,2) (usual amount per payment) · every_months tinyint default 1 (1, 3, 6 or 12 months between payments, counted from starts_on) · currency char(3) default `MYR` · due_day tinyint (1–31, last day in shorter months) · payment_method · paid_personally bool (default for its payments) · starts_on date · ends_on date? · notes? · timestamps
 Bills that return every month. A month is paid when (not deleted) expenses with this commitment_id and commitment_month reach commitment_parts: two when it was split in half, otherwise one. There is no separate payment table. With `turns`, company_id pays the first month, split_company_id the second, and so on.
 
 ---

@@ -533,3 +533,37 @@
 .whitespace-pre-line {
     white-space: pre-line;
 }
+
+/* Bills & Commitments: what is due next among the bills that are not monthly. */
+.mi-upcoming a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.mi-upcoming li + li {
+    border-top: 1px solid var(--mi-line);
+}
+
+.mi-upcoming a:is(:hover, :focus-visible) strong:first-child {
+    text-decoration: underline;
+}
+
+.mi-upcoming strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.mi-upcoming a > strong {
+    white-space: nowrap;
+}
+
+.mi-upcoming small {
+    display: block;
+    color: var(--mi-muted);
+    font-size: 0.8125rem;
+}
