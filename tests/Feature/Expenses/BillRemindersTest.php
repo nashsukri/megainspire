@@ -147,7 +147,8 @@ class BillRemindersTest extends TestCase
         $this->assertStringContainsString('1 Mar 2027', $html);
         $this->assertStringContainsString('/admin/commitments?month=2027-03', $html);
 
-        $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+        // The worker stops above its memory limit, which the whole suite in one process exceeds.
+        $this->artisan('queue:work', ['--stop-when-empty' => true, '--memory' => 1024])->assertSuccessful();
         $this->assertSame(0, DB::table('failed_jobs')->count());
         $bell = $this->owner->notifications()->sole()->data;
         $this->assertSame('Bills to pay: 1 due soon', $bell['title']);
