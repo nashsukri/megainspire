@@ -1,4 +1,11 @@
 {{-- Phones: the menu opens with only the current group unfolded, so it fits the screen. Runs before Filament reads the setting. --}}
+<style>
+    @media (max-width: 63.99rem) {
+        @foreach (\App\Filament\Support\PhoneMenu::groupIcons() as $group => $image)
+            .fi-sidebar-group[data-group-label="{{ $group }}"] { --mi-group-icon: {!! $image !!}; }
+        @endforeach
+    }
+</style>
 <script>
     if (window.matchMedia('(max-width: 63.99rem)').matches && ! window.Alpine?.store('sidebar')) {
         const folded = [...document.querySelectorAll('.fi-sidebar-group[data-group-label]:not(.fi-active)')]

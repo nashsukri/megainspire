@@ -53,7 +53,7 @@ class ExpenseResource extends BaseResource
     public static function getEloquentQuery(): Builder
     {
         // Policies look up the user's role in the company, so members are loaded with it.
-        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['company.members', 'user']);
+        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['company.members', 'user', 'paymentSource']);
     }
 
     public static function getRecordRouteBindingEloquentQuery(): Builder

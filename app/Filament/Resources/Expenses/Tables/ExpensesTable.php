@@ -6,11 +6,13 @@ use App\Filament\Resources\Expenses\ExpenseActions;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Models\Expense;
+use App\Modules\Expenses\Support\PaymentChoices;
 use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
@@ -33,6 +35,7 @@ final class ExpensesTable
             ->emptyStateDescription('Add one, or change the filters to look at another period.')
             ->columns([
                 Split::make([
+                    IconColumn::make('category')->grow(false)->color('primary')->extraAttributes(['class' => 'mi-tile-icon']),
                     Stack::make([
                         TextColumn::make('merchant')->weight(FontWeight::SemiBold)->searchable(['merchant', 'notes'])
                             ->state(fn (Expense $record) => $record->merchant ?: $record->category->getLabel()),
@@ -52,6 +55,9 @@ final class ExpensesTable
             ->filters([
                 self::period(),
                 SelectFilter::make('category')->options(ExpenseCategory::class)->multiple(),
+                SelectFilter::make('paid_with')->label('Paid with')
+                    ->options(fn () => PaymentChoices::filters(auth()->user()))
+                    ->query(fn (Builder $query, array $data) => PaymentChoices::filter($query, $data['value'] ?? null)),
                 SelectFilter::make('claim')->label('Own money')
                     ->options(['owed' => 'To be paid back', 'paid' => 'Paid back'])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
@@ -72,6 +78,7 @@ final class ExpensesTable
             $record->spent_on->format('j M Y'),
             $record->merchant ? $record->category->getLabel() : null,
             $record->ledgerName(),
+            $record->paymentSource?->label(),
             $record->user_id === auth()->id() ? null : $record->user?->name,
             $record->receipt_path ? 'Receipt' : null,
         ])->filter()->implode(' · ');

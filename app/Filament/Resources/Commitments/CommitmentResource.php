@@ -18,6 +18,7 @@ use App\Modules\Expenses\Enums\SplitType;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Models\Expense;
 use App\Modules\Expenses\Support\Ledgers;
+use App\Modules\Expenses\Support\PaymentChoices;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -35,6 +36,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
@@ -81,7 +83,7 @@ class CommitmentResource extends BaseResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['company.members', 'splitCompany.members']);
+        return parent::getEloquentQuery()->visibleTo(auth()->user())->with(['company.members', 'splitCompany.members', 'paymentSource']);
     }
 
     public static function form(Schema $schema): Schema
@@ -92,6 +94,7 @@ class CommitmentResource extends BaseResource
             Section::make()->columns(['default' => 1, 'md' => 2])->schema([
                 ToggleButtons::make('ledger')->label('Whose bill is it?')->inline()->required()->live()->columnSpanFull()
                     ->options(fn (?Commitment $record) => Ledgers::options(auth()->user(), CompanyRole::Manager, $record?->company_id))
+                    ->icons(ExpenseForm::ledgerIcons(...))
                     ->afterStateUpdated(function (Get $get, Set $set) use ($isCompany): void {
                         if (! array_key_exists((string) $get('category'), ExpenseCategory::options($isCompany($get)))) {
                             $set('category', null);
@@ -112,7 +115,7 @@ class CommitmentResource extends BaseResource
                     ->visible(fn (Get $get) => $isCompany($get) && filled($get('split_company_id'))),
                 TextInput::make('name')->required()->maxLength(120)->placeholder('Electricity')
                     ->datalist(['Electricity', 'Water', 'Premises rental', 'Telephone', 'Internet', 'Insurance', 'SPayLater', 'Salaries', 'Vehicle loan', 'Software subscription', 'Road tax', 'SSM renewal', 'Domain renewal', 'Business licence']),
-                Select::make('category')->required()->options(fn (Get $get) => ExpenseCategory::options($isCompany($get))),
+                ExpenseForm::category(),
                 ExpenseForm::amount()->label('Usual amount')
                     ->helperText('If it changes, enter a typical amount. You enter the real one when you pay.'),
                 ToggleButtons::make('every_months')->label('How often?')->inline()->required()->live()
@@ -123,8 +126,7 @@ class CommitmentResource extends BaseResource
                     ->options(array_combine(range(1, 31), range(1, 31)))
                     ->helperText('Day 31 means the last day in shorter months.'),
                 TextInput::make('merchant')->label('Paid to')->maxLength(160)->placeholder('Landlord, utility or telephone company'),
-                Select::make('payment_method')->label('Usually paid with')->required()
-                    ->options(PaymentMethod::class)->default(PaymentMethod::BankTransfer),
+                ExpenseForm::paidWith()->label('Usually paid with')->default(fn () => PaymentChoices::usual(PaymentMethod::BankTransfer, auth()->user())),
                 Toggle::make('paid_personally')->label('I pay this with my own money')->inline(false)
                     ->helperText('For example your own SPayLater account. The company then owes you every payment.')
                     ->visible($isCompany),
@@ -192,6 +194,7 @@ class CommitmentResource extends BaseResource
             ->emptyStateDescription('Add rent, electricity, telephone insurance and other bills that return.')
             ->columns([
                 Split::make([
+                    IconColumn::make('category')->grow(false)->color('primary')->extraAttributes(['class' => 'mi-tile-icon']),
                     Stack::make([
                         TextColumn::make('name')->weight(FontWeight::SemiBold)->searchable(['name', 'merchant']),
                         TextColumn::make('summary')->color('gray')->wrap()
@@ -252,12 +255,12 @@ class CommitmentResource extends BaseResource
             ->modalSubmitActionLabel('Save payment')
             ->fillForm(fn (Commitment $record, ListCommitments $livewire) => [
                 'amount' => number_format(array_sum($record->unpaidIn($livewire->selectedMonth())), 2, '.', ''),
-                'paid_personally' => $record->paid_personally, 'spent_on' => today()->toDateString(), 'payment_method' => $record->payment_method->value,
+                'paid_personally' => $record->paid_personally, 'spent_on' => today()->toDateString(), 'payment_method' => PaymentChoices::forPaying($record, auth()->user()),
             ])
             ->schema([
                 ExpenseForm::amount()->label('Amount paid'),
                 DatePicker::make('spent_on')->label('Paid on')->required()->maxDate(fn () => today()->addDay()),
-                Select::make('payment_method')->label('Paid with')->required()->options(PaymentMethod::class),
+                ExpenseForm::paidWith(fn (Commitment $record) => PaymentChoices::forPaying($record, auth()->user())),
                 Toggle::make('paid_personally')->label('I used my own money')->helperText('The company still has to pay this back.')
                     ->visible(fn (Commitment $record) => ! $record->isPersonal()),
                 ExpenseForm::receipt(),

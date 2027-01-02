@@ -3,6 +3,7 @@
 namespace App\Modules\Expenses\Models;
 
 use App\Models\User;
+use App\Modules\Expenses\Concerns\PaidWith;
 use App\Modules\Expenses\Concerns\PersonalOrCompany;
 use App\Modules\Expenses\Enums\CompanyRole;
 use App\Modules\Expenses\Enums\ExpenseCategory;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[UseFactory(ExpenseFactory::class)]
 class Expense extends Model
 {
-    use HasFactory, PersonalOrCompany, SoftDeletes;
+    use HasFactory, PaidWith, PersonalOrCompany, SoftDeletes;
 
     public const RECEIPT_DISK = 'local';
 
@@ -31,7 +32,7 @@ class Expense extends Model
         'paid_personally', 'notes', 'receipt_path', 'receipt_name',
     ];
 
-    protected $attributes = ['currency' => 'MYR', 'paid_personally' => false, 'company_id' => null, 'reimbursed_on' => null, 'commitment_id' => null, 'commitment_month' => null, 'commitment_parts' => null];
+    protected $attributes = ['currency' => 'MYR', 'paid_personally' => false, 'company_id' => null, 'reimbursed_on' => null, 'commitment_id' => null, 'commitment_month' => null, 'commitment_parts' => null, 'payment_source_id' => null];
 
     protected function casts(): array
     {

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Models\Expense;
 use App\Modules\Expenses\Support\Ledgers;
+use App\Modules\Expenses\Support\PaymentChoices;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -35,8 +36,12 @@ final class SaveExpense
         }
 
         $expense->fill(Arr::only($data, [
-            'spent_on', 'amount', 'category', 'merchant', 'payment_method', 'paid_personally', 'notes', 'receipt_path', 'receipt_name',
+            'spent_on', 'amount', 'category', 'merchant', 'paid_personally', 'notes', 'receipt_path', 'receipt_name',
         ]));
+
+        if (array_key_exists('payment_method', $data)) {
+            PaymentChoices::apply($expense, $data['payment_method'], $by);
+        }
 
         if (! in_array($expense->category, ExpenseCategory::for(company: ! $expense->isPersonal()), true)) {
             throw ValidationException::withMessages(['category' => 'Choose a category from the list.']);

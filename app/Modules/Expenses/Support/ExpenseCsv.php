@@ -19,7 +19,7 @@ final class ExpenseCsv
         fwrite($stream, "\u{FEFF}"); // Excel needs the byte order mark to read UTF-8.
         fputcsv($stream, self::HEADINGS, escape: '');
 
-        $query->clone()->with(['company', 'user'])->reorder()->orderBy('spent_on')->orderBy('id')
+        $query->clone()->with(['company', 'user', 'paymentSource'])->reorder()->orderBy('spent_on')->orderBy('id')
             ->lazy(500)
             ->each(function (Expense $expense) use ($stream): void {
                 fputcsv($stream, array_map(self::safe(...), [
@@ -29,7 +29,7 @@ final class ExpenseCsv
                     $expense->merchant,
                     $expense->amount,
                     $expense->currency,
-                    $expense->payment_method->getLabel(),
+                    $expense->paidWithLabel(),
                     $expense->user?->name,
                     $expense->paid_personally ? 'Yes' : 'No',
                     $expense->reimbursed_on?->toDateString(),

@@ -3,6 +3,7 @@
 namespace App\Modules\Expenses\Models;
 
 use App\Models\User;
+use App\Modules\Expenses\Concerns\PaidWith;
 use App\Modules\Expenses\Concerns\PersonalOrCompany;
 use App\Modules\Expenses\Enums\BillFrequency;
 use App\Modules\Expenses\Enums\CommitmentStatus;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[UseFactory(CommitmentFactory::class)]
 class Commitment extends Model
 {
-    use HasFactory, PersonalOrCompany;
+    use HasFactory, PaidWith, PersonalOrCompany;
 
     public const PERSONAL = 0;
 
@@ -40,7 +41,7 @@ class Commitment extends Model
 
     protected $attributes = [
         'currency' => 'MYR', 'company_id' => null, 'split_company_id' => null, 'split_type' => null,
-        'paid_personally' => false, 'ends_on' => null, 'every_months' => 1,
+        'paid_personally' => false, 'ends_on' => null, 'every_months' => 1, 'payment_source_id' => null,
     ];
 
     protected function casts(): array

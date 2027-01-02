@@ -2,9 +2,11 @@
 
 namespace App\Modules\Expenses\Enums;
 
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
 
-enum ExpenseCategory: string implements HasLabel
+enum ExpenseCategory: string implements HasIcon, HasLabel
 {
     case Groceries = 'groceries';
     case Meals = 'meals';
@@ -62,6 +64,64 @@ enum ExpenseCategory: string implements HasLabel
             self::Insurance => 'Insurance',
             self::Loans => 'Loans & instalments',
             self::Other => 'Other',
+        };
+    }
+
+    /** One word for the small tiles in forms. */
+    public function shortLabel(): string
+    {
+        return match ($this) {
+            self::Meals => 'Food',
+            self::Transport => 'Transport',
+            self::Travel => 'Travel',
+            self::Rent => 'Rent',
+            self::Utilities => 'Utilities',
+            self::PhoneInternet => 'Phone',
+            self::Family => 'Family',
+            self::Entertainment => 'Leisure',
+            self::Education => 'Training',
+            self::Donations => 'Zakat',
+            self::OfficeSupplies => 'Office',
+            self::Stock => 'Stock',
+            self::Contractors => 'Suppliers',
+            self::Staff => 'Staff',
+            self::Software => 'Software',
+            self::ProfessionalFees => 'Pro fees',
+            self::TaxLicences => 'Tax',
+            self::Loans => 'Loans',
+            default => $this->getLabel(),
+        };
+    }
+
+    public function getIcon(): Heroicon
+    {
+        return match ($this) {
+            self::Groceries => Heroicon::OutlinedShoppingCart,
+            self::Meals => Heroicon::OutlinedCake,
+            self::Transport => Heroicon::OutlinedTruck,
+            self::Travel => Heroicon::OutlinedPaperAirplane,
+            self::Rent => Heroicon::OutlinedHomeModern,
+            self::Utilities => Heroicon::OutlinedBolt,
+            self::PhoneInternet => Heroicon::OutlinedWifi,
+            self::Health => Heroicon::OutlinedHeart,
+            self::Family => Heroicon::OutlinedUserGroup,
+            self::Shopping => Heroicon::OutlinedShoppingBag,
+            self::Entertainment => Heroicon::OutlinedFilm,
+            self::Education => Heroicon::OutlinedAcademicCap,
+            self::Donations => Heroicon::OutlinedGift,
+            self::OfficeSupplies => Heroicon::OutlinedPaperClip,
+            self::Equipment => Heroicon::OutlinedWrenchScrewdriver,
+            self::Stock => Heroicon::OutlinedCube,
+            self::Contractors => Heroicon::OutlinedBriefcase,
+            self::Staff => Heroicon::OutlinedIdentification,
+            self::Marketing => Heroicon::OutlinedMegaphone,
+            self::Software => Heroicon::OutlinedComputerDesktop,
+            self::ProfessionalFees => Heroicon::OutlinedScale,
+            self::TaxLicences => Heroicon::OutlinedDocumentCheck,
+            self::BankFees => Heroicon::OutlinedBuildingLibrary,
+            self::Insurance => Heroicon::OutlinedShieldCheck,
+            self::Loans => Heroicon::OutlinedCalendarDays,
+            self::Other => Heroicon::OutlinedEllipsisHorizontalCircle,
         };
     }
 

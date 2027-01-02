@@ -16,6 +16,7 @@ use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Resources\PortfolioProjects\PortfolioProjectResource;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Enums\IconSize;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -99,6 +100,23 @@ final class PhoneMenu
      *
      * @param  array<class-string>  $scopes  the page being shown, as Filament passes it to render hooks
      */
+    /** @return array<string, string> menu group => its icon as a CSS image (Filament allows icons on groups or items, not both) */
+    public static function groupIcons(): array
+    {
+        return array_map(
+            fn (Heroicon $icon) => 'url("data:image/svg+xml;base64,'.base64_encode(svg($icon->getIconForSize(IconSize::Large))->toHtml()).'")',
+            [
+                'Dashboard' => Heroicon::OutlinedHome,
+                'Website Management' => Heroicon::OutlinedGlobeAlt,
+                'Customer Management' => Heroicon::OutlinedUsers,
+                'Partner Management' => Heroicon::OutlinedBriefcase,
+                'Event Management' => Heroicon::OutlinedCalendarDays,
+                'Expenses' => Heroicon::OutlinedWallet,
+                'Settings' => Heroicon::OutlinedCog6Tooth,
+            ],
+        );
+    }
+
     public static function isShownOn(array $scopes): bool
     {
         return auth()->check() && ! collect($scopes)->contains(fn (string $scope) => is_subclass_of($scope, CreateRecord::class)
