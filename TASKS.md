@@ -214,5 +214,5 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] One password rule (12+ characters, upper and lower case, numbers) for the user form, profile and "forgot password"
 - [x] Content-Security-Policy in InspireONE: only this site's own files, connections and form targets
 - [x] `postcss-selector-parser` (build tool) updated through an npm override; remove the override when `@tailwindcss/typography` no longer pins the old version
-- [x] InspireONE logo: login page, menu, browser tab and phone home-screen icon
+- [x] InspireONE logo (the Mi mark with the name, the owner's choice of seven ideas): login page, menu, browser tab and phone home-screen icon
 - [ ] Owner's decision: make the GitHub repository private (it is public; no secrets in it)

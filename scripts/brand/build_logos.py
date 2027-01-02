@@ -11,7 +11,6 @@ Typography measured from docs/brand/original-logo.jpg (source pixels):
 The horizontal lock-up places the mark beside the same one-line lettering.
 Text is converted to outlines so the files look the same on devices without the font.
 """
-import math
 import re
 from pathlib import Path
 
@@ -130,40 +129,28 @@ def horizontal(ink, word, accent):
     return svg(f'0 0 {width:.0f} 100', body)
 
 
-def one_mark(ink, accent):
-    """InspireONE symbol (100 x 100): the "i" of Inspire is also the 1 of ONE, in an open ring like the Mi mark."""
-    def point(angle, r=42):
-        return f'{50 + r * math.cos(math.radians(angle)):.2f} {50 + r * math.sin(math.radians(angle)):.2f}'
-
-    return (f'<path fill="none" stroke="{ink}" stroke-width="8" d="M{point(-52)}A42 42 0 1 1 {point(-108)}"/>'
-            f'<circle cx="57" cy="13" r="8.8" fill="{accent}"/>'
-            f'<path fill="{accent}" d="M65.8 28V79H48.2V53L33 60V45L50 28Z"/>')
-
-
 def one_horizontal(ink, accent):
-    """Symbol beside the name: Inspire in SemiBold, ONE in ExtraBold."""
-    size, left, baseline = 46, 116, 66
+    """InspireONE: the Mi mark beside the name, Inspire in SemiBold and ONE in ExtraBold."""
+    size, left, baseline = 46, 114, 66
     _, lo, hi = layout('Inspire', size, 600, 0)
     x2 = left + (hi - lo) + 0.05 * size
     _, lo2, hi2 = layout('ONE', size, 800, 0.01)
-    return svg(f'0 0 {x2 + hi2 - lo2 + 4:.0f} 100', one_mark(ink, accent)
+    return svg(f'0 0 {x2 + hi2 - lo2 + 4:.0f} 100', mark(ink, accent)
                + f'<path fill="{ink}" d="{text_path("Inspire", size, 600, 0, left - lo, baseline)}"/>'
                + f'<path fill="{accent}" d="{text_path("ONE", size, 800, 0.01, x2 - lo2, baseline)}"/>', 'InspireONE')
 
 
-def one_icon(radius, scale):
-    """App icon: the symbol on black. Phones cut their own shape out of the square one."""
+def one_icon(scale):
+    """App icon: the mark on a full black square, small enough for the shape each phone cuts out of it."""
     offset = 50 - 50 * scale
-    return svg('0 0 100 100', f'<rect width="100" height="100" rx="{radius}" fill="{BLACK}"/>'
-               f'<g transform="translate({offset:g} {offset:g}) scale({scale:g})">{one_mark(WHITE, PINK)}</g>', 'InspireONE')
+    return svg('0 0 100 100', f'<rect width="100" height="100" fill="{BLACK}"/>'
+               + mark(WHITE, PINK, offset, offset, scale), 'InspireONE')
 
 
 files = {
     'inspireone.svg': one_horizontal(BLACK, PINK),
     'inspireone-reverse.svg': one_horizontal(WHITE, PINK),
-    'inspireone-mark.svg': svg('0 0 100 100', one_mark(BLACK, PINK), 'InspireONE'),
-    'inspireone-favicon.svg': one_icon(22, 0.8),
-    'inspireone-icon.svg': one_icon(0, 0.66),
+    'inspireone-icon.svg': one_icon(0.66),
     'logo-primary.svg': original(BLACK, BLACK, PINK, BLACK),
     'logo-primary-reverse.svg': original(WHITE, WHITE, PINK, GREY),
     'logo-stacked.svg': original(BLACK, BLACK, PINK),

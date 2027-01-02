@@ -71,7 +71,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Zinc,
             ])
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
-            ->favicon(asset('images/brand/inspireone-favicon.svg'))
+            ->favicon(asset('favicon.svg'))
             ->sidebarCollapsibleOnDesktop()
             ->bootUsing(function (): void {
                 // Phones: a list shows one card per record instead of a table that scrolls sideways.

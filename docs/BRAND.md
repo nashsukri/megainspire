@@ -38,21 +38,20 @@ Montserrat (variable font, ExtraBold/Bold/SemiBold/Regular), self-hosted; no Goo
 | `public/images/brand/logo-stacked*.svg` | The original logo without the pillars line |
 | `public/images/brand/logo-horizontal*.svg` | Mark beside the original lettering: primary, reverse (dark), single colour (pink background); used by InspireONE and error pages |
 | `public/images/brand/logo-mark*.svg`, `logo-mark-512.png` | Mark only; the PNG is the logo given to search engines |
-| `public/favicon.svg`, `public/apple-touch-icon.png` | Browser and home-screen icons of the public site |
+| `public/favicon.svg`, `public/apple-touch-icon.png` | Browser icon (also InspireONE's) and the public site's home-screen icon |
 
 ### InspireONE
 
-InspireONE (the staff system) has its own logo in the same brand: an open ring like the Mi mark, and a pink "i" that is
-also the **1** of ONE. The name is set in Montserrat, *Inspire* SemiBold and *ONE* ExtraBold.
+InspireONE (the staff system) has its own logo: the Mi mark beside the name *InspireONE*, set in Montserrat with
+*Inspire* SemiBold and *ONE* ExtraBold in Mega Pink (chosen by Mega Inspire, January 2027).
 
 | File (`public/images/brand/`) | Use |
 |---|---|
-| `inspireone.svg`, `inspireone-reverse.svg` | Symbol and name, for light and dark backgrounds (login page, menu) |
-| `inspireone-mark.svg` | Symbol only, for light backgrounds |
-| `inspireone-favicon.svg` | Browser tab |
+| `inspireone.svg`, `inspireone-reverse.svg` | Mark and name, for light and dark backgrounds (login page, menu) |
 | `inspireone-icon.svg`, `inspireone-icon-{180,192,512}.png` | App icon when InspireONE is added to a phone's home screen |
 
-The PNG files are `inspireone-icon.svg` rendered at that size; render them again if the symbol changes. Use the Mega
+The PNG files are `inspireone-icon.svg` rendered at that size; render them again if the mark changes. The
+browser tab uses the same `favicon.svg` as the public site. Use the Mega
 Inspire logo, not this one, on anything customers see.
 
 The SVG files have their text converted to outlines, so they look the same without the font installed.

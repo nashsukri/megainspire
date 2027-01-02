@@ -31,8 +31,6 @@ class BrandIdentityTest extends TestCase
             'favicon.svg',
             'images/brand/inspireone.svg',
             'images/brand/inspireone-reverse.svg',
-            'images/brand/inspireone-mark.svg',
-            'images/brand/inspireone-favicon.svg',
             'images/brand/inspireone-icon.svg',
         ]);
     }
@@ -89,7 +87,7 @@ class BrandIdentityTest extends TestCase
             ->assertOk()
             ->assertSee(asset('images/brand/inspireone.svg'), false)
             ->assertSee(asset('images/brand/inspireone-reverse.svg'), false)
-            ->assertSee(asset('images/brand/inspireone-favicon.svg'), false)
+            ->assertSee(asset('favicon.svg'), false)
             ->assertSee(asset('images/brand/inspireone-icon-180.png'), false)
             ->assertSee(asset('fonts/montserrat/montserrat.css'), false)
             ->assertDontSee('fonts.googleapis.com')
