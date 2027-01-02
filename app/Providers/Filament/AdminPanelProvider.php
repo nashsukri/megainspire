@@ -15,6 +15,7 @@ use App\Filament\Resources\Partners\Pages\ListPartners;
 use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Filament\Support\PhoneMenu;
+use App\Http\Middleware\LogOutWhenIdle;
 use App\Http\Middleware\RequireTwoStepLogin;
 use App\Modules\Cms\Models\CmsPage;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -118,6 +119,7 @@ class AdminPanelProvider extends PanelProvider
             // Phones: bottom bar, home-screen app and phone layout (resources/views/filament/phone, public/css/inspireone.css).
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.phone.head'))
             ->renderHook(PanelsRenderHook::LAYOUT_END, fn (array $scopes) => PhoneMenu::isShownOn($scopes) ? view('filament.phone.bar') : '')
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.idle-logout'))
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_END, fn () => view('filament.phone.menu-groups'))
             ->middleware([
                 DisableBladeIconComponents::class,
@@ -132,7 +134,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            // Persistent: also checked on Livewire requests.
+            ->authMiddleware([LogOutWhenIdle::class], isPersistent: true);
     }
 
     /** Sidebar shortcut to a list tab, shown only to users who can open that list. */

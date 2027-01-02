@@ -14,7 +14,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Validation\ValidationException;
 
-/** Filament's login page, with a limit per account and a two-step login that is easier to correct. */
+/** Filament's login page, with a limit per account, a two-step login that is easier to correct and no "Remember me". */
 class Login extends BaseLogin
 {
     /**
@@ -47,6 +47,12 @@ class Login extends BaseLogin
 
             throw $exception;
         }
+    }
+
+    /** "Remember me" would sign an idle device straight back in, so it is never offered or read. */
+    protected function getRememberFormComponent(): Component
+    {
+        return parent::getRememberFormComponent()->hidden();
     }
 
     /** @param array<string, mixed> $credentials */

@@ -23,7 +23,8 @@ action itself.
   codes** somewhere other than your phone: each one signs you in once if you lose it.
 - Lost the phone *and* the recovery codes? Another Super Admin can open **Users & Roles**, edit the account and choose
   **Reset two-step login**. If there is nobody else, see *Locked out* in `docs/DEPLOYMENT_CPANEL.md`.
-- You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
+- You're signed out after 5 minutes without tapping or typing, with a warning in the last minute; anything not yet
+  saved is lost. There is no "Remember me". Every sign-in and failed attempt is recorded in the audit log.
 
 ## On your phone
 - **Bottom bar:** Home, your two main lists, **Add** (new expense, pay a bill, new customer …) and **Menu**. In the menu,

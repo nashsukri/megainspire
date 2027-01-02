@@ -220,5 +220,9 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 ## Updates without cPanel (2 January 2027)
 - [x] The server fetches new versions from GitHub Releases by itself (`deploy/cpanel/fetch.sh`, called by the existing cron job): checksum, each version once, off with a `NO-AUTO-UPDATE` file; uploads by hand still work
 - [x] Package release: *go_live* publishes the version (main only); it replaces the FTP upload, which the hosting server refused (login failed from two networks)
-- [ ] One last upload by hand on the live site, so that the server has `fetch.sh`
-- [ ] Owner: remove the FTP accounts `deploy` (it opens the whole hosting account; delete the account only, never its files) and `updates`, and the three `CPANEL_FTP_*` secrets
+- [x] One last upload by hand, then a real test: the live server fetched and installed release `3d773a0` by itself (2 January 2027)
+- [x] Owner removed the unused FTP accounts `deploy` and `updates`; the three `CPANEL_FTP_*` GitHub secrets are removed
+
+## Automatic sign-out (2 January 2027)
+- [x] Staff are signed out after 5 minutes without activity (server and screen), with a one-minute warning; background notification checks do not count
+- [x] "Remember me" removed and remembered devices forgotten (migration)
