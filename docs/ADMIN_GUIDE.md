@@ -73,6 +73,26 @@ Partner applications arrive as **Pending Review**.
   accepted.
 - The *Upcoming Events* and *Past Events* menu items are shortcuts to filtered lists.
 
+## Expenses
+
+Made for phones. To keep it on your home screen, open **Expenses** in the phone's browser and choose **Add to Home
+Screen** (iPhone: Share menu; Android: browser menu). It needs an internet connection.
+
+- **Add an expense:** tap the pink **+**, enter the amount, choose **Personal** or a company, pick a category and take
+  a photo of the receipt. *Save & add another* keeps the date and company, for a pile of receipts.
+- **Who sees what:** personal expenses are visible only to you, not even to Super Admins. Company expenses are visible
+  to you and that company's managers.
+- **I used my own money:** switch this on when you paid for a company yourself. It counts under **To be paid back**
+  until a manager opens it and chooses **Mark as paid back**. After that, nobody can edit or delete it unless a manager
+  undoes the repayment.
+- **Managers:** tap the *To be paid back* total to list everything owed, tick the expenses and mark them together.
+- **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
+  by category and company is under the list.
+- **Download CSV** saves the expenses currently listed, for Excel or your accountant.
+- **Companies** (Super Admin, Administrator, Management, Finance Officer): add a company and choose its managers and
+  members. Setting up a company doesn't show you its expenses unless you are one of its managers. A company that has
+  expenses can't be deleted; switch off *Active* to archive it.
+
 ## Website Management
 
 - **Pages:** About Us, Event Consultancy, Privacy Policy and Terms & Conditions keep fixed web addresses. Other

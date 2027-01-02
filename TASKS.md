@@ -117,6 +117,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Fixed: header nav overflowed with the wider font (and Bahasa Melayu never fitted); `nav:` breakpoint is now per language. Fixed: `<html lang>` was not updated when switching language without a full page load.
 - [x] Tests: BrandIdentityTest (logo files, icons, structured data logo, admin font/logo, error pages, mail theme)
 
+## Expense tracker (client request, Jan 2027)
+- [x] `app/Modules/Expenses`: companies with managers/members, personal and company expenses, private receipts, repayments of own money; actions `SaveExpense`, `RecordReimbursement`, `SyncCompanyMembers`
+- [x] InspireONE *Expenses* group: phone-first list (tabs for Personal and each company, totals, period/category filters, breakdown, CSV), add/edit/view screens, *Companies*
+- [x] Phones: floating add button, number pad, photos shrunk in the browser before upload, home-screen shortcut (`public/expenses.webmanifest`)
+- [x] Permissions `expenses.use` (all staff roles) and `expenses.manage_companies` (Super Admin, Administrator, Management, Finance); the migration adds them to live sites, which are not re-seeded, without changing customised roles
+- [x] Tests (`tests/Feature/Expenses/ExpensesTest.php`) + browser check at iPhone size
+
 ## Status summary (end of Step 12)
 - Steps 0–12 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
 - 167 PHP tests and 4 JavaScript tests passing locally on PostgreSQL. CI is defined and its steps pass from a clean clone, but it has not run on GitHub yet (no Git remote configured).
@@ -176,3 +183,6 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Content (client):** SSM registration number 201503331299 (002491691-K) is the `company.registration_no` default (footer "© … Mega Inspire Enterprise (…)" and Organization structured data `identifier`). Existing databases: set it in InspireONE → Settings → Company Profile.
 - **Fixed (live site, cPanel):** About Us / Event Consultancy returned 500 on the host while every page works locally and on MariaDB in production mode. The pages differ only in rendering sanitised rich text, whose dependencies need `dom`, `mbstring` and `filter`; `filter` was not checked by `setup.sh`. `RichText::sanitize()` now reports the error and falls back to a strict built-in cleaner (allowed formatting tags, no attributes) so pages always render; `setup.sh` checks `filter` and `libxml`; `cron.sh` copies the latest errors to `incoming/last-errors.txt`. Root cause on the host still to be confirmed from that file.
 - **Added (support):** the 500 error page shows the technical reason (exception, message, file:line) to a signed-in Super Admin only, so errors on hosting without log access can be read from the browser (`ErrorDiagnosticTest`).
+- **Decision (expenses):** personal expenses are private even from Super Admins and stay out of the audit log; an expense moved between personal and a company logs only the move. Database administrators can still read them: they are not encrypted.
+- **Decision (expenses):** the tracker lives inside InspireONE, so only staff accounts can use it. Categories are a fixed list in code (`ExpenseCategory`).
+- **Known gap (expenses):** MYR only; no offline entry, budgets, recurring expenses or income.

@@ -144,6 +144,21 @@ id PK · event_id FK (cascade) · link_type (`registration`,`ticket`,`payment`,`
 
 ---
 
+## Expenses
+
+### companies
+id PK · name varchar(160) UQ · registration_no? · is_active bool default true (false = archived) · timestamps
+The companies whose expenses are tracked. Clients are `organisations`.
+
+### company_user
+id PK · company_id FK (cascade) · user_id FK (cascade) · role (`manager`,`member`) · timestamps · **UQ(company_id, user_id)**
+
+### expenses
+id PK · user_id FK users (restrict; who recorded it) · company_id FK? (restrict; **empty = personal**) · spent_on date · amount decimal(14,2) · currency char(3) default `MYR` · category varchar(40) · merchant? · payment_method (`cash`,`debit_card`,`credit_card`,`bank_transfer`,`e_wallet`,`other`) · paid_personally bool (company expense paid with the person's own money) · reimbursed_on date? · reimbursed_by FK users? · notes? · receipt_path? (private disk) · receipt_name? · timestamps · deleted_at · IX(user_id, spent_on) · IX(company_id, spent_on)
+Categories: `App\Modules\Expenses\Enums\ExpenseCategory`. Personal rows are readable by `user_id` only and are never written to `audit_logs`.
+
+---
+
 ## Core / platform
 
 ### documents (polymorphic private files, e.g. inquiry attachments)
@@ -176,5 +191,6 @@ Reference numbers are issued inside a DB transaction with `SELECT … FOR UPDATE
 - Organisation 1—* Customer 1—* Inquiry; Inquiry 1—* InquiryActivity, InquiryStatusHistory, Document (morph), ConsentRecord (morph)
 - User 1—* Inquiry (assigned_to)
 - Partner *—* PartnerCategory via partner_services; Partner 1—* PartnerDocument, PartnerStatusHistory, ConsentRecord (morph)
+- Company *—* User via company_user (manager/member); Company 1—* Expense; User 1—* Expense
 - PortfolioProject 1—* PortfolioImage; Event 1—* BclEventMapping
 - Any translatable model 1—* CmsTranslation (morph)

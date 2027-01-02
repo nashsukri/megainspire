@@ -28,6 +28,8 @@ use App\Modules\Crm\Models\InquiryStatusHistory;
 use App\Modules\Crm\Models\Organisation;
 use App\Modules\Events\Models\BclEventMapping;
 use App\Modules\Events\Models\Event;
+use App\Modules\Expenses\Models\Company;
+use App\Modules\Expenses\Models\Expense;
 use App\Modules\Identity\Support\RoleName;
 use App\Modules\Integrations\Bcl\BclLinkService;
 use App\Modules\Integrations\Bcl\Contracts\BclClient;
@@ -71,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
         // Numeric keys only: malformed IDs give 404 instead of a PostgreSQL type error (500).
         // (Filament resources do the same in App\Filament\Resources\BaseResource.)
         Route::pattern('document', '[0-9]+');
+        Route::pattern('expense', '[0-9]+');
 
         // Public navigation lists divisions and services: refresh it whenever they change.
         foreach ([BusinessDivision::class, Service::class, CmsTranslation::class] as $model) {
@@ -113,6 +116,8 @@ class AppServiceProvider extends ServiceProvider
             'document' => Document::class,
             'partner_document' => PartnerDocument::class,
             'consent_record' => ConsentRecord::class,
+            'company' => Company::class,
+            'expense' => Expense::class,
         ]);
 
         $this->registerAuthorization();
@@ -151,6 +156,8 @@ class AppServiceProvider extends ServiceProvider
             PartnerCategory::class => Policies\PartnerCategoryPolicy::class,
             Event::class => Policies\EventPolicy::class,
             BclEventMapping::class => Policies\EventPolicy::class,
+            Company::class => Policies\CompanyPolicy::class,
+            Expense::class => Policies\ExpensePolicy::class,
             Setting::class => Policies\SettingPolicy::class,
             User::class => Policies\UserPolicy::class,
             Role::class => Policies\RolePolicy::class,

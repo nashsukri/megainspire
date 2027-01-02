@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DocumentDownloadController;
+use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Controllers\Public\SeoController;
 use App\Modules\Core\Support\LocaleUrl;
 use Illuminate\Support\Facades\Route;
@@ -21,4 +22,5 @@ Route::group(['prefix' => LocaleUrl::PREFIX, 'as' => 'ms.', 'locale' => 'ms'], b
 Route::middleware('auth')->prefix('admin/files')->group(function () {
     Route::get('documents/{document}', [DocumentDownloadController::class, 'document'])->name('files.document');
     Route::get('partner-documents/{document}', [DocumentDownloadController::class, 'partnerDocument'])->name('files.partner-document');
+    Route::get('expense-receipts/{expense}', ExpenseReceiptController::class)->name('files.expense-receipt');
 });
