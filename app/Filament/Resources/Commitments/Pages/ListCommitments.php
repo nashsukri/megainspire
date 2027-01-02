@@ -11,6 +11,8 @@ use App\Modules\Expenses\Support\Ledgers;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\Radio;
+use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Enums\IconPosition;
@@ -71,7 +73,8 @@ class ListCommitments extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Add commitment')->icon(Heroicon::OutlinedPlus)->url(fn () => $this->addUrl()),
+            CreateAction::make()->label('Add bill')->icon(Heroicon::OutlinedPlus)->url(fn () => $this->addUrl()),
+            $this->remindersAction(),
             Action::make('previousMonth')->label(fn () => $this->selectedMonth()->subMonth()->format('M Y'))
                 ->icon(Heroicon::OutlinedChevronLeft)->color('gray')
                 ->url(fn () => $this->monthUrl($this->selectedMonth()->subMonth())),
@@ -79,6 +82,28 @@ class ListCommitments extends ListRecords
                 ->icon(Heroicon::OutlinedChevronRight)->iconPosition(IconPosition::After)->color('gray')
                 ->url(fn () => $this->monthUrl($this->selectedMonth()->addMonth())),
         ];
+    }
+
+    /** Everybody sets their own reminders; they never change anybody else's. */
+    private function remindersAction(): Action
+    {
+        $off = 'off';
+
+        return Action::make('reminders')->icon(Heroicon::OutlinedBellAlert)->color('gray')
+            ->label(fn () => auth()->user()->bill_reminder_days === null ? 'Reminders: off' : 'Reminders: on')
+            ->modalHeading('Bill reminders')
+            ->modalDescription(fn () => 'At most one email a day, to '.auth()->user()->email.', and a message under the bell.')
+            ->modalSubmitActionLabel('Save')->modalWidth('md')
+            ->fillForm(fn () => ['days' => (string) (auth()->user()->bill_reminder_days ?? $off)])
+            ->schema([
+                Radio::make('days')->label('Remind me')->required()
+                    ->options(['7' => '7 days before', '3' => '3 days before', '1' => '1 day before', '0' => 'On the due day', $off => 'Never'])
+                    ->helperText('Until the bill is paid, you also hear on the due day, the day after and then every Monday.'),
+            ])
+            ->action(function (array $data) use ($off): void {
+                auth()->user()->forceFill(['bill_reminder_days' => $data['days'] === $off ? null : (int) $data['days']])->save();
+                Notification::make()->success()->title($data['days'] === $off ? 'Reminders are off' : 'Reminders are on')->send();
+            });
     }
 
     protected function getHeaderWidgets(): array

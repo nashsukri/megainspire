@@ -23,6 +23,8 @@ Legend: **PK** primary key · **FK** foreign key · **UQ** unique · **IX** inde
 | app_authentication_recovery_codes | text? | hashed, then encrypted; each works once |
 | is_active | boolean, default true | inactive users cannot sign in |
 | locale | varchar(5), default `en` | |
+| bill_reminder_days | tinyint?, default 3 | days ahead to remind of unpaid bills; empty = no reminders |
+| bills_checked_on | date? | last day the bill reminders looked at this user (at most one a day) |
 | last_login_at | timestamp? | |
 | remember_token, timestamps, deleted_at | | |
 

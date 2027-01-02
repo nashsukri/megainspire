@@ -28,7 +28,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /** @use HasFactory<UserFactory> */
     use Auditable, HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable, SoftDeletes;
 
-    protected $attributes = ['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null];
+    protected $attributes = ['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null, 'bill_reminder_days' => 3];
 
     protected static function booted(): void
     {
@@ -47,6 +47,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'bill_reminder_days' => 'integer',
         ];
     }
 

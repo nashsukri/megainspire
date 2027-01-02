@@ -113,6 +113,9 @@ Made for phones: see *On your phone* above for the bottom bar and the home-scree
   enter the real amount and add the receipt: it is saved in your expenses, so don't enter it there again. Use the
   month buttons to look back or ahead. Delete the expense to make a month unpaid again. The number in the menu counts
   bills that are overdue or due within three days. When a contract finishes, set its end date.
+  - *Reminders:* InspireONE emails you 3 days before a bill is due, on the day, the day after, and then every Monday
+    until you mark it as paid. It is one email a day at most, sent around 8 am, with the same alert under the bell. Tap
+    **Reminders** above the list to choose 7, 3 or 1 days before, or to switch them off. Each person sets their own.
   - *Instalments (SPayLater, loans):* enter the amount per month and the **number of monthly payments**. The list shows
     "Payment 2 of 6" and stops after the last one. Don't also enter the full purchase price as an expense, or it counts
     twice. If it is your own SPayLater account, switch on **I pay this with my own money**: the company then owes you
