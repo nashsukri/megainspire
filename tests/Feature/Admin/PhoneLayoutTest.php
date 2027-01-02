@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Crm\Models\Inquiry;
 use App\Modules\Expenses\Models\Commitment;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -100,5 +101,14 @@ class PhoneLayoutTest extends TestCase
         foreach ($manifest['icons'] as $icon) {
             $this->assertFileExists(public_path($icon['src']));
         }
+    }
+
+    public function test_every_menu_group_has_an_icon_on_phones(): void
+    {
+        $this->actingAs(User::factory()->withRole('super_admin')->create());
+
+        $groups = collect(Filament::getPanel('admin')->getNavigationGroups())->map(fn ($group) => $group->getLabel())->values()->all();
+        $this->assertSame($groups, array_keys(PhoneMenu::groupIcons()));
+        $this->get('/admin')->assertOk()->assertSee('--mi-group-icon: url("data:image/svg+xml;base64,', false);
     }
 }

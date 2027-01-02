@@ -157,6 +157,10 @@ The companies whose expenses are tracked. Clients are `organisations`.
 ### company_user
 id PK · company_id FK (cascade) · user_id FK (cascade) · role (`manager`,`member`) · timestamps · **UQ(company_id, user_id)**
 
+### payment_sources
+id PK · user_id FK users (restrict; whose list it is) · method varchar(20) (`PaymentMethod`) · name varchar(40) · is_active bool · timestamps · UQ(user_id, method, name)
+Somebody's own ways to pay. `expenses` and `commitments` have payment_source_id FK? (null on delete); their payment_method always holds the same kind as the source, so it stays right without it.
+
 ### expenses
 id PK · user_id FK users (restrict; who recorded it) · company_id FK? (restrict; **empty = personal**) · commitment_id FK? (null on delete) · commitment_month date? (first day of the month paid for) · commitment_parts tinyint? (how many expenses pay that month together) · spent_on date · amount decimal(14,2) · currency char(3) default `MYR` · category varchar(40) · merchant? · payment_method (`cash`,`debit_card`,`credit_card`,`bank_transfer`,`e_wallet`,`other`) · paid_personally bool (company expense paid with the person's own money) · reimbursed_on date? · reimbursed_by FK users? · notes? · receipt_path? (private disk) · receipt_name? · timestamps · deleted_at · IX(user_id, spent_on) · IX(company_id, spent_on)
 Categories: `App\Modules\Expenses\Enums\ExpenseCategory`. Personal rows are readable by `user_id` only and are never written to `audit_logs`.
@@ -199,6 +203,6 @@ Reference numbers are issued inside a DB transaction with `SELECT … FOR UPDATE
 - Organisation 1—* Customer 1—* Inquiry; Inquiry 1—* InquiryActivity, InquiryStatusHistory, Document (morph), ConsentRecord (morph)
 - User 1—* Inquiry (assigned_to)
 - Partner *—* PartnerCategory via partner_services; Partner 1—* PartnerDocument, PartnerStatusHistory, ConsentRecord (morph)
-- Company *—* User via company_user (manager/member); Company 1—* Expense, Commitment; User 1—* Expense, Commitment; Commitment 1—* Expense (one per month)
+- Company *—* User via company_user (manager/member); Company 1—* Expense, Commitment; User 1—* Expense, Commitment, PaymentSource; PaymentSource 1—* Expense, Commitment; Commitment 1—* Expense (one per month)
 - PortfolioProject 1—* PortfolioImage; Event 1—* BclEventMapping
 - Any translatable model 1—* CmsTranslation (morph)

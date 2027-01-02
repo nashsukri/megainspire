@@ -123,6 +123,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Phones: floating add button, number pad, photos shrunk in the browser before upload, home-screen shortcut (`public/expenses.webmanifest`)
 - [x] Permissions `expenses.use` and `expenses.manage_companies`: Super Admin only; the migration adds them to live sites, which are not re-seeded, without changing customised roles
 - [x] Tests (`tests/Feature/Expenses/ExpensesTest.php`) + browser check at iPhone size
+- [x] *Cards & Wallets* (`PaymentSource`, `PaymentChoices`, `SavePaymentSource`): each person's own ways to pay such as "Debit Card - CIMB", added from the menu or while entering an expense; used in forms, lists, filter, details and CSV (`PaymentSourcesTest`)
 
 - [x] Monthly commitments per company and personal (`Commitment`, `SaveCommitment`, `PayCommitment`): month view with paid/due/overdue, totals per company, unpaid earlier months, menu badge; paying creates the linked expense (`tests/Feature/Expenses/CommitmentsTest.php`)
 
@@ -137,6 +138,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Every list as cards on phones, compact detail pages, fixed Save bar, two figures per row (`public/css/inspireone.css`)
 - [x] Call, WhatsApp and Email on inquiries, partners, customers and contact messages (`ContactButtons`)
 - [x] Home-screen app for all of InspireONE (`public/inspireone.webmanifest`) replaces the expenses-only one and its floating button
+- [x] Icons: every expense category and way to pay has one (`getIcon()`), shown as tiles in forms and in front of each expense and bill; menu groups have one on phones (`PhoneMenu::groupIcons()`). Categories start with the ones used most (`CategoryChoices`), two rows until *Show all*
 - [x] `PhoneLayoutTest`; browser check at 390 px and 320 px, tablet, desktop and dark mode; axe (WCAG 2.1 AA) on home, inquiries, an inquiry, expenses and add expense
 
 ## Status summary (end of Step 12)

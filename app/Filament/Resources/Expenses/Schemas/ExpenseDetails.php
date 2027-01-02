@@ -25,7 +25,8 @@ final class ExpenseDetails
                 TextEntry::make('ledger')->label('Personal / company')->state(fn (Expense $record) => $record->ledgerName()),
                 TextEntry::make('category'),
                 TextEntry::make('merchant')->label('Paid to')->placeholder('—'),
-                TextEntry::make('payment_method')->label('Paid with'),
+                TextEntry::make('payment_method')->label('Paid with')
+                    ->formatStateUsing(fn (Expense $record) => $record->paidWithLabel()),
                 TextEntry::make('user.name')->label('Recorded by')->hidden(fn (Expense $record) => $record->isPersonal()),
                 TextEntry::make('claim')->label('Own money')->badge()
                     ->visible(fn (Expense $record) => $record->paid_personally)

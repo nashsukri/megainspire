@@ -9,6 +9,7 @@ use App\Modules\Expenses\Enums\ExpenseCategory;
 use App\Modules\Expenses\Enums\SplitType;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Support\Ledgers;
+use App\Modules\Expenses\Support\PaymentChoices;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +31,10 @@ final class SaveCommitment
         }
         $this->share($commitment, $data, $by);
 
-        $commitment->fill(Arr::only($data, $commitment->getFillable()));
+        $commitment->fill(Arr::except(Arr::only($data, $commitment->getFillable()), 'payment_method'));
+        if (array_key_exists('payment_method', $data)) {
+            PaymentChoices::apply($commitment, $data['payment_method'], $by);
+        }
         if ($commitment->every_months !== BillFrequency::Monthly) {
             $commitment->due_day = $commitment->starts_on->day; // the form asks for one date, not a day and a month
         }

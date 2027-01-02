@@ -31,6 +31,7 @@ use App\Modules\Events\Models\Event;
 use App\Modules\Expenses\Models\Commitment;
 use App\Modules\Expenses\Models\Company;
 use App\Modules\Expenses\Models\Expense;
+use App\Modules\Expenses\Models\PaymentSource;
 use App\Modules\Identity\Support\RoleName;
 use App\Modules\Integrations\Bcl\BclLinkService;
 use App\Modules\Integrations\Bcl\Contracts\BclClient;
@@ -120,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
             'company' => Company::class,
             'expense' => Expense::class,
             'commitment' => Commitment::class,
+            'payment_source' => PaymentSource::class,
         ]);
 
         $this->registerAuthorization();
@@ -160,6 +162,7 @@ class AppServiceProvider extends ServiceProvider
             BclEventMapping::class => Policies\EventPolicy::class,
             Company::class => Policies\CompanyPolicy::class,
             Commitment::class => Policies\CommitmentPolicy::class,
+            PaymentSource::class => Policies\PaymentSourcePolicy::class,
             Expense::class => Policies\ExpensePolicy::class,
             Setting::class => Policies\SettingPolicy::class,
             User::class => Policies\UserPolicy::class,

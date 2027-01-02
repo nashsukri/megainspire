@@ -99,6 +99,11 @@ Made for phones: see *On your phone* above for the bottom bar and the home-scree
 
 - **Add an expense:** tap **Add** in the bottom bar, then **Add expense**; enter the amount, choose **Personal** or a company, pick a category and take
   a photo of the receipt. *Save & add another* keeps the date and company, for a pile of receipts.
+  The categories you use most come first; tap **Show all** for the rest.
+- **Paid with:** tap **Add card or wallet** under the choices to add your own, for example *Debit Card - CIMB* or
+  *E-Wallet - TnG*. Change, rename or switch them off under *Expenses → Cards & Wallets*. Enter a short name only, never
+  the card number. The list is yours alone; on a company's expenses, its managers see the name too. Use the filter button to list
+  everything paid with one card.
 - **Who sees what:** personal expenses are visible only to you, not even to Super Admins. Company expenses are visible
   to you and that company's managers.
 - **I used my own money:** switch this on when you paid for a company yourself. It counts under **To be paid back**
