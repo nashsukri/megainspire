@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Expenses;
 
+use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Expenses\Pages\CreateExpense;
@@ -28,6 +29,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -50,7 +52,9 @@ class ExpensesTest extends TestCase
         Storage::fake('local');
 
         $this->owner = User::factory()->withRole(RoleName::SuperAdmin->value)->create();
+        // Staff have no access by default; these tests cover somebody the owner has let in.
         $this->staff = User::factory()->withRole(RoleName::EventConsultant->value)->create();
+        $this->staff->givePermissionTo('expenses.use');
         $this->company = Company::factory()
             ->withMember($this->owner, CompanyRole::Manager)
             ->withMember($this->staff)
@@ -60,6 +64,41 @@ class ExpensesTest extends TestCase
     private function expense(User $user, ?Company $company = null, array $attributes = []): Expense
     {
         return Expense::factory()->for($user)->create(['company_id' => $company?->id] + $attributes);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function staffRoles(): array
+    {
+        return collect(RoleName::staff())->mapWithKeys(fn (string $role) => [$role => [$role]])->all();
+    }
+
+    #[DataProvider('staffRoles')]
+    public function test_only_super_admins_have_the_tracker_by_default(string $role): void
+    {
+        $allowed = $role === RoleName::SuperAdmin->value;
+        $this->actingAs(User::factory()->withRole($role)->create());
+
+        $home = $this->get('/admin')->assertOk();
+        $allowed ? $home->assertSee('/admin/expenses') : $home->assertDontSee('/admin/expenses');
+        foreach (['/admin/expenses', '/admin/expenses/create', '/admin/companies'] as $url) {
+            $this->get($url)->assertStatus($allowed ? 200 : 403);
+        }
+    }
+
+    public function test_company_expenses_in_the_audit_log_are_for_super_admins_only(): void
+    {
+        $this->actingAs($this->owner);
+        $this->expense($this->owner, $this->company, ['merchant' => 'Secret supplier']);
+        $entry = AuditLog::query()->where('auditable_type', 'expense')->sole();
+        $failedLogin = AuditLog::record('login_failed');
+
+        Livewire::test(ListAuditLogs::class)->assertCanSeeTableRecords([$entry, $failedLogin]);
+        $this->get("/admin/audit-logs/{$entry->id}")->assertOk();
+
+        $this->actingAs(User::factory()->withRole(RoleName::Administrator->value)->create());
+        Livewire::test(ListAuditLogs::class)->assertCanNotSeeTableRecords([$entry])->assertCanSeeTableRecords([$failedLogin]);
+        $this->get("/admin/audit-logs/{$entry->id}")->assertNotFound();
+        $this->assertFalse(auth()->user()->can('view', $entry));
     }
 
     public function test_personal_expense_with_a_receipt_is_recorded_from_the_form(): void
@@ -327,6 +366,7 @@ class ExpensesTest extends TestCase
     public function test_companies_are_set_up_with_managers_and_members(): void
     {
         $finance = User::factory()->withRole(RoleName::FinanceOfficer->value)->create();
+        $finance->givePermissionTo('expenses.use', 'expenses.manage_companies');
         $customer = User::factory()->withRole(RoleName::Customer->value)->create();
         $this->actingAs($finance);
 
@@ -378,9 +418,11 @@ class ExpensesTest extends TestCase
         (fn () => $this->grantPermissionsToExistingRoles())->call($migration);
 
         $role = Role::findByName(RoleName::EventConsultant->value);
-        $this->assertTrue($role->hasPermissionTo('expenses.use'));
-        $this->assertFalse($role->hasPermissionTo('expenses.manage_companies'));
         $this->assertFalse($role->hasPermissionTo('partners.view'));
-        $this->assertFalse(Role::findByName(RoleName::Customer->value)->hasPermissionTo('expenses.use'));
+        foreach (Role::all() as $role) {
+            foreach (['expenses.use', 'expenses.manage_companies'] as $permission) {
+                $this->assertSame($role->name === RoleName::SuperAdmin->value, $role->hasPermissionTo($permission), "$role->name $permission");
+            }
+        }
     }
 }

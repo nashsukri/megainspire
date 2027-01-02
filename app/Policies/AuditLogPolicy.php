@@ -15,7 +15,7 @@ class AuditLogPolicy
 
     public function view(User $user, AuditLog $log): bool
     {
-        return $user->can('audit_logs.view');
+        return $user->can('audit_logs.view') && $log->isVisibleTo($user);
     }
 
     public function create(User $user): bool

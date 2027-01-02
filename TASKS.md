@@ -121,7 +121,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] `app/Modules/Expenses`: companies with managers/members, personal and company expenses, private receipts, repayments of own money; actions `SaveExpense`, `RecordReimbursement`, `SyncCompanyMembers`
 - [x] InspireONE *Expenses* group: phone-first list (tabs for Personal and each company, totals, period/category filters, breakdown, CSV), add/edit/view screens, *Companies*
 - [x] Phones: floating add button, number pad, photos shrunk in the browser before upload, home-screen shortcut (`public/expenses.webmanifest`)
-- [x] Permissions `expenses.use` (all staff roles) and `expenses.manage_companies` (Super Admin, Administrator, Management, Finance); the migration adds them to live sites, which are not re-seeded, without changing customised roles
+- [x] Permissions `expenses.use` and `expenses.manage_companies`: Super Admin only; the migration adds them to live sites, which are not re-seeded, without changing customised roles
 - [x] Tests (`tests/Feature/Expenses/ExpensesTest.php`) + browser check at iPhone size
 
 ## Status summary (end of Step 12)
@@ -184,5 +184,6 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Fixed (live site, cPanel):** About Us / Event Consultancy returned 500 on the host while every page works locally and on MariaDB in production mode. The pages differ only in rendering sanitised rich text, whose dependencies need `dom`, `mbstring` and `filter`; `filter` was not checked by `setup.sh`. `RichText::sanitize()` now reports the error and falls back to a strict built-in cleaner (allowed formatting tags, no attributes) so pages always render; `setup.sh` checks `filter` and `libxml`; `cron.sh` copies the latest errors to `incoming/last-errors.txt`. Root cause on the host still to be confirmed from that file.
 - **Added (support):** the 500 error page shows the technical reason (exception, message, file:line) to a signed-in Super Admin only, so errors on hosting without log access can be read from the browser (`ErrorDiagnosticTest`).
 - **Decision (expenses):** personal expenses are private even from Super Admins and stay out of the audit log; an expense moved between personal and a company logs only the move. Database administrators can still read them: they are not encrypted.
-- **Decision (expenses):** the tracker lives inside InspireONE, so only staff accounts can use it. Categories are a fixed list in code (`ExpenseCategory`).
+- **Decision (client request, expenses):** the tracker is for the owner only, so no role except Super Admin has it. A Super Admin can let another role in under Settings → Roles; company managers/members then decide what those people see. Audit log entries about companies and their expenses are shown to Super Admins only.
+- **Decision (expenses):** the tracker lives inside InspireONE, so it needs a staff login. Categories are a fixed list in code (`ExpenseCategory`).
 - **Known gap (expenses):** MYR only; no offline entry, budgets, recurring expenses or income.

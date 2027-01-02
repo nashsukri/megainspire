@@ -43,7 +43,8 @@ IDs are referenced from `TASKS.md` and tests.
 - **FR-A3** Settings: company profile, contact, social, branding, email configuration (non-secret display), BCL configuration (URLs), users & roles, audit logs, privacy, terms.
 
 ## Functional — expense tracker (client request, Jan 2027)
-- **FR-E1** Staff record personal expenses and expenses of the companies they belong to, from a phone: amount, date, personal/company, category, paid to, payment method, receipt photo or PDF, notes. MYR only.
+- **FR-E0** For the owner's own use: only Super Admins have it unless they give another role access.
+- **FR-E1** Record personal expenses and expenses of one's companies, from a phone: amount, date, personal/company, category, paid to, payment method, receipt photo or PDF, notes. MYR only.
 - **FR-E2** Any number of companies. Managers see every expense of their company; members see only their own entries.
 - **FR-E3** Personal expenses are visible to their owner only, Super Admins included, and are not written to the audit log.
 - **FR-E4** Company expenses paid with somebody's own money are tracked until a manager marks them as paid back; after that they are locked.

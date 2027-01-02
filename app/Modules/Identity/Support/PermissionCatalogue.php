@@ -9,6 +9,9 @@ namespace App\Modules\Identity\Support;
  */
 final class PermissionCatalogue
 {
+    /** The owner's expense tracker: no other role has it unless a Super Admin grants it under Settings → Roles. */
+    public const OWNER_ONLY = ['expenses.use', 'expenses.manage_companies'];
+
     /** @return array<string, string> permission => description */
     public static function permissions(): array
     {
@@ -49,32 +52,27 @@ final class PermissionCatalogue
 
         return [
             RoleName::SuperAdmin->value => $all,
-            RoleName::Administrator->value => array_values(array_diff($all, ['roles.manage'])),
+            RoleName::Administrator->value => array_values(array_diff($all, ['roles.manage', ...self::OWNER_ONLY])),
             RoleName::Management->value => [
                 'dashboard.view', 'content.view', 'portfolio.view', 'inquiries.view_any', 'inquiries.assign',
                 'customers.view', 'partners.view', 'partners.review', 'partner_documents.download',
                 'events.view', 'audit_logs.view',
-                'expenses.use', 'expenses.manage_companies',
             ],
             RoleName::SalesCrmOfficer->value => [
                 'dashboard.view', 'inquiries.view_any', 'inquiries.update', 'inquiries.assign',
                 'customers.view', 'customers.manage', 'contact_messages.manage', 'events.view', 'partners.view',
-                'expenses.use',
             ],
             RoleName::EventConsultant->value => [
                 'dashboard.view', 'inquiries.view_assigned', 'inquiries.update', 'customers.view',
                 'partners.view', 'events.view', 'portfolio.view',
-                'expenses.use',
             ],
             RoleName::ProjectCoordinator->value => [
                 'dashboard.view', 'inquiries.view_assigned', 'partners.view', 'partner_documents.download',
                 'events.view', 'events.manage', 'portfolio.view', 'portfolio.manage',
-                'expenses.use',
             ],
             RoleName::FinanceOfficer->value => [
                 'dashboard.view', 'inquiries.view_any', 'customers.view', 'partners.view',
                 'partner_documents.download', 'events.view',
-                'expenses.use', 'expenses.manage_companies',
             ],
             RoleName::Customer->value => [],
             RoleName::Partner->value => [],

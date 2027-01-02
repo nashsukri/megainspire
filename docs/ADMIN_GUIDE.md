@@ -75,6 +75,9 @@ Partner applications arrive as **Pending Review**.
 
 ## Expenses
 
+Only Super Admins see this section. To let somebody else use it, a Super Admin adds the expense permissions to that
+person's role under *Settings → Roles*, then adds the person to a company.
+
 Made for phones. To keep it on your home screen, open **Expenses** in the phone's browser and choose **Add to Home
 Screen** (iPhone: Share menu; Android: browser menu). It needs an internet connection.
 
@@ -89,7 +92,7 @@ Screen** (iPhone: Share menu; Android: browser menu). It needs an internet conne
 - **Totals:** the list starts on *This month*. Use the filter button for other periods and categories. The breakdown
   by category and company is under the list.
 - **Download CSV** saves the expenses currently listed, for Excel or your accountant.
-- **Companies** (Super Admin, Administrator, Management, Finance Officer): add a company and choose its managers and
+- **Companies:** add a company and choose its managers and
   members. Setting up a company doesn't show you its expenses unless you are one of its managers. A company that has
   expenses can't be deleted; switch off *Active* to archive it.
 
