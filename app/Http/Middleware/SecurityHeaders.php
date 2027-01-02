@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Baseline security headers for every web response, plus a Content-Security-Policy for the
- * public website. InspireONE (Filament/Livewire/Alpine) needs inline/eval script support, so the
- * strict policy is limited to public pages; the admin keeps the baseline headers.
+ * Baseline security headers and a Content-Security-Policy for every web response. InspireONE
+ * (Filament/Livewire/Alpine) needs inline and evaluated scripts, so its policy allows those, but
+ * only this site's own files, connections, frames and form targets. Public pages are stricter.
  */
 class SecurityHeaders
 {
@@ -31,7 +31,7 @@ class SecurityHeaders
         // only in local development, so tests and servers keep it even if a stray public/hot file exists.
         $viteDevServer = app()->environment('local') && Vite::isRunningHot();
 
-        if ($this->isPublicPage($request) && ! $viteDevServer) {
+        if (! $request->is('up') && ! $viteDevServer) {
             $response->headers->set('Content-Security-Policy', $this->policy($request));
         }
 
@@ -40,7 +40,7 @@ class SecurityHeaders
 
     protected function isPublicPage(Request $request): bool
     {
-        return ! $request->is('admin', 'admin/*', 'livewire*', 'filament/*', 'up');
+        return ! $request->is('admin', 'admin/*', 'livewire*', 'filament/*');
     }
 
     protected function policy(Request $request): string
@@ -48,16 +48,19 @@ class SecurityHeaders
         // Public images may live on a separate disk/CDN host (filesystems.disks.public.url).
         $mediaHost = parse_url((string) config('filesystems.disks.public.url'), PHP_URL_HOST);
         $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $public = $this->isPublicPage($request);
         $img = trim("'self' data: blob:".($mediaHost && $mediaHost !== $appHost ? ' https://'.$mediaHost : ''));
 
         return implode('; ', array_filter([
             "default-src 'self'",
-            "script-src 'self'",
+            $public ? "script-src 'self'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+            // Uploads in InspireONE prepare photos in a worker made by the page itself.
+            $public ? null : "worker-src 'self' blob:",
             // Vue binds style attributes; no external stylesheets or fonts are used.
             "style-src 'self' 'unsafe-inline'",
             "img-src {$img}",
             "font-src 'self' data:",
-            "connect-src 'self'",
+            $public ? "connect-src 'self'" : "connect-src 'self' blob: data:",
             "frame-src 'none'",
             "object-src 'none'",
             "base-uri 'self'",

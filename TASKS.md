@@ -207,3 +207,12 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - **Added (security):** two-step login with an authenticator app and recovery codes (Filament's own, no outside service). Compulsory for Super Admins through `RequireTwoStepLogin`, also on `admin/files/*`; optional for other staff. Reset by another Super Admin (`ResetTwoStepLogin`), with `inspireone:reset-two-step`, or with a `RESET-TWO-STEP` file on cPanel. Switching it on or off is audited; `App\Filament\Auth\Login` clears a wrong code (`tests/Feature/Auth/TwoStepLoginTest.php`).
 - **Fixed (live site, cPanel):** `/sitemap.xml` returned 500 where PHP's `short_open_tag` is on, because `<?xml` in the Blade view was read as PHP. The controller now adds that line; a test keeps `<?` out of the views.
 - **Known gap (expenses):** MYR only; no offline entry, budgets or income. Bills are shared by two companies at most, in equal halves. Reminders go by email and the bell only (no WhatsApp, SMS or phone alerts).
+
+## Security check and InspireONE logo (2 January 2027)
+- [x] Ten-point check of the code and the live site: dependencies, https and headers, uploads, bots, login limit, cookies, password storage, input, queries, keys
+- [x] Login: at most 10 wrong passwords per account in 15 minutes from any address (`AccountLoginLimit`); addresses that signed in to the account in the last 60 days are exempt, so nobody can lock the owner out
+- [x] One password rule (12+ characters, upper and lower case, numbers) for the user form, profile and "forgot password"
+- [x] Content-Security-Policy in InspireONE: only this site's own files, connections and form targets
+- [x] `postcss-selector-parser` (build tool) updated through an npm override; remove the override when `@tailwindcss/typography` no longer pins the old version
+- [x] InspireONE logo (the Mi mark with the name, the owner's choice of seven ideas): login page, menu, browser tab and phone home-screen icon
+- [ ] Owner's decision: make the GitHub repository private (it is public; no secrets in it)

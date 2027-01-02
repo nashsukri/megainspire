@@ -86,7 +86,7 @@ class UserResource extends BaseResource
                 ->schema([
                     TextInput::make('password')->password()->revealable()
                         ->required(fn (string $operation) => $operation === 'create')
-                        ->rule(Password::min(12)->letters()->mixedCase()->numbers())
+                        ->rule(Password::default())
                         ->confirmed()
                         ->dehydrated(fn (?string $state) => filled($state)),
                     TextInput::make('password_confirmation')->password()->revealable()->dehydrated(false)

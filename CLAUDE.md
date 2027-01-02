@@ -21,5 +21,7 @@
 - "Paid with" is a choice (`cash` or `source-5`): offer, read and save it through `PaymentChoices` and `ExpenseForm::paidWith()`, never `payment_method` alone. A new `ExpenseCategory`, `PaymentMethod` or menu group needs an icon.
 - Bill reminders: `BillsToPay` looks the bills up when it is sent; keep bill names and amounts out of its constructor (queue, failed jobs), subject and bell message.
 - Two-step login: Super Admins must have it (`RequireTwoStepLogin`; put it on every route outside the panel that serves staff data). `UserFactory::withRole('super_admin')` sets it up; use `withoutTwoStepLogin()` to test without. Never log or show the secret or recovery codes.
+- Passwords: the rule is `Password::defaults()` in AppServiceProvider; use `Password::default()` in forms. Sign-in is limited per address (Filament) and per account (`AccountLoginLimit`).
+- InspireONE has its own logo and icons (`public/images/brand/inspireone*`, docs/BRAND.md); the public site, emails and error pages use the Mega Inspire logo.
 - Model event listeners must not return `false` (it stops later listeners): use block closures for side effects such as `Cache::forget()`.
 - AppButton applies its own display class: control responsive visibility with a wrapper element, not `class="hidden …"`.

@@ -2,15 +2,19 @@
 
 namespace App\Filament\Auth;
 
+use App\Modules\Identity\Support\AccountLoginLimit;
+use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Form;
 use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Components\Attributes\Unexposed;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Validation\ValidationException;
 
-/** Filament's login page, with a two-step login that is easier to correct. */
+/** Filament's login page, with a limit per account and a two-step login that is easier to correct. */
 class Login extends BaseLogin
 {
     /**
@@ -20,8 +24,22 @@ class Login extends BaseLogin
     #[Exposed]
     public function authenticate(): ?LoginResponse
     {
+        $email = (string) ($this->data['email'] ?? '');
+
+        // The two-step code has its own limit per account, and needs the right password first.
+        if (! $this->isSubmittingMultiFactorChallenge() && $seconds = AccountLoginLimit::secondsToWait($email, request()->ip())) {
+            $this->getRateLimitedNotification(new TooManyRequestsException(self::class, 'authenticate', request()->ip(), $seconds))?->send();
+
+            return null;
+        }
+
         try {
-            return parent::authenticate();
+            $response = parent::authenticate();
+            if ($response !== null) {
+                AccountLoginLimit::succeeded($email, request()->ip());
+            }
+
+            return $response;
         } catch (ValidationException $exception) {
             if (filled($this->data['multiFactor']['app']['code'] ?? null)) {
                 $this->data['multiFactor']['app']['code'] = null;
@@ -29,6 +47,14 @@ class Login extends BaseLogin
 
             throw $exception;
         }
+    }
+
+    /** @param array<string, mixed> $credentials */
+    protected function fireFailedEvent(Guard $guard, ?Authenticatable $user, array $credentials): void
+    {
+        AccountLoginLimit::failed((string) ($credentials['email'] ?? ''));
+
+        parent::fireFailedEvent($guard, $user, $credentials);
     }
 
     /**

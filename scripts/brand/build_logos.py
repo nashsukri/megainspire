@@ -129,7 +129,28 @@ def horizontal(ink, word, accent):
     return svg(f'0 0 {width:.0f} 100', body)
 
 
+def one_horizontal(ink, accent):
+    """InspireONE: the Mi mark beside the name, Inspire in SemiBold and ONE in ExtraBold."""
+    size, left, baseline = 46, 114, 66
+    _, lo, hi = layout('Inspire', size, 600, 0)
+    x2 = left + (hi - lo) + 0.05 * size
+    _, lo2, hi2 = layout('ONE', size, 800, 0.01)
+    return svg(f'0 0 {x2 + hi2 - lo2 + 4:.0f} 100', mark(ink, accent)
+               + f'<path fill="{ink}" d="{text_path("Inspire", size, 600, 0, left - lo, baseline)}"/>'
+               + f'<path fill="{accent}" d="{text_path("ONE", size, 800, 0.01, x2 - lo2, baseline)}"/>', 'InspireONE')
+
+
+def one_icon(scale):
+    """App icon: the mark on a full black square, small enough for the shape each phone cuts out of it."""
+    offset = 50 - 50 * scale
+    return svg('0 0 100 100', f'<rect width="100" height="100" fill="{BLACK}"/>'
+               + mark(WHITE, PINK, offset, offset, scale), 'InspireONE')
+
+
 files = {
+    'inspireone.svg': one_horizontal(BLACK, PINK),
+    'inspireone-reverse.svg': one_horizontal(WHITE, PINK),
+    'inspireone-icon.svg': one_icon(0.66),
     'logo-primary.svg': original(BLACK, BLACK, PINK, BLACK),
     'logo-primary-reverse.svg': original(WHITE, WHITE, PINK, GREY),
     'logo-stacked.svg': original(BLACK, BLACK, PINK),
