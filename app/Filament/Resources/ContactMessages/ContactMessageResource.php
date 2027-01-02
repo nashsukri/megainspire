@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ContactMessages;
 use App\Filament\Resources\BaseResource;
 use App\Filament\Resources\ContactMessages\Pages\ListContactMessages;
 use App\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
+use App\Filament\Support\ContactButtons;
 use App\Modules\Crm\Enums\ContactMessageStatus;
 use App\Modules\Crm\Models\ContactMessage;
 use BackedEnum;
@@ -45,6 +46,7 @@ class ContactMessageResource extends BaseResource
     {
         return $schema->components([
             Section::make('Message')->columns(3)->columnSpanFull()->schema([
+                ContactButtons::make(),
                 TextEntry::make('name'),
                 TextEntry::make('email')->copyable()->url(fn (ContactMessage $r) => 'mailto:'.$r->email),
                 TextEntry::make('phone')->copyable()->placeholder('—'),

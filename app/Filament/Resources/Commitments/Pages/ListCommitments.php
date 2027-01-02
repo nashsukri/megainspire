@@ -71,9 +71,7 @@ class ListCommitments extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Add commitment')->icon(Heroicon::OutlinedPlus)->url(fn () => $this->addUrl())
-                // Phones get the floating button instead (filament.expenses.add-button).
-                ->extraAttributes(['class' => 'mi-expense-add-desktop']),
+            CreateAction::make()->label('Add commitment')->icon(Heroicon::OutlinedPlus)->url(fn () => $this->addUrl()),
             Action::make('previousMonth')->label(fn () => $this->selectedMonth()->subMonth()->format('M Y'))
                 ->icon(Heroicon::OutlinedChevronLeft)->color('gray')
                 ->url(fn () => $this->monthUrl($this->selectedMonth()->subMonth())),

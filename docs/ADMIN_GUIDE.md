@@ -21,7 +21,18 @@ action itself.
   **Reset two-step login**. If there is nobody else, see *Locked out* in `docs/DEPLOYMENT_CPANEL.md`.
 - You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
 
+## On your phone
+- **Bottom bar:** Home, your two main lists, **Add** (new expense, pay a bill, new customer …) and **Menu**. In the menu,
+  tap a group to unfold it. You only see what your role may open.
+- **Forms** show **Save** at the bottom of the screen instead of the bar.
+- **Lists** show one card per record. Inquiries, partners, customers and contact messages have **Call**, **WhatsApp** and
+  **Email** buttons when you open them.
+- **Keep it on your home screen:** open InspireONE in the phone's browser and choose **Add to Home Screen** (iPhone:
+  Share menu; Android: browser menu). It needs an internet connection.
+
 ## Dashboard
+**Waiting for you** lists work that needs attention; tap a line to open it. **Shortcuts** start the most common tasks.
+
 
 This shows new inquiries, pending partner applications, upcoming events and recent activity. Each card only
 includes records you're allowed to see.
@@ -84,10 +95,9 @@ Partner applications arrive as **Pending Review**.
 Only Super Admins see this section. To let somebody else use it, a Super Admin adds the expense permissions to that
 person's role under *Settings → Roles*, then adds the person to a company.
 
-Made for phones. To keep it on your home screen, open **Expenses** in the phone's browser and choose **Add to Home
-Screen** (iPhone: Share menu; Android: browser menu). It needs an internet connection.
+Made for phones: see *On your phone* above for the bottom bar and the home-screen shortcut.
 
-- **Add an expense:** tap the pink **+**, enter the amount, choose **Personal** or a company, pick a category and take
+- **Add an expense:** tap **Add** in the bottom bar, then **Add expense**; enter the amount, choose **Personal** or a company, pick a category and take
   a photo of the receipt. *Save & add another* keeps the date and company, for a pile of receipts.
 - **Who sees what:** personal expenses are visible only to you, not even to Super Admins. Company expenses are visible
   to you and that company's managers.

@@ -9,6 +9,7 @@ use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Customers\Pages\ViewCustomer;
 use App\Filament\Resources\Customers\RelationManagers\InquiriesRelationManager;
 use App\Filament\Resources\Organisations\OrganisationResource;
+use App\Filament\Support\ContactButtons;
 use App\Modules\Crm\Models\Customer;
 use App\Modules\Crm\Models\Organisation;
 use BackedEnum;
@@ -71,6 +72,7 @@ class CustomerResource extends BaseResource
     {
         return $schema->components([
             Section::make('Contact')->columns(3)->columnSpanFull()->schema([
+                ContactButtons::make(),
                 TextEntry::make('full_name'),
                 TextEntry::make('position')->placeholder('—'),
                 TextEntry::make('organisation.name')->placeholder('—')

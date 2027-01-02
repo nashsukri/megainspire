@@ -40,6 +40,7 @@ IDs are referenced from `TASKS.md` and tests.
 ## Functional — InspireONE admin (Step 10)
 - **FR-A1** `/admin`, branded InspireONE, navigation groups: Dashboard, Website Management, Customer Management, Partner Management, Event Management, Expenses, Settings (per brief; Expenses added Jan 2027).
 - **FR-A2** Dashboard widgets: business overview, new inquiries, pending partner applications, upcoming events, recent activities.
+- **FR-A2a** Phones: bottom bar with the main places, *Add* and the menu; lists as cards without sideways scrolling; Save always in reach on forms; one-tap call, WhatsApp and email; everything follows the user's role.
 - **FR-A3** Settings: company profile, contact, social, branding, email configuration (non-secret display), BCL configuration (URLs), users & roles, audit logs, privacy, terms.
 
 ## Functional — expense tracker (client request, Jan 2027)

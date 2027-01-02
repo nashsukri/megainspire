@@ -128,6 +128,13 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 
 - [x] Instalments (number of payments, "payment 2 of 6") and commitments shared by two companies, half each or in turns (`SplitType`, `Commitment::payersIn/unpaidIn`); own-money default; Stock & materials category
 
+## InspireONE on phones (client request, Jan 2027)
+- [x] Bottom bar, *Add* sheet and menu with one unfolded group (`PhoneMenu`, `resources/views/filament/phone`), home screen with *Waiting for you* and *Shortcuts* (`StartHere`, `Dashboard`)
+- [x] Every list as cards on phones, compact detail pages, fixed Save bar, two figures per row (`public/css/inspireone.css`)
+- [x] Call, WhatsApp and Email on inquiries, partners, customers and contact messages (`ContactButtons`)
+- [x] Home-screen app for all of InspireONE (`public/inspireone.webmanifest`) replaces the expenses-only one and its floating button
+- [x] `PhoneLayoutTest`; browser check at 390 px and 320 px, tablet, desktop and dark mode; axe (WCAG 2.1 AA) on home, inquiries, an inquiry, expenses and add expense
+
 ## Status summary (end of Step 12)
 - Steps 0–12 complete. All website content, CRM, partner, event, BCL and settings data is managed in InspireONE; English and Bahasa Melayu pages are separately indexable.
 - 167 PHP tests and 4 JavaScript tests passing locally on PostgreSQL. CI is defined and its steps pass from a clean clone, but it has not run on GitHub yet (no Git remote configured).

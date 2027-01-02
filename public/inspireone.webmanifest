@@ -1,0 +1,19 @@
+{
+    "name": "InspireONE",
+    "short_name": "InspireONE",
+    "id": "/admin",
+    "start_url": "/admin",
+    "scope": "/admin",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#000000",
+    "icons": [
+        { "src": "/images/brand/logo-mark-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    ],
+    "shortcuts": [
+        { "name": "Add expense", "url": "/admin/expenses/create" },
+        { "name": "Monthly commitments", "url": "/admin/commitments" },
+        { "name": "Inquiries", "url": "/admin/inquiries" }
+    ]
+}

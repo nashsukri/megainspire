@@ -16,9 +16,9 @@ class PartnerStatusStats extends StatsOverviewWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected function getColumns(): int
+    protected function getColumns(): array
     {
-        return 5;
+        return ['default' => 2, 'lg' => 5];
     }
 
     protected function getStats(): array
