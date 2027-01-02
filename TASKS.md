@@ -222,3 +222,7 @@ Legend: `[x]` done · `[~]` partially done · `[ ]` not started
 - [x] Package release: *go_live* publishes the version (main only); it replaces the FTP upload, which the hosting server refused (login failed from two networks)
 - [x] One last upload by hand, then a real test: the live server fetched and installed release `3d773a0` by itself (2 January 2027)
 - [x] Owner removed the unused FTP accounts `deploy` and `updates`; the three `CPANEL_FTP_*` GitHub secrets are removed
+
+## Automatic sign-out (2 January 2027)
+- [x] Staff are signed out after 5 minutes without activity (server and screen), with a one-minute warning; background notification checks do not count
+- [x] "Remember me" removed and remembered devices forgotten (migration)

@@ -12,6 +12,9 @@ return [
         'password' => env('INSPIREONE_ADMIN_PASSWORD'),
     ],
 
+    // Staff are signed out after this many minutes without activity.
+    'idle_minutes' => max(1, (int) env('IDLE_LOGOUT_MINUTES', 5)),
+
     'notify_email' => env('INSPIREONE_NOTIFY_EMAIL'),
 
     'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
