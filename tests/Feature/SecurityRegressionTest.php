@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Auth\Login;
 use App\Models\User;
 use App\Modules\Cms\Models\CmsPage;
 use App\Modules\Core\Enums\PublishStatus;
@@ -13,7 +14,6 @@ use Database\Seeders\BusinessDivisionSeeder;
 use Database\Seeders\HomepageSectionSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
-use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;

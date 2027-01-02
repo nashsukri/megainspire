@@ -19,6 +19,8 @@ Legend: **PK** primary key · **FK** foreign key · **UQ** unique · **IX** inde
 | phone | varchar(30)? | |
 | email_verified_at | timestamp? | |
 | password | varchar(255) | bcrypt hash |
+| app_authentication_secret | text? | two-step login, encrypted; empty = off |
+| app_authentication_recovery_codes | text? | hashed, then encrypted; each works once |
 | is_active | boolean, default true | inactive users cannot sign in |
 | locale | varchar(5), default `en` | |
 | last_login_at | timestamp? | |

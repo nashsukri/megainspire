@@ -13,6 +13,12 @@ action itself.
 - Sign in with your work email. Use **Forgot password?** on the login page to reset your password.
 - After five failed attempts, sign-in is blocked for a short time.
 - Change your name or password under your avatar (top right), then **Profile**. Passwords need at least 12 characters.
+- **Two-step login:** Super Admins need a code from their phone as well as their password; other staff can switch it on
+  under **Profile**. Set-up: install an authenticator app (Google Authenticator, Microsoft Authenticator …), scan the
+  picture or, on the same phone, copy the code into the app, then type the 6 digits it shows. **Save the 8 recovery
+  codes** somewhere other than your phone: each one signs you in once if you lose it.
+- Lost the phone *and* the recovery codes? Another Super Admin can open **Users & Roles**, edit the account and choose
+  **Reset two-step login**. If there is nobody else, see *Locked out* in `docs/DEPLOYMENT_CPANEL.md`.
 - You're signed out after 2 hours of inactivity. Every sign-in and failed attempt is recorded in the audit log.
 
 ## Dashboard

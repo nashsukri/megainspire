@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
 use App\Filament\Resources\CmsPages\CmsPageResource;
 use App\Filament\Resources\CmsPages\Pages\EditCmsPage;
 use App\Filament\Resources\Commitments\Pages\CreateCommitment;
@@ -19,7 +20,9 @@ use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Partners\Pages\ListPartners;
 use App\Filament\Resources\Partners\PartnerResource;
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Http\Middleware\RequireTwoStepLogin;
 use App\Modules\Cms\Models\CmsPage;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -53,9 +56,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('InspireONE')
-            ->login()
+            ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false)
+            // Two-step login: everyone may use it, RequireTwoStepLogin makes it compulsory for Super Admins.
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireTwoStepLogin::class)
             // Brand Identity Guideline v1.0: Mega Pink #FF2B83 on Primary Black; same shades as the website.
             ->brandLogo(asset('images/brand/logo-horizontal.svg'))
             ->darkModeBrandLogo(asset('images/brand/logo-horizontal-reverse.svg'))

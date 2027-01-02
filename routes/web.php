@@ -3,6 +3,7 @@
 use App\Http\Controllers\DocumentDownloadController;
 use App\Http\Controllers\ExpenseReceiptController;
 use App\Http\Controllers\Public\SeoController;
+use App\Http\Middleware\RequireTwoStepLogin;
 use App\Modules\Core\Support\LocaleUrl;
 use Illuminate\Support\Facades\Route;
 
@@ -19,7 +20,7 @@ Route::group(['locale' => 'en'], base_path('routes/public.php'));
 Route::group(['prefix' => LocaleUrl::PREFIX, 'as' => 'ms.', 'locale' => 'ms'], base_path('routes/public.php'));
 
 // Confidential file downloads for InspireONE staff (policy-checked + audited).
-Route::middleware('auth')->prefix('admin/files')->group(function () {
+Route::middleware(['auth', RequireTwoStepLogin::class])->prefix('admin/files')->group(function () {
     Route::get('documents/{document}', [DocumentDownloadController::class, 'document'])->name('files.document');
     Route::get('partner-documents/{document}', [DocumentDownloadController::class, 'partnerDocument'])->name('files.partner-document');
     Route::get('expense-receipts/{expense}', ExpenseReceiptController::class)->name('files.expense-receipt');

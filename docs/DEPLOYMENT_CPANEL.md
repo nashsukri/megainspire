@@ -188,6 +188,14 @@ plus variables `DEPLOY_PATH=/home/<account>/megainspire`, `PHP_BIN=` (from `shar
 - Restoring a database backup overwrites the current data: use *phpMyAdmin → Import* with the
   `db-YYYYMMDD-HHMMSS.sql.gz` file, after deciding it is really needed.
 
+## Locked out (phone and recovery codes lost)
+
+*File Manager* → `megainspire/incoming` → **+ File** → name it `RESET-TWO-STEP`, *Edit* it, type the account's email
+address and save. Within a minute `STATUS.txt` says that two-step login was reset. Sign in with the password and set it
+up again straight away. With a Terminal: `php artisan inspireone:reset-two-step you@example.com`.
+
+The codes are encrypted with `APP_KEY`: if that key is ever changed, reset two-step login for every account.
+
 ## Troubleshooting
 
 | Symptom | Likely cause and fix |

@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Modules\Identity\Support\RoleName;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -32,7 +33,19 @@ class UserFactory extends Factory
 
     public function withRole(string $role): static
     {
-        return $this->afterCreating(fn (User $user) => $user->assignRole($role));
+        // Super Admins must have two-step login before they can open any page.
+        return ($role === RoleName::SuperAdmin->value ? $this->withTwoStepLogin() : $this)
+            ->afterCreating(fn (User $user) => $user->assignRole($role));
+    }
+
+    public function withTwoStepLogin(string $secret = 'JBSWY3DPEHPK3PXP'): static
+    {
+        return $this->state(fn () => ['app_authentication_secret' => $secret]);
+    }
+
+    public function withoutTwoStepLogin(): static
+    {
+        return $this->state(fn () => ['app_authentication_secret' => null]);
     }
 
     public function unverified(): static

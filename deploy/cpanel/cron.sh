@@ -14,6 +14,7 @@
 #      and makes a daily backup.
 # Progress and errors: ~/megainspire/incoming/STATUS.txt (open it in File Manager) and the *-log.txt files.
 # Roll back: create an empty file named ROLLBACK in ~/megainspire/incoming/.
+# Lost phone: create a file named RESET-TWO-STEP there, containing the account's email address.
 # Errors: the latest application errors are copied to ~/megainspire/incoming/last-errors.txt.
 set -uo pipefail
 
@@ -60,6 +61,19 @@ if [[ -f "$INCOMING/ROLLBACK" ]]; then
         status "ROLLED BACK: now live $(basename "$(readlink -f "$APP_DIR/current")"). The site may need up to 2 minutes to show it. Details: rollback-log.txt"
     else
         status "Rollback FAILED (nothing changed) — see rollback-log.txt (there may be no older version)."
+    fi
+    exit 0
+fi
+
+# Locked out (phone and recovery codes lost)? Create a file named RESET-TWO-STEP in incoming/ that contains the
+# account's email address. Two-step login is then turned off for it; the password is still needed.
+if [[ -f "$INCOMING/RESET-TWO-STEP" ]]; then
+    email="$(head -n 1 "$INCOMING/RESET-TWO-STEP" | tr -d '[:space:]')"
+    rm -f "$INCOMING/RESET-TWO-STEP"
+    if "$PHP_BIN" "$APP_DIR/current/artisan" inspireone:reset-two-step -- "$email" > "$INCOMING/two-step-log.txt" 2>&1; then
+        status "Two-step login was reset. Sign in with your password and set it up again straight away."
+    else
+        status "Two-step login was NOT reset — see two-step-log.txt (check the email address in the file)."
     fi
     exit 0
 fi

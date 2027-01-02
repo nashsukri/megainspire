@@ -124,6 +124,15 @@ class DeploymentKitTest extends TestCase
         $this->assertStringContainsString('if [[ "$RELOAD_SERVICES" == "1" ]]', $this->kit('scripts/deploy.sh'));
     }
 
+    public function test_cpanel_cron_can_reset_two_step_login_for_a_locked_out_owner(): void
+    {
+        $cron = file_get_contents(base_path('deploy/cpanel/cron.sh'));
+
+        // "--" keeps whatever the file contains from being read as an option.
+        $this->assertStringContainsString('inspireone:reset-two-step -- "$email"', $cron);
+        $this->assertStringContainsString('RESET-TWO-STEP', file_get_contents(base_path('docs/DEPLOYMENT_CPANEL.md')));
+    }
+
     public function test_apache_htaccess_blocks_hidden_files_and_scripts_in_uploads(): void
     {
         $htaccess = (string) file_get_contents(public_path('.htaccess'));
